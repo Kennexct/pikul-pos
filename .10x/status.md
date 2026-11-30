@@ -1,5 +1,15 @@
 # Status
 
+## Sign-up email code (OTP) before the account exists (v0.23.0) — In review (2026-11-30)
+Branch `claude/project-thread-mkyx45` from `main` `895f19f`. Kenny: "every sign up, it should has otp first, if match, then user can continue to use pikulpos". ADR-029. Next ADR: 030.
+- [x] `POST /api/auth/signup/code` checks the whole form, refuses taken emails, 60 s per email, 20 per IP per hour, mails "Kode verifikasi Pikul"
+- [x] `POST /api/auth/signup` needs the matching code when Resend is set (`code_required`, `invalid_code`, `code_expired`, `too_many_attempts`); no account before that
+- [x] Sign-up screen: "Lanjut, kirim kode ke email" → code step (Ubah data, Kirim ulang kode); `/api/auth/options` → `signupCode`
+- [x] Without Resend, sign-up stays one step (no production breakage); `DEV_EMAIL_CODES=1` for e2e
+- [x] Runbook: Resend setup for `pikulpos.site` with Vercel DNS
+- [x] Checks: typecheck, i18n, 318 tests, build:vercel; e2e v27 (new) + v18 pass on phone + tablet
+- [ ] Kenny: verify `pikulpos.site` in Resend, set `RESEND_API_KEY` + `MAIL_FROM` on Vercel, merge, redeploy
+
 ## System pages: 404, crash, maintenance, session ended (v0.22.0) — In review (2026-11-30)
 Branch `claude/project-thread-3ygnbq` from `main` `5e59863`. Kenny: "design for 404 page and other similar pages, industry grade SaaS". No ADR (UI + host routing only, no data change). Next ADR: 029.
 - [x] `SystemScreen`: heading + receipt slip whose "total" is the code under the dashed rule; one look for every system page

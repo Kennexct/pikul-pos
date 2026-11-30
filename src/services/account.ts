@@ -92,9 +92,11 @@ export interface SignUpInput {
   phone: string;
   city: string;
 }
-export const authOptions = () => api<{ emailReset: boolean; google: boolean; receiptEmail?: boolean }>('GET', '/api/auth/options');
-export async function signUp(input: SignUpInput): Promise<PassClaims> {
-  const claims = await keep(await api<SessionBody>('POST', '/api/auth/signup', input));
+export const authOptions = () => api<{ emailReset: boolean; signupCode?: boolean; google: boolean; receiptEmail?: boolean }>('GET', '/api/auth/options');
+/** Sign-up step 1 when email is set up (ADR-029): the server checks the form and mails a 6-digit code. */
+export const requestSignupCode = (input: SignUpInput) => api<{ ok: true }>('POST', '/api/auth/signup/code', input);
+export async function signUp(input: SignUpInput, code?: string): Promise<PassClaims> {
+  const claims = await keep(await api<SessionBody>('POST', '/api/auth/signup', code ? { ...input, code } : input));
   write(K.signupStore, input.storeName.trim());
   return claims;
 }

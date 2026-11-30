@@ -8,7 +8,7 @@ import { syncClaim, syncDevices, syncPull, syncPush, syncRemoveDevice, syncRenam
 import { PUSH_BODY_LIMIT } from './syncCheck';
 import { RECEIPT_BODY_LIMIT } from './receiptCheck';
 import { emailReceipt, receiptImageRoute, receiptPageRoute, shareReceipt } from './receipts';
-import { adminTempPassword, authOptions, changePassword, passwordLogin, resetPassword, signUp } from './signup';
+import { adminTempPassword, authOptions, changePassword, passwordLogin, requestSignupCode, resetPassword, signUp } from './signup';
 import { adminContent, adminSaveContent } from './siteContent';
 import { adminCancelPayment, adminGrant, adminMerchant, adminMerchants, adminOverview, adminPayments, adminRecordPayment } from './merchants';
 import type { ApiResponse, Deps, RequestCtx } from './types';
@@ -43,6 +43,8 @@ export async function route(deps: Deps, method: string, path: string, auth: stri
   switch (key) {
     case 'GET /api/auth/options':
       return authOptions(deps);
+    case 'POST /api/auth/signup/code':
+      return requestSignupCode(deps, body, ctx);
     case 'POST /api/auth/signup':
       return signUp(deps, body, ctx);
     case 'POST /api/auth/login':

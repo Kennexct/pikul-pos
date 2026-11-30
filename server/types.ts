@@ -135,8 +135,11 @@ export interface ReceiptMail {
   fileName: string;
 }
 
+/** Why a 6-digit code is sent: forgot password / code sign-in, or confirming a new sign-up (ADR-029). */
+export type CodePurpose = 'signin' | 'signup';
+
 export interface Mailer {
-  sendLoginCode(email: string, code: string): Promise<void>;
+  sendLoginCode(email: string, code: string, purpose?: CodePurpose): Promise<void>;
   /** Absent on mailers that cannot send receipts (tests). */
   sendReceipt?(m: ReceiptMail): Promise<void>;
 }
@@ -156,7 +159,7 @@ export interface Deps {
   google: GoogleVerifier | null;
   now: () => number;
   appOrigin: string;
-  /** False when no mail provider is configured: forgot-password by email is hidden (ADR-023). */
+  /** False when no mail provider is configured: forgot-password by email is hidden (ADR-023) and sign-up needs no email code (ADR-029). */
   emailEnabled: boolean;
   /** ADMIN_PASSWORD (ADR-020). Null or shorter than 12 characters = console closed. */
   adminPassword: string | null;

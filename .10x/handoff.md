@@ -1,3 +1,7 @@
+# Handoff — sign-up email code (2026-11-30)
+
+**Latest:** v0.23.0 on `claude/project-thread-mkyx45` (ADR-029). With `deps.emailEnabled`, sign-up is `POST /api/auth/signup/code` (form → code mailed via `issueCode(deps, email, 'signup')` in `server/auth.ts`) then `POST /api/auth/signup` with `code`. Server in `server/signup.ts` (`requestSignupCode`, `checkSignUp`); UI `pages/Auth/SignUpForm.tsx` + `SignUpCodeStep.tsx`. Codes share `login_codes` (no migration). Test helper `server/testSignup.ts` catches the code itself. Dev: `DEV_EMAIL_CODES=1`. e2e `v27.py`. Next ADR: 030.
+
 # Handoff — system pages (2026-11-30)
 
 **Latest:** v0.22.0 on `claude/project-thread-3ygnbq`. Every system page uses `components/ui/SystemScreen.tsx` (slip + code). App 404 = `pages/System/NotFoundPage.tsx` as the `*` route inside AppShell (no more redirect to Kasir). `components/System/ErrorBoundary.tsx` wraps the app in `main.tsx` and the Outlet in AppShell (`resetKey={pathname}`); `CrashScreen` shows `errorCode()` from `lib/errorCode.ts`. `useAccessStore.sessionEnded` drives the sign-in notice. Static `404.html` / `maintenance.html` are Vite entries kept out of the SW precache; routes in `scripts/vercel-build.mjs` (`handle: error`, `PIKUL_MAINTENANCE`), emulated in `vercel-local.mjs`. e2e `v26.py`. Next ADR: 029.

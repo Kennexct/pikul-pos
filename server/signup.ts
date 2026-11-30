@@ -1,5 +1,5 @@
 import { isResponse, requireAdmin } from './adminAuth';
-import { accountFromBearer, checkCode, normalizeEmail, session } from './auth';
+import { accountFromBearer, checkCode, CODE_RESEND_MS, issueCode, normalizeEmail, session } from './auth';
 import { sha256 } from './crypto';
 import { hashPassword, isValidPassword, temporaryPassword, verifyPassword } from './password';
 import { DAY_MS, TRIAL_DAYS, type Account, type ApiResponse, type Deps, type MerchantProfile, type RequestCtx } from './types';
@@ -10,6 +10,7 @@ export const MAX_LOGIN_FAILS_PER_EMAIL = 5;
 export const MAX_LOGIN_FAILS_PER_IP = 20;
 export const SIGNUP_WINDOW_MS = 60 * 60_000;
 export const MAX_SIGNUPS_PER_IP = 10;
+export const MAX_SIGNUP_CODES_PER_IP = 20;
 
 const bad = (error: string, status = 400): ApiResponse => ({ status, body: { error } });
 const CONTROL = /[\u0000-\u001f\u007f]/;
@@ -44,21 +45,57 @@ export function checkProfile(b: Record<string, unknown>): { ok: true; value: Mer
   return { ok: true, value: { ownerName, storeName, phone, city } };
 }
 
-export const authOptions = (deps: Deps): ApiResponse => ({ status: 200, body: { emailReset: deps.emailEnabled, google: deps.google !== null, receiptEmail: Boolean(deps.mailer.sendReceipt) } });
+export const authOptions = (deps: Deps): ApiResponse => ({
+  status: 200,
+  body: { emailReset: deps.emailEnabled, signupCode: deps.emailEnabled, google: deps.google !== null, receiptEmail: Boolean(deps.mailer.sendReceipt) },
+});
 
-export async function signUp(deps: Deps, body: unknown, ctx: RequestCtx): Promise<ApiResponse> {
-  const b = (body ?? {}) as Record<string, unknown>;
+/** The whole sign-up form, checked before a code is sent or an account is made. */
+function checkSignUp(b: Record<string, unknown>): { email: string; profile: MerchantProfile } | ApiResponse {
   const email = normalizeEmail(b.email);
   if (!email) return bad('invalid_email');
   if (!isValidPassword(b.password)) return bad('weak_password');
   const profile = checkProfile(b);
-  if (!profile.ok) return bad(profile.error);
+  return profile.ok ? { email, profile: profile.value } : bad(profile.error);
+}
+
+/**
+ * Sign-up step 1 when email is set up (ADR-029): checks the form, then mails a 6-digit code to the new address.
+ * The account is only made by /api/auth/signup with that code, so every account owns its email.
+ */
+export async function requestSignupCode(deps: Deps, body: unknown, ctx: RequestCtx): Promise<ApiResponse> {
+  if (!deps.emailEnabled) return bad('email_disabled', 404);
+  const form = checkSignUp((body ?? {}) as Record<string, unknown>);
+  if ('status' in form) return form;
+  const now = deps.now();
+  if (await deps.repo.findAccountByEmail(form.email)) return bad('email_taken', 409);
+  const prev = await deps.repo.getLoginCode(form.email);
+  if (prev && now - prev.sentAt < CODE_RESEND_MS) return bad('too_soon', 429);
+  const ipKey = `signup_code:ip:${ctx.ip || 'unknown'}`;
+  if ((await deps.repo.countRate(ipKey, now - SIGNUP_WINDOW_MS)) >= MAX_SIGNUP_CODES_PER_IP) return bad('too_many_signups', 429);
+  await deps.repo.addRate(ipKey, now);
+  await issueCode(deps, form.email, 'signup');
+  return { status: 200, body: { ok: true } };
+}
+
+export async function signUp(deps: Deps, body: unknown, ctx: RequestCtx): Promise<ApiResponse> {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const form = checkSignUp(b);
+  if ('status' in form) return form;
+  const { email } = form;
   const now = deps.now();
   const ipKey = `signup:ip:${ctx.ip || 'unknown'}`;
   if ((await deps.repo.countRate(ipKey, now - SIGNUP_WINDOW_MS)) >= MAX_SIGNUPS_PER_IP) return bad('too_many_signups', 429);
   if (await deps.repo.findAccountByEmail(email)) return bad('email_taken', 409);
-  const a: Account = { id: crypto.randomUUID(), email, googleSub: null, createdAt: now, trialEndsAt: now + TRIAL_DAYS * DAY_MS, paidUntil: null, ...profile.value };
-  if (!(await deps.repo.createAccount(a, await hashPassword(b.password)))) return bad('email_taken', 409);
+  if (deps.emailEnabled) {
+    // ADR-029: with email set up, the address must be confirmed with the code from /api/auth/signup/code.
+    const code = typeof b.code === 'string' ? b.code.trim() : '';
+    if (!code) return bad('code_required');
+    const failed = await checkCode(deps, email, code);
+    if (failed) return failed;
+  }
+  const a: Account = { id: crypto.randomUUID(), email, googleSub: null, createdAt: now, trialEndsAt: now + TRIAL_DAYS * DAY_MS, paidUntil: null, ...form.profile };
+  if (!(await deps.repo.createAccount(a, await hashPassword(b.password as string)))) return bad('email_taken', 409);
   await deps.repo.addRate(ipKey, now);
   return session(deps, a);
 }
