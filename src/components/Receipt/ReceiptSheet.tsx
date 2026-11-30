@@ -30,14 +30,14 @@ export function ReceiptSheet({ order, store, cashierName, onClose }: ReceiptShee
       footer={
         <div className="flex flex-col gap-2">
           <ReceiptShareActions order={order} store={store} cashierName={cashierName} customer={customer} printLabel={t('Cetak')} />
-          <button type="button" autoFocus onClick={onClose} className={btnPrimary}>
+          <button type="button" data-tour="new-sale" autoFocus onClick={onClose} className={btnPrimary}>
             {t('Transaksi baru')}
           </button>
         </div>
       }
     >
       {order.status === 'paid' && (
-        <div className="mb-4 flex items-center gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3">
+        <div data-tour="receipt" className="mb-4 flex items-center gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3">
           <CircleCheck aria-hidden size={28} className="shrink-0 text-brand-600" />
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-medium text-brand-800">

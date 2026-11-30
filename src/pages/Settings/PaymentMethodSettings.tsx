@@ -42,7 +42,7 @@ export function PaymentMethodSettings({ storeId, methods }: { storeId: Id; metho
         <p className="min-w-0 flex-1 text-[14px] text-muted">
           {isFull ? t('Sudah {0} metode (batas maksimal).', MAX_PAYMENT_METHODS) : t('Urutan di sini sama dengan urutan di layar pembayaran.')}
         </p>
-        <button type="button" disabled={isFull} onClick={() => setIsAdding(true)} className={`${btnSecondary} h-11 shrink-0 text-[14px]`}>
+        <button type="button" data-tour="add-method" disabled={isFull} onClick={() => setIsAdding(true)} className={`${btnSecondary} h-11 shrink-0 text-[14px]`}>
           <Plus aria-hidden size={17} /> {t('Tambah metode')}
         </button>
       </div>
@@ -138,7 +138,7 @@ function PaymentMethodCard({ method, isLastActive, onManage }: { method: Payment
                 )}
                 <div className="flex flex-col gap-1.5">
                   <input ref={fileInput} type="file" accept="image/*" hidden onChange={(e) => void handleQris(e.target.files?.[0])} />
-                  <button type="button" onClick={() => fileInput.current?.click()} className={`${btnSecondary} h-11 text-[14px]`}>
+                  <button type="button" data-tour="qris-upload" onClick={() => fileInput.current?.click()} className={`${btnSecondary} h-11 text-[14px]`}>
                     <Upload aria-hidden size={17} /> {method.qrisImageUrl ? t('Ganti gambar') : t('Unggah QRIS')}
                   </button>
                   <p className="max-w-[220px] text-[12px] text-muted">{t('Screenshot QRIS dari bank atau aplikasi merchant Anda.')}</p>

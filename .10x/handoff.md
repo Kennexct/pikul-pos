@@ -1,3 +1,7 @@
+# Handoff — setup guide and tours (2026-11-30)
+
+**Latest:** v0.25.0 on `claude/project-thread-jvboa8` (ADR-032). Steps/visibility rules: `lib/setupGuide.ts` (pure, tested). Tours: `lib/tours.ts` (selectors on `data-tour` attributes or ids; `doneWhen` moves on when the next screen shows). Facts + per-store memory (`meta` key `setupGuide:<storeId>`) + practice void: `services/setupGuide.ts`. Live state `hooks/useSetupGuide.ts`; UI state `store/useGuideStore.ts`. UI `components/Guide/*`: `GuideHost` (mounted in AppShell: welcome, panel, celebration, coach), `GuideStrip` (POSPage), `GuideCard` (HelpPage), `CoachMark`. The old Langkah awal checklist is gone. e2e: `v29.py`; `account.wait_register(page, keep_guide=False)` closes the notice + welcome for older flows. Next ADR: 033.
+
 # Handoff — sign-up lands on the register (2026-11-30)
 
 **Latest:** v0.24.1 on `claude/project-thread-jvboa8` (ADR-031). `useBootstrap` boot: decision `setup` + a known store name (`signupSetup(profile, signupProfile())` in `services/signupSetup.ts`) → `createLocalStore` → session → `history.replaceState('/app/')` → ready. `OnboardingPage` now only shows with no sign-up details ("Buat toko baru saja", no-account builds). e2e helper `account.wait_register`. Existing "Langkah awal" checklist: `lib/checklist.ts`, `hooks/useChecklist.ts`, `components/Checklist/*` (base for the setup guide, part 2). Next ADR: 032.

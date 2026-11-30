@@ -33,10 +33,13 @@ def sign_up(page, email, store='Warung Uji', owner='Budi Santoso', phone='0812 3
     wait_register(page)
 
 
-def wait_register(page):
-    """After sign-up the store is made from the sign-up details and the register (Kasir) opens; no first-time journey."""
+def wait_register(page, keep_guide=False):
+    """After sign-up the store is made from the sign-up details and the register (Kasir) opens; no first-time journey.
+    Unless `keep_guide`, closes the data notice and the setup guide's welcome (ADR-032) so older flows can go on."""
     page.get_by_role('navigation').first.wait_for()
-    assert page.get_by_text('Bahasa / Language').count() == 0, 'no first-time journey after sign-up'
+    if not keep_guide:
+        dismiss_welcome(page)
+    assert page.get_by_role('heading', name='Bahasa / Language').count() == 0, 'no first-time journey after sign-up'
     assert page.url.rstrip('/').endswith('/app'), f'lands on the register, not {page.url}'
 
 
@@ -46,3 +49,19 @@ def sign_in(page, email, password=PASSWORD):
     page.locator('#signin-email').fill(email)
     page.locator('#signin-password').fill(password)
     page.get_by_role('button', name='Masuk', exact=True).click()
+
+
+def dismiss_welcome(page):
+    """Closes the once-only data notice (accounts), the setup guide's welcome and its strip, whichever show up (ADR-032)."""
+    for name in ('Mengerti', 'Lihat-lihat dulu'):
+        button = page.get_by_role('button', name=name)
+        try:
+            button.wait_for(timeout=4000)
+            button.click()
+            button.wait_for(state='detached')
+        except Exception:  # noqa: BLE001 - not shown on this device
+            pass
+    hide = page.get_by_role('button', name='Sembunyikan panduan')
+    if hide.count():
+        hide.click()  # the strip would add another "…pembayaran" button to the register
+        hide.wait_for(state='detached')

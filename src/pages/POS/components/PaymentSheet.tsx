@@ -80,7 +80,7 @@ export function PaymentSheet({ total, methods, storeName, isSubmitting, onConfir
       isOpen
       onClose={onClose}
       footer={
-        <button type="button" disabled={isSubmitting} onClick={isQris ? () => setIsQrisOpen(true) : submit} className={`${btnPrimary} w-full`}>
+        <button type="button" data-tour="payment-confirm" disabled={isSubmitting} onClick={isQris ? () => setIsQrisOpen(true) : submit} className={`${btnPrimary} w-full`}>
           {isQris ? t('Tampilkan QRIS') : isSubmitting ? t('Menyimpan…') : t('Selesaikan pembayaran')}
         </button>
       }

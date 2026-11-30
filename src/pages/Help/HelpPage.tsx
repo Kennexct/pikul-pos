@@ -1,7 +1,7 @@
 import { ChevronDown, PlayCircle, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChecklistCard } from '../../components/Checklist/ChecklistCard';
+import { GuideCard } from '../../components/Guide/GuideCard';
 import { HelpTopicView } from '../../components/Help/HelpTopicView';
 import { IntroCards } from '../../components/Help/IntroCards';
 import { NARROW_COLUMN, PageHeader } from '../../components/Layout/PageHeader';
@@ -10,16 +10,12 @@ import { SearchInput } from '../../components/ui/SearchInput';
 import { Sheet } from '../../components/ui/Sheet';
 import { btnPrimary, btnSecondary, card } from '../../components/ui/styles';
 import { HELP_TOPIC_IDS, searchHelp, type HelpTopicId } from '../../content/help';
-import { useChecklist } from '../../hooks/useChecklist';
-import { useSessionStore } from '../../store/useSessionStore';
 import { t } from '../../i18n';
 
 const isTopicId = (value: string | null): value is HelpTopicId => HELP_TOPIC_IDS.includes(value as HelpTopicId);
 
-/** "Bantuan" (ADR-009): getting-started checklist, searchable topics, and the intro on replay. All offline. */
+/** "Bantuan" (ADR-009): setup guide (ADR-032), searchable topics, and the intro on replay. All offline. */
 export function HelpPage() {
-  const storeId = useSessionStore((s) => s.storeId);
-  const checklist = useChecklist(storeId);
   const [params] = useSearchParams();
   const requested = params.get('topik');
   const [query, setQuery] = useState('');
@@ -42,7 +38,7 @@ export function HelpPage() {
       />
       <div className="min-h-0 flex-1 overflow-y-auto p-4 md:px-8 md:py-6">
         <div className={`${NARROW_COLUMN} flex flex-col gap-4`}>
-          {checklist && !checklist.isComplete && <ChecklistCard checklist={checklist} />}
+          <GuideCard />
           <SearchInput value={query} onChange={setQuery} placeholder={t('Cari bantuan, mis. refund, QRIS, tutup kasir…')} label={t('Cari topik bantuan')} />
           {topics.length === 0 ? (
             <EmptyState icon={SearchX} title={t('Topik tidak ditemukan')} description={t('Coba kata lain, misalnya: bayar, struk, laporan.')} />
@@ -68,7 +64,6 @@ export function HelpPage() {
               })}
             </ul>
           )}
-          {checklist?.isComplete && <ChecklistCard checklist={checklist} />}
         </div>
       </div>
 

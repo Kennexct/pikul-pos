@@ -1,10 +1,15 @@
 # Status
 
-## Setup wizard + tutorial (v0.25.0) — Brainstorm/preview (2026-11-30)
-Branch `claude/project-thread-jvboa8` from `main` `5bd6a12`. Kenny: "flow after merchant done sign up and fill details of store profile, make sure redirect to register page … then give wizard setup and tutorial (give preview first …, SaaS industry grade)". Part 1 ADR-031. Next ADR: 032.
-- [x] Part 1 (v0.24.1): after sign-up the store is made from the sign-up details and the register opens; no first-time journey (`services/signupSetup.ts`, `useBootstrap`)
-- [x] Checks: typecheck, i18n, 334 tests, build:vercel; e2e v18, v19, v21, v23, v25, v27, v28 pass on phone + tablet
-- [ ] Part 2: setup guide + coach-marks; proposal and mockups in project files `setup-wizard/`, waiting for Kenny's OK
+## Setup wizard + tutorial (v0.25.0) — In review (2026-11-30)
+Branch `claude/project-thread-jvboa8` from `main` `5bd6a12`. Kenny: "flow after merchant done sign up and fill details of store profile, make sure redirect to register page … then give wizard setup and tutorial (give preview first …, SaaS industry grade)". Preview in project files `setup-wizard/`, Kenny: "Build it" (practice sale option A). ADR-031, ADR-032. Next ADR: 033.
+- [x] Part 1 (v0.24.1, PR #25): after sign-up the store is made from the sign-up details and the register opens (`services/signupSetup.ts`)
+- [x] Welcome sheet once (owner, store made here, empty), after the data notice; language picker inside
+- [x] "Panduan mulai": 4 steps ticked from data (product, payments/QRIS, open register, practice sale) + extras (PIN, staff, receipt, backup); phone sheet, tablet docked panel
+- [x] Strip on Kasir (ring n/4, next step, Lanjutkan, hide) replaces "Langkah awal"; Bantuan card can show it again
+- [x] Coach-mark tours for each step (spotlight on real controls, moves on when the merchant acts); practice sale ends with "Batalkan transaksi latihan" (void, reason "Latihan")
+- [x] "Siap jualan" sheet once, never over an open pop-up
+- [x] Checks: typecheck, i18n, tests, build:vercel; e2e v29 (new) on phone + tablet; v10, v18, v19, v21, v23, v25, v26, v27, v28 updated/pass
+- [ ] Kenny: try the preview, merge
 
 ## Sign-up in steps, trial length setting, admin contact edits (v0.24.0) — In review (2026-11-30)
 Branch `claude/project-thread-i4nn3h` from `main` `d0c8641`. Kenny: "signup page just show name, email > OTP > fill in business details > Business name, phone number, address and password", admin edits email + WhatsApp and the default trial length, sign-up phone + address show in Settings → Profil toko. ADR-030. Next ADR: 031.

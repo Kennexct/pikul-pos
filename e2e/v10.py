@@ -1,4 +1,4 @@
-"""v0.10 flow (tablet + phone): first-time journey (v0.17: the menu starts empty, ADR-018), the Langkah awal banner and checklist,
+"""v0.10 flow (tablet + phone): first-time journey (v0.17: the menu starts empty, ADR-018), the setup guide (ADR-032: welcome, strip, Bantuan card),
 the help page (search, topic, replay intro) and contextual help. A reload must not show the journey again."""
 import json
 import re
@@ -21,7 +21,7 @@ READ_DB = """async () => {
     products: products.length,
     categories: categories.map((c) => c.name),
     methods: methods.sort((a, b) => a.sortOrder - b.sortOrder).map((m) => m.type),
-    meta: meta.map((m) => m.key).filter((k) => ['onboardedAt', 'checklistDismissed'].includes(k)).sort(),
+    meta: meta.map((m) => m.key).filter((k) => k === 'onboardedAt' || k.startsWith('setupGuide:')).sort(),
   };
 }"""
 
@@ -42,7 +42,7 @@ def shot(page, name):
 
 
 def run(p, name, viewport, is_mobile):
-    browser = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    browser = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
     page = browser.new_context(locale='id-ID', viewport=viewport, is_mobile=is_mobile, has_touch=is_mobile).new_page()
     page.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
     page.on('response', lambda r: r.status >= 400 and errors.append(f'{name}: {r.status} {r.url}'))
@@ -70,13 +70,18 @@ def run(p, name, viewport, is_mobile):
     page.get_by_text('Menu masih kosong').wait_for()
     empty_menu_cta = page.get_by_role('link', name='Tambah produk').count() > 0
     empty_db = page.evaluate(READ_DB)
+    page.get_by_text('Kopi Senja sudah terdaftar').wait_for()
     shot(page, f'{name}-x4-empty-menu')
+    page.get_by_role('button', name='Mulai panduan').click()
+    page.get_by_text('Panduan mulai · 0 dari 4 selesai').wait_for()
+    page.get_by_role('button', name=re.compile('Tutup')).first.click()
     add_sample_menu(page, 'kopi')  # test-only menu so the rest of the flow can sell
     open_register(page)
 
     # 3. Cashier with a menu and the Langkah awal banner; first sale ticks a step.
     page.get_by_role('button', name=re.compile('Kentang Goreng')).first.wait_for()
-    banner_start = page.get_by_role('link', name=re.compile('Langkah awal')).inner_text()
+    strip = page.get_by_role('button', name=re.compile('Panduan mulai'))
+    banner_start = page.locator('main').get_by_text(re.compile(r'^\d/4$')).inner_text()
     shot(page, f'{name}-x4-pos')
     page.get_by_role('button', name=re.compile('Roti Bakar')).first.click()
     if is_mobile:
@@ -88,12 +93,13 @@ def run(p, name, viewport, is_mobile):
     page.get_by_text('Pembayaran berhasil').wait_for()
     receipt = page.locator('.receipt').inner_text()
     page.get_by_role('button', name='Transaksi baru').click()
-    banner_after_sale = page.get_by_role('link', name=re.compile('Langkah awal')).inner_text()
+    page.wait_for_timeout(500)
+    banner_after_sale = page.locator('main').get_by_text(re.compile(r'^\d/4$')).inner_text() + ' ' + strip.inner_text()
 
-    # 4. Help page: checklist, search, a topic, replay the intro.
-    page.get_by_role('link', name=re.compile('Langkah awal')).click()
+    # 4. Help page: guide card, search, a topic, replay the intro.
+    page.goto(BASE + '/bantuan')
     page.get_by_role('heading', name='Bantuan').wait_for()
-    checklist = page.get_by_role('region', name='Langkah awal').inner_text()
+    checklist = page.get_by_role('region', name='Panduan mulai').inner_text()
     shot(page, f'{name}-x5-help')
     page.get_by_role('searchbox').fill('refund')
     topics_for_refund = page.locator('h2 button[aria-expanded]').all_inner_texts()
@@ -111,11 +117,11 @@ def run(p, name, viewport, is_mobile):
     shot(page, f'{name}-x7-context-help')
     page.get_by_role('button', name='Tutup', exact=True).click()
     page.goto(BASE + '/')
-    page.get_by_role('button', name='Sembunyikan langkah awal').click()
-    page.get_by_role('link', name=re.compile('Langkah awal')).wait_for(state='hidden')
+    page.get_by_role('button', name='Sembunyikan panduan').click()
+    strip.wait_for(state='hidden')
     page.reload()
     page.get_by_role('button', name=re.compile('Kentang Goreng')).first.wait_for()
-    banner_gone = page.get_by_role('link', name=re.compile('Langkah awal')).count() == 0
+    banner_gone = strip.count() == 0
 
     db = page.evaluate(READ_DB)
     browser.close()
@@ -126,7 +132,7 @@ def run(p, name, viewport, is_mobile):
         'banner_after_sale': banner_after_sale.replace('\n', ' '),
         'pay_methods': method_names,
         'receipt_has_store_name': 'Kopi Senja' in receipt,
-        'checklist_ok': '2 dari 6 selesai' in checklist and 'Tambah menu' in checklist and 'Pasang PIN pemilik' in checklist,
+        'checklist_ok': '3 dari 4 selesai' in checklist and 'Tambah produk pertama' in checklist and 'Atur cara pembayaran' in checklist,
         'topics_for_refund': topics_for_refund,
         'intro_cards': intro_cards,
         'banner_gone_after_dismiss_and_reload': banner_gone,

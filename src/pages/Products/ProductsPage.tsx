@@ -72,6 +72,7 @@ export function ProductsPage() {
         actions={
           <button
             type="button"
+            data-tour={tab === 'products' ? 'add-product' : undefined}
             onClick={addNew}
             className={`${btnPrimary} h-11`}
           >
