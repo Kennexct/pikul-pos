@@ -19,6 +19,19 @@ export interface StoreSetup {
   hasQris: boolean;
   hasTransfer: boolean;
   qrisImageUrl?: string;
+  /** From sign-up (ADR-030); shown in Settings → Profil toko and on receipts. */
+  phone?: string;
+  address?: string;
+}
+
+/** 6281234567890 / +62 812… / 0812… → "0812 3456 7890", the way a shop writes it on a receipt. Other numbers stay as typed. */
+export function localPhone(v: string): string {
+  const raw = v.trim();
+  let d = raw.replace(/[\s\-().+]/g, '');
+  if (!/^\d+$/.test(d)) return raw;
+  if (d.startsWith('62')) d = `0${d.slice(2)}`;
+  if (!/^08\d{7,12}$/.test(d)) return raw;
+  return d.replace(/^(\d{4})(\d{4})(\d+)$/, '$1 $2 $3');
 }
 
 export const DEFAULT_SETUP: StoreSetup = { storeName: t('Warung Saya'), hasQris: true, hasTransfer: true };
@@ -32,8 +45,8 @@ export function buildStoreBundle(setup: StoreSetup = DEFAULT_SETUP): StoreBundle
   const store: Store = {
     id: storeId,
     name: setup.storeName.trim().slice(0, STORE_NAME_MAX) || DEFAULT_SETUP.storeName,
-    address: '',
-    phone: '',
+    address: (setup.address ?? '').trim().slice(0, 200),
+    phone: localPhone(setup.phone ?? '').slice(0, 30),
     timezone: 'Asia/Jakarta',
     dayCutoff: '04:00',
     receiptHeader: '',

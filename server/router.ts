@@ -8,8 +8,10 @@ import { syncClaim, syncDevices, syncPull, syncPush, syncRemoveDevice, syncRenam
 import { PUSH_BODY_LIMIT } from './syncCheck';
 import { RECEIPT_BODY_LIMIT } from './receiptCheck';
 import { emailReceipt, receiptImageRoute, receiptPageRoute, shareReceipt } from './receipts';
-import { adminTempPassword, authOptions, changePassword, passwordLogin, requestSignupCode, resetPassword, signUp } from './signup';
+import { adminTempPassword, authOptions, changePassword, passwordLogin, requestSignupCode, resetPassword, signUp, verifySignupCode } from './signup';
+import { adminSaveSettings, adminSettings } from './settings';
 import { adminContent, adminSaveContent } from './siteContent';
+import { adminMerchantContact } from './merchantEdit';
 import { adminCancelPayment, adminGrant, adminMerchant, adminMerchants, adminOverview, adminPayments, adminRecordPayment } from './merchants';
 import type { ApiResponse, Deps, RequestCtx } from './types';
 
@@ -45,6 +47,8 @@ export async function route(deps: Deps, method: string, path: string, auth: stri
       return authOptions(deps);
     case 'POST /api/auth/signup/code':
       return requestSignupCode(deps, body, ctx);
+    case 'POST /api/auth/signup/verify':
+      return verifySignupCode(deps, body);
     case 'POST /api/auth/signup':
       return signUp(deps, body, ctx);
     case 'POST /api/auth/login':
@@ -115,6 +119,10 @@ export async function route(deps: Deps, method: string, path: string, auth: stri
       return adminMe(deps, auth);
     case 'GET /api/admin/catalog':
       return adminCatalog(deps, auth);
+    case 'GET /api/admin/settings':
+      return adminSettings(deps, auth);
+    case 'POST /api/admin/settings':
+      return adminSaveSettings(deps, auth, body);
     case 'POST /api/admin/plans':
       return adminSavePlan(deps, auth, body);
     case 'POST /api/admin/campaigns':
@@ -124,13 +132,14 @@ export async function route(deps: Deps, method: string, path: string, auth: stri
   if (receipt?.[1]) return receipt[2] ? receiptImageRoute(deps, receipt[1]) : receiptPageRoute(deps, receipt[1]);
   const img = new RegExp(`^GET /api/public/images/${UUID}$`).exec(key);
   if (img?.[1]) return publicImage(deps, img[1]);
-  const m = new RegExp(`^(GET|POST) /api/admin/merchants/${UUID}(/payments|/grants|/summary|/temp-password)?$`).exec(key);
+  const m = new RegExp(`^(GET|POST) /api/admin/merchants/${UUID}(/payments|/grants|/summary|/temp-password|/contact)?$`).exec(key);
   if (m?.[2]) {
     const [, verb, id, sub] = m;
     if (verb === 'GET' && !sub) return adminMerchant(deps, auth, id);
     if (verb === 'POST' && sub === '/payments') return adminRecordPayment(deps, auth, id, body);
     if (verb === 'POST' && sub === '/grants') return adminGrant(deps, auth, id, body);
     if (verb === 'POST' && sub === '/temp-password') return adminTempPassword(deps, auth, id);
+    if (verb === 'POST' && sub === '/contact') return adminMerchantContact(deps, auth, id, body);
     if (verb === 'GET' && sub === '/summary') return adminMerchantSummary(deps, auth, id, ctx);
   }
   const pc = new RegExp(`^POST /api/admin/payments/${UUID}/cancel$`).exec(key);

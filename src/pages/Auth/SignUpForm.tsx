@@ -1,29 +1,39 @@
-import { UserPlus } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { btnPrimary, helperText, inputBase, labelBase } from '../../components/ui/styles';
-import { ApiError, requestSignupCode, signUp, type SignUpInput } from '../../services/account';
+import { useState } from 'react';
+import { ApiError, requestSignupCode, signUp, verifySignupCode } from '../../services/account';
+import { readDraft, resumeStep, saveDraft, type SignupDraft, type SignupStep } from '../../services/signupDraft';
 import { useAccessStore } from '../../store/useAccessStore';
 import { t } from '../../i18n';
 import { authMessage } from './authErrors';
-import { PasswordInput } from './PasswordInput';
 import { SignUpCodeStep } from './SignUpCodeStep';
+import { SignUpDetails, type ShopDetails } from './SignUpDetails';
+import { SignUpStart } from './SignUpStart';
 
-const EMPTY: SignUpInput = { ownerName: '', storeName: '', phone: '', city: '', email: '', password: '' };
+const TITLES: Record<SignupStep, string> = { start: t('Data diri'), code: t('Verifikasi email'), details: t('Data usaha') };
 
 /**
- * Sign-up (ADR-023): every field here is shown to the Pikul admin under Merchant. Starts the 14-day trial.
- * With email set up (`emailCode`), the address is confirmed with a mailed 6-digit code first (ADR-029).
+ * Sign-up in steps (ADR-030): name + email → 6-digit code → shop details + password. The account is made only at
+ * the end, so half-done sign-ups never reach the admin list. Closing the tab keeps the step reached (signupDraft).
+ * Without email set up (`emailCode` false) the code step is skipped.
  */
-export function SignUpForm({ emailCode }: { emailCode: boolean }) {
+export function SignUpForm({ emailCode, trialDays }: { emailCode: boolean; trialDays: number }) {
   const setClaims = useAccessStore((s) => s.setClaims);
-  const [form, setForm] = useState<SignUpInput>(EMPTY);
-  const [step, setStep] = useState<'form' | 'code'>('form');
+  const [draft, setDraftState] = useState<SignupDraft | null>(readDraft);
+  const [step, setStep] = useState<SignupStep>(() => resumeStep(draft, Date.now()));
+  const [ownerName, setOwnerName] = useState(draft?.ownerName ?? '');
+  const [email, setEmail] = useState(draft?.email ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const set = (k: keyof SignUpInput) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const filled = form.ownerName.trim().length >= 2 && form.storeName.trim().length >= 2 && form.phone.trim().length >= 9 && form.city.trim().length >= 2 && form.email.includes('@') && form.password.length >= 8;
+  const steps: SignupStep[] = emailCode || step === 'code' ? ['start', 'code', 'details'] : ['start', 'details'];
+  const index = Math.max(0, steps.indexOf(step));
 
-  const input = () => ({ ...form, email: form.email.trim() });
+  const setDraft = (d: SignupDraft | null) => {
+    setDraftState(d);
+    saveDraft(d);
+  };
+  const go = (next: SignupStep, message: string | null = null) => {
+    setError(message);
+    setStep(next);
+  };
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
     setError(null);
@@ -35,76 +45,79 @@ export function SignUpForm({ emailCode }: { emailCode: boolean }) {
       setBusy(false);
     }
   };
-  const sendCode = () => run(async () => {
-    await requestSignupCode(input());
-    setStep('code');
-  });
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!filled || busy) return;
-    if (emailCode) return sendCode();
-    await run(async () => {
+  const start = () => ({ ownerName: ownerName.trim(), email: email.trim().toLowerCase() });
+
+  const sendCode = () =>
+    run(async () => {
       try {
-        setClaims(await signUp(input()));
+        await requestSignupCode(start());
       } catch (err) {
-        // The server asks for a code although the options call missed it (e.g. it failed): go to step 2.
-        if (!(err instanceof ApiError && err.code === 'code_required')) throw err;
-        await requestSignupCode(input());
-        setStep('code');
+        // A code went to this address less than a minute ago (e.g. "Ganti email" and back): use that one.
+        if (!(err instanceof ApiError && err.code === 'too_soon' && draft?.email === start().email && draft.codeSentAt)) throw err;
+        return go('code');
+      }
+      setDraft({ ...start(), codeSentAt: Date.now() });
+      go('code');
+    });
+  const next = () => {
+    if (emailCode) return void sendCode();
+    setDraft(start());
+    go('details');
+  };
+  const verify = (code: string) =>
+    void run(async () => {
+      const { ticket, expiresAt } = await verifySignupCode(start().email, code);
+      setDraft({ ...start(), ticket, expiresAt });
+      go('details');
+    });
+  const finish = (d: ShopDetails) =>
+    void run(async () => {
+      try {
+        setClaims(await signUp({ ...start(), ...d, phone: d.phone.trim(), address: d.address.trim(), storeName: d.storeName.trim() }, draft?.ticket));
+        setDraft(null);
+      } catch (err) {
+        if (!(err instanceof ApiError)) throw err;
+        if (err.code === 'ticket_expired' || err.code === 'code_required') {
+          // The confirmation ran out (24 hours), or the server asks for one the options call missed.
+          setDraft({ ...start() });
+          return go('start', t('Verifikasi email sudah kedaluwarsa. Kirim kode baru untuk melanjutkan.'));
+        }
+        throw err;
       }
     });
+  const changeEmail = () => {
+    setDraft({ ...start() });
+    go('start');
   };
 
-  if (step === 'code')
-    return (
-      <SignUpCodeStep
-        email={form.email.trim()}
-        busy={busy}
-        error={error}
-        onVerify={(code) => void run(async () => setClaims(await signUp(input(), code)))}
-        onResend={() => void sendCode()}
-        onBack={() => {
-          setError(null);
-          setStep('form');
-        }}
-      />
-    );
-
-  const field = (k: Exclude<keyof SignUpInput, 'password'>, label: string, props: { type?: string; inputMode?: 'email' | 'tel' | 'text'; autoComplete: string; placeholder?: string; maxLength: number }) => (
-    <div>
-      <label htmlFor={`signup-${k}`} className={labelBase}>
-        {label}
-      </label>
-      <input id={`signup-${k}`} type={props.type ?? 'text'} inputMode={props.inputMode} autoComplete={props.autoComplete} placeholder={props.placeholder} maxLength={props.maxLength} className={inputBase} value={form[k]} onChange={(e) => set(k)(e.target.value)} />
-    </div>
-  );
-
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="space-y-4">
-      {field('ownerName', t('Nama pemilik'), { autoComplete: 'name', placeholder: t('mis. Budi Santoso'), maxLength: 80 })}
-      {field('storeName', t('Nama toko'), { autoComplete: 'organization', placeholder: t('mis. Bakso Pak Kumis'), maxLength: 80 })}
-      {field('phone', t('Nomor WhatsApp'), { type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '0812 3456 7890', maxLength: 20 })}
-      {field('city', t('Kota / kabupaten'), { autoComplete: 'address-level2', placeholder: t('mis. Bandung'), maxLength: 60 })}
-      {field('email', t('Email'), { type: 'email', inputMode: 'email', autoComplete: 'email', placeholder: 'nama@email.com', maxLength: 254 })}
-      <div>
-        <label htmlFor="signup-password" className={labelBase}>
-          {t('Kata sandi')}
-        </label>
-        <PasswordInput id="signup-password" value={form.password} onChange={set('password')} autoComplete="new-password" describedBy="signup-password-help" />
-        <p id="signup-password-help" className={helperText}>
-          {t('Minimal 8 karakter.')}
+    <div>
+      <div className="mb-5">
+        <p className="num text-[13px] font-semibold text-muted">
+          {t('Langkah {0} dari {1}', index + 1, steps.length)} · {TITLES[step]}
         </p>
+        <div aria-hidden className="mt-2 flex gap-1.5">
+          {steps.map((s, i) => (
+            <span key={s} className={`h-1 flex-1 rounded-full ${i <= index ? 'bg-brand-600' : 'bg-subtle'}`} />
+          ))}
+        </div>
       </div>
-      {error && (
-        <p role="alert" className="rounded-lg bg-danger-50 px-3 py-2.5 text-[14px] text-danger-700">
-          {error}
-        </p>
+      {step === 'start' && (
+        <SignUpStart
+          ownerName={ownerName}
+          email={email}
+          onChange={(p) => {
+            if (p.ownerName !== undefined) setOwnerName(p.ownerName);
+            if (p.email !== undefined) setEmail(p.email);
+          }}
+          emailCode={emailCode}
+          busy={busy}
+          error={error}
+          onNext={next}
+        />
       )}
-      <button type="submit" className={`${btnPrimary} w-full`} disabled={busy || !filled}>
-        <UserPlus aria-hidden size={18} />
-        {busy ? t('Mendaftarkan…') : emailCode ? t('Lanjut, kirim kode ke email') : t('Daftar dan mulai 14 hari gratis')}
-      </button>
-      <p className="text-center text-[13px] text-muted">{t('Data ini dipakai tim Pikul untuk menghubungi Anda soal akun dan langganan.')}</p>
-    </form>
+      {step === 'code' && <SignUpCodeStep email={start().email} sentAt={draft?.codeSentAt ?? 0} busy={busy} error={error} onVerify={verify} onResend={() => void sendCode()} onBack={() => go('start')} />}
+      {step === 'details' && <SignUpDetails verifiedEmail={draft?.ticket ? start().email : null} trialDays={trialDays} busy={busy} error={error} onSubmit={finish} onChangeEmail={changeEmail} />}
+    </div>
   );
 }

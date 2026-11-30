@@ -177,6 +177,17 @@ export const cancelPayment = (id: string, reason: string) => call<{ ok: true }>(
 export const tempPassword = (id: string) => call<{ password: string }>('POST', `/api/admin/merchants/${id}/temp-password`, {});
 export const merchantsCsvPath = (q: { q?: string; filter?: string; plan?: string }) => `/api/admin/merchants${qs({ ...q, format: 'csv' })}`;
 export const grantTrial = (id: string, days: number, reason: string) => call<{ grant: Grant }>('POST', `/api/admin/merchants/${id}/grants`, { days, reason });
+/** Sets the trial end to a Jakarta date (YYYY-MM-DD), earlier or later (ADR-030). */
+export const setTrialEnd = (id: string, endsOn: string, reason: string) => call<{ grant: Grant }>('POST', `/api/admin/merchants/${id}/grants`, { endsOn, reason });
+export const saveMerchantContact = (id: string, email: string, phone: string) => call<{ email: string; phone: string }>('POST', `/api/admin/merchants/${id}/contact`, { email, phone });
+export interface ConsoleSettings {
+  trialDays: number;
+  defaultTrialDays: number;
+  min: number;
+  max: number;
+}
+export const loadSettings = () => call<ConsoleSettings>('GET', '/api/admin/settings');
+export const saveTrialDays = (trialDays: number) => call<{ trialDays: number }>('POST', '/api/admin/settings', { trialDays });
 export const loadPayments = (month: string) => call<PaymentMonth>('GET', `/api/admin/payments${qs({ month })}`);
 export const loadMerchantSummary = (id: string, from: string, to: string) => call<MerchantSummary>('GET', `/api/admin/merchants/${id}/summary${qs({ from, to })}`);
 export const loadReport = (from: string, to: string) => call<ExecutiveReport>('GET', `/api/admin/report${qs({ from, to })}`);

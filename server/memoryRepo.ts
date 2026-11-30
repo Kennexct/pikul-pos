@@ -54,6 +54,13 @@ export function memoryRepo(): Repo & { accounts: Map<string, Account>; campaigns
       const a = accounts.get(id);
       if (a) a.paidUntil = paidUntil;
     },
+    async updateContact(id, c) {
+      const a = accounts.get(id);
+      if (!a) return 'missing';
+      if ([...accounts.values()].some((x) => x.id !== id && x.email === c.email)) return 'taken';
+      Object.assign(a, { email: c.email, phone: c.phone, contactEditedAt: c.at });
+      return 'ok';
+    },
     async getLoginCode(email) {
       return clone(codes.get(email));
     },

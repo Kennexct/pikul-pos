@@ -9,6 +9,7 @@ import { blankPlanDraft, byOrder, moveSort, planPayload, toPlanDraft, type PlanD
 import { errorText, isAuthError } from './errors';
 import { PlanCard } from './PlanCard';
 import { PlanSheet } from './PlanSheet';
+import { TrialSetting } from './TrialSetting';
 import { PanelHead } from './ui';
 
 interface Props {
@@ -65,6 +66,7 @@ export function PlansPanel({ plans, onChanged, onError }: Props) {
 
   return (
     <section aria-labelledby="plans-title">
+      <TrialSetting onError={onError} />
       <PanelHead
         title={t('Paket harga')}
         hint={t('Tersimpan = langsung dipakai di halaman depan (±1 menit) dan aplikasi.')}

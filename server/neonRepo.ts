@@ -19,6 +19,8 @@ const account = (r: Row): Account => ({
   storeName: (r.store_name as string | undefined) ?? '',
   phone: (r.phone as string | undefined) ?? '',
   city: (r.city as string | undefined) ?? '',
+  address: (r.address as string | undefined) ?? '',
+  contactEditedAt: ms(r.contact_edited_at),
 });
 const b64 = (bytes: Uint8Array) => {
   let s = '';
@@ -72,9 +74,9 @@ export function neonRepo(databaseUrl: string): Repo {
     findAccountByEmail: (email) => one(sql`select * from accounts where email = ${email}` as Promise<Row[]>, account),
     findAccountById: (id) => one(sql`select * from accounts where id = ${id}` as Promise<Row[]>, account),
     async createAccount(a, passwordHash = null) {
-      const r = (await sql`insert into accounts (id, email, google_sub, created_at, trial_ends_at, paid_until, password_hash, password_changed_at, owner_name, store_name, phone, city)
+      const r = (await sql`insert into accounts (id, email, google_sub, created_at, trial_ends_at, paid_until, password_hash, password_changed_at, owner_name, store_name, phone, city, address)
         values (${a.id}, ${a.email}, ${a.googleSub}, ${iso(a.createdAt)}, ${iso(a.trialEndsAt)}, ${iso(a.paidUntil)}, ${passwordHash}, ${passwordHash ? iso(a.createdAt) : null},
-          ${a.ownerName ?? ''}, ${a.storeName ?? ''}, ${a.phone ?? ''}, ${a.city ?? ''})
+          ${a.ownerName ?? ''}, ${a.storeName ?? ''}, ${a.phone ?? ''}, ${a.city ?? ''}, ${a.address ?? ''})
         on conflict (email) do nothing returning id`) as Row[];
       return r.length > 0;
     },
@@ -90,6 +92,16 @@ export function neonRepo(databaseUrl: string): Repo {
     },
     async setPaidUntil(id, until) {
       await sql`update accounts set paid_until = ${iso(until)} where id = ${id}`;
+    },
+    async updateContact(id, c) {
+      const taken = (await sql`select 1 from accounts where email = ${c.email} and id <> ${id}`) as Row[];
+      if (taken.length) return 'taken';
+      try {
+        const r = (await sql`update accounts set email = ${c.email}, phone = ${c.phone}, contact_edited_at = ${iso(c.at)} where id = ${id} returning id`) as Row[];
+        return r.length ? 'ok' : 'missing';
+      } catch {
+        return 'taken'; // unique (email) raced with a sign-up
+      }
     },
     getLoginCode: (email) =>
       one(sql`select * from login_codes where email = ${email}` as Promise<Row[]>, (r): LoginCode => ({

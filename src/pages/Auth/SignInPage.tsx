@@ -6,6 +6,7 @@ import { LanguagePicker } from '../../components/LanguagePicker';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { btnPrimary, inputBase, labelBase } from '../../components/ui/styles';
 import { authOptions, GOOGLE_CLIENT_ID, googleSignIn, passwordSignIn } from '../../services/account';
+import { readDraft } from '../../services/signupDraft';
 import { useAccessStore } from '../../store/useAccessStore';
 import { t } from '../../i18n';
 import { authMessage } from './authErrors';
@@ -26,6 +27,7 @@ function firstView(): View {
   const hash = typeof location === 'undefined' ? '' : location.hash;
   if (hash === '#daftar') return 'signup';
   if (hash === '#masuk') return 'signin';
+  if (readDraft()) return 'signup'; // an unfinished sign-up picks up where it stopped (ADR-030)
   try {
     return localStorage.getItem('kk.lastSeen') ? 'signin' : 'signup';
   } catch {
@@ -123,18 +125,20 @@ function SignInForm({ email, setEmail, onForgot }: { email: string; setEmail: (v
   );
 }
 
-/** ADR-013 + ADR-023: an account comes before the POS. "Daftar" creates it (14-day trial), "Masuk" signs in with a password. */
+/** ADR-013 + ADR-023: an account comes before the POS. "Daftar" creates it (free trial set by the admin, ADR-030), "Masuk" signs in with a password. */
 export function SignInPage() {
   const [view, setView] = useState<View>(firstView);
   const [email, setEmail] = useState('');
   const [emailReset, setEmailReset] = useState(false);
   const [signupCode, setSignupCode] = useState(false);
+  const [trialDays, setTrialDays] = useState(14);
   const sessionEnded = useAccessStore((s) => s.sessionEnded);
   useEffect(() => {
     authOptions()
       .then((o) => {
         setEmailReset(o.emailReset);
         setSignupCode(o.signupCode === true);
+        if (typeof o.trialDays === 'number') setTrialDays(o.trialDays);
       })
       .catch(() => undefined);
   }, []);
@@ -167,8 +171,8 @@ export function SignInPage() {
               ]}
             />
             <h1 className="mt-5 text-[22px] font-semibold tracking-[-0.02em]">{view === 'signup' ? t('Daftar akun Pikul') : t('Masuk ke Pikul')}</h1>
-            <p className="mb-5 mt-1.5 text-[15px] text-ink-soft">{view === 'signup' ? t('Akun baru langsung dapat 14 hari gratis. Tanpa kartu kredit.') : t('Masuk dengan email dan kata sandi akun toko Anda.')}</p>
-            {view === 'signup' ? <SignUpForm emailCode={signupCode} /> : <SignInForm email={email} setEmail={setEmail} onForgot={() => setView('forgot')} />}
+            <p className="mb-5 mt-1.5 text-[15px] text-ink-soft">{view === 'signup' ? t('Akun baru langsung dapat {0} hari gratis. Tanpa kartu kredit.', trialDays) : t('Masuk dengan email dan kata sandi akun toko Anda.')}</p>
+            {view === 'signup' ? <SignUpForm emailCode={signupCode} trialDays={trialDays} /> : <SignInForm email={email} setEmail={setEmail} onForgot={() => setView('forgot')} />}
           </>
         )}
       </div>

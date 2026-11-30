@@ -28,7 +28,7 @@ export interface Payment {
   cancelReason: string | null;
 }
 
-/** Free trial days given by the operator. */
+/** Free trial days given by the operator, or a trial end date the operator set (ADR-030: `days` may then be negative). */
 export interface Grant {
   id: string;
   accountId: string;
@@ -154,6 +154,10 @@ export interface AdminRepo {
   modeTotals(span: DateSpan, accountId?: string): Promise<NamedTotal[]>;
   hourTotals(span: DateSpan, accountId?: string): Promise<{ hour: number; transactions: number; gross: number }[]>;
   merchantTotals(span: DateSpan): Promise<MerchantTotal[]>;
+
+  /** Console settings such as `trial_days` (ADR-030). Null when never saved. */
+  getSetting(key: string): Promise<unknown>;
+  putSetting(key: string, value: unknown, at: number): Promise<void>;
 
   getContent(): Promise<SiteContent | null>;
   putContent(c: SiteContent): Promise<void>;

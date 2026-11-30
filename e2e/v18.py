@@ -12,7 +12,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from account import PASSWORD, sign_in, sign_up  # noqa: E402
+from account import PASSWORD, sign_in, sign_up_details, sign_up_start  # noqa: E402
 
 BASE, OUT, ADMIN_PASSWORD = sys.argv[1:4]
 errors = []
@@ -35,17 +35,12 @@ def merchant(browser, name, viewport, is_mobile, email, store):
     page = new_page(browser, f'{name} sign-up', viewport, is_mobile)
     page.goto(BASE + '/app/')
     page.get_by_role('heading', name='Daftar akun Pikul').wait_for()  # a fresh device opens on "Daftar"
-    sign_up_form = dict(store=store, owner='Siti Aminah', city='Yogyakarta')
-    page.locator('#signup-ownerName').fill('Siti Aminah')
-    page.locator('#signup-storeName').fill(store)
-    page.locator('#signup-phone').fill('021 555 1234')
-    page.locator('#signup-city').fill('Yogyakarta')
-    page.locator('#signup-email').fill(email)
-    page.locator('#signup-password').fill(PASSWORD)
-    page.get_by_role('button', name='Daftar dan mulai 14 hari gratis').click()
+    sign_up_start(page, email, owner='Siti Aminah')
+    sign_up_details(page, store=store, phone='021 555 1234', address='Yogyakarta')
     page.get_by_role('alert').filter(has_text='Nomor WhatsApp tidak valid').wait_for()
     shot(page, f'{name}-m1-signup-error')
-    sign_up(page, email, phone='0813-1111-2222', **sign_up_form)
+    sign_up_details(page, store=store, phone='0813-1111-2222', address='Yogyakarta')
+    page.get_by_text('Bahasa / Language').wait_for()
     page.get_by_role('button', name='Lanjut').click()
     assert page.locator('#store-name').input_value() == store, 'store name prefilled from sign-up'
     shot(page, f'{name}-m2-setup-prefilled')

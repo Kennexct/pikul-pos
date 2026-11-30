@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { RupiahInput } from '../components/ui/RupiahInput';
 import { btnPrimary, btnSecondary, helperText, inputBase, labelBase, option } from '../components/ui/styles';
 import { t } from '../i18n';
-import { grantTrial, recordPayment, type MerchantDetail, type Payment } from './api';
+import { grantTrial, recordPayment, setTrialEnd, type MerchantDetail, type Payment } from './api';
 import { errorText, isAuthError } from './errors';
 import { fmtDate, METHOD_LABEL, rp } from './format';
 
@@ -140,21 +140,32 @@ export function PaymentForm({ detail, onDone, onCancel, onError }: Props) {
   );
 }
 
-/** Tambah hari coba: free days with a reason (ADR-020). */
+type GrantMode = 'add' | 'set';
+/** Jakarta calendar date for a time, as YYYY-MM-DD (the date input's value). */
+const jakartaDay = (ms: number) => new Date(ms + 7 * 3_600_000).toISOString().slice(0, 10);
+
+/** Ubah masa coba: add free days (ADR-020) or set the end date, earlier or later (ADR-030). Always with a reason. */
 export function GrantForm({ detail, onDone, onCancel, onError }: Props) {
+  const m = detail.merchant;
+  const [mode, setMode] = useState<GrantMode>('add');
   const [days, setDays] = useState('7');
+  const [endsOn, setEndsOn] = useState(jakartaDay(Math.max(m.trialEndsAt, detail.now)));
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const n = Number(days);
-  const valid = Number.isInteger(n) && n >= 1 && n <= 60 && reason.trim().length > 0;
+  const maxDate = jakartaDay(detail.now + 365 * DAY);
+  const validWhen = mode === 'add' ? Number.isInteger(n) && n >= 1 && n <= 60 : endsOn >= detail.today && endsOn <= maxDate;
+  const valid = validWhen && reason.trim().length > 0;
+  const newEnd = mode === 'add' ? Math.max(detail.now, m.trialEndsAt) + n * DAY : Date.parse(`${endsOn}T23:59:59+07:00`);
   const save = async () => {
     if (!valid || busy) return;
     setBusy(true);
     setError(null);
     try {
-      await grantTrial(detail.merchant.id, n, reason.trim());
-      toast.success(t('{0} hari coba ditambahkan.', n));
+      if (mode === 'add') await grantTrial(m.id, n, reason.trim());
+      else await setTrialEnd(m.id, endsOn, reason.trim());
+      toast.success(t('Masa coba sampai {0}.', fmtDate(newEnd)));
       onDone();
     } catch (e) {
       if (isAuthError(e)) await onError(e);
@@ -165,19 +176,38 @@ export function GrantForm({ detail, onDone, onCancel, onError }: Props) {
   };
   return (
     <div className="space-y-4">
-      <div>
-        <label className={labelBase} htmlFor="grant-days">
-          {t('Tambah hari (1–60)')}
-        </label>
-        <input id="grant-days" inputMode="numeric" className={inputBase} value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, '').slice(0, 2))} />
-        <p className={helperText}>{t('Masa coba sekarang sampai {0}.', fmtDate(detail.merchant.trialEndsAt))}</p>
+      <p className="text-[14px] text-ink-soft">{t('Masa coba sekarang sampai {0}.', fmtDate(m.trialEndsAt))}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={option(mode === 'add')} aria-pressed={mode === 'add'} onClick={() => setMode('add')}>
+          {t('Tambah hari')}
+        </button>
+        <button type="button" className={option(mode === 'set')} aria-pressed={mode === 'set'} onClick={() => setMode('set')}>
+          {t('Atur tanggal berakhir')}
+        </button>
       </div>
+      {mode === 'add' ? (
+        <div>
+          <label className={labelBase} htmlFor="grant-days">
+            {t('Tambah hari (1–60)')}
+          </label>
+          <input id="grant-days" inputMode="numeric" className={inputBase} value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, '').slice(0, 2))} />
+        </div>
+      ) : (
+        <div>
+          <label className={labelBase} htmlFor="grant-ends">
+            {t('Berakhir pada')}
+          </label>
+          <input id="grant-ends" type="date" className={inputBase} value={endsOn} min={detail.today} max={maxDate} onChange={(e) => setEndsOn(e.target.value)} />
+          <p className={helperText}>{t('Bisa lebih cepat atau lebih lama dari sekarang. Berakhir pukul 23.59 WIB.')}</p>
+        </div>
+      )}
       <div>
         <label className={labelBase} htmlFor="grant-reason">
           {t('Alasan')}
         </label>
         <input id="grant-reason" className={inputBase} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('Contoh: promo pameran UMKM')} />
       </div>
+      {validWhen && <p className="rounded-lg bg-brand-50 px-3 py-2.5 text-[14px] text-brand-800">{t('Masa coba baru sampai {0}.', fmtDate(newEnd))}</p>}
       {error && (
         <p role="alert" className="text-[14px] text-danger-700">
           {error}
@@ -188,7 +218,7 @@ export function GrantForm({ detail, onDone, onCancel, onError }: Props) {
           {t('Batal')}
         </button>
         <button type="button" className={btnPrimary} onClick={() => void save()} disabled={!valid || busy}>
-          {t('Tambah hari coba')}
+          {busy ? t('Menyimpan…') : t('Simpan masa coba')}
         </button>
       </div>
     </div>

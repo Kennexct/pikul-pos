@@ -1,10 +1,15 @@
 import { ArrowLeft, MailCheck } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { btnGhost, btnPrimary, helperText, inputBase, labelBase } from '../../components/ui/styles';
 import { t } from '../../i18n';
+import { FormError } from './SignUpField';
+
+const RESEND_MS = 60_000;
 
 interface Props {
   email: string;
+  /** When the last code was mailed; "Kirim ulang" waits a minute after it. */
+  sentAt: number;
   busy: boolean;
   error: string | null;
   onVerify: (code: string) => void;
@@ -12,9 +17,26 @@ interface Props {
   onBack: () => void;
 }
 
-/** Sign-up step 2 (ADR-029): the 6-digit code mailed to the new address. The account is made only when it matches. */
-export function SignUpCodeStep({ email, busy, error, onVerify, onResend, onBack }: Props) {
+/** Sign-up step 2 (ADR-029, ADR-030): the 6-digit code. Checks itself once the sixth digit is typed or pasted. */
+export function SignUpCodeStep({ email, sentAt, busy, error, onVerify, onResend, onBack }: Props) {
   const [code, setCode] = useState('');
+  const [now, setNow] = useState(() => Date.now());
+  const wait = Math.max(0, Math.ceil((sentAt + RESEND_MS - now) / 1000));
+  useEffect(() => {
+    if (wait <= 0) return;
+    const id = window.setTimeout(() => setNow(Date.now()), 1000);
+    return () => window.clearTimeout(id);
+  }, [wait, now]);
+  // A wrong code is cleared so the next try starts empty.
+  useEffect(() => {
+    if (error) setCode('');
+  }, [error]);
+
+  const type = (v: string) => {
+    const next = v.replace(/\D/g, '').slice(0, 6);
+    setCode(next);
+    if (next.length === 6 && !busy) onVerify(next);
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (code.length === 6 && !busy) onVerify(code);
@@ -23,7 +45,7 @@ export function SignUpCodeStep({ email, busy, error, onVerify, onResend, onBack 
     <form onSubmit={submit} noValidate className="space-y-4">
       <div className="flex items-start gap-3 rounded-lg bg-brand-50 px-4 py-3 text-[15px] text-ink">
         <MailCheck aria-hidden size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-brand-700" />
-        <p>{t('Kami mengirim kode 6 angka ke {0}. Masukkan kode itu untuk memastikan email ini milik Anda.', email)}</p>
+        <p>{t('Kode 6 angka sudah dikirim ke {0}.', email)}</p>
       </div>
       <div>
         <label htmlFor="signup-code" className={labelBase}>
@@ -36,29 +58,25 @@ export function SignUpCodeStep({ email, busy, error, onVerify, onResend, onBack 
           maxLength={6}
           autoFocus
           aria-describedby="signup-code-help"
-          className={`${inputBase} text-center text-[24px] font-semibold tracking-[0.4em]`}
+          className={`${inputBase} num text-center text-[24px] font-semibold tracking-[0.4em]`}
           value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+          onChange={(e) => type(e.target.value)}
         />
         <p id="signup-code-help" className={helperText}>
           {t('Berlaku 10 menit. Tidak ada di kotak masuk? Periksa folder spam.')}
         </p>
       </div>
-      {error && (
-        <p role="alert" className="rounded-lg bg-danger-50 px-3 py-2.5 text-[14px] text-danger-700">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
       <button type="submit" className={`${btnPrimary} w-full`} disabled={busy || code.length !== 6}>
-        {busy ? t('Memeriksa…') : t('Verifikasi dan mulai 14 hari gratis')}
+        {busy ? t('Memeriksa…') : t('Verifikasi email')}
       </button>
       <div className="flex flex-wrap justify-between gap-2">
         <button type="button" className={`${btnGhost} -ml-3`} onClick={onBack} disabled={busy}>
           <ArrowLeft aria-hidden size={18} />
-          {t('Ubah data')}
+          {t('Ganti email')}
         </button>
-        <button type="button" className={`${btnGhost} -mr-3`} onClick={onResend} disabled={busy}>
-          {t('Kirim ulang kode')}
+        <button type="button" className={`${btnGhost} num -mr-3`} onClick={onResend} disabled={busy || wait > 0}>
+          {wait > 0 ? t('Kirim ulang ({0} dtk)', wait) : t('Kirim ulang kode')}
         </button>
       </div>
     </form>

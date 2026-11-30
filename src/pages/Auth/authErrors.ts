@@ -12,6 +12,8 @@ const ERRORS: Record<string, string> = {
   invalid_store_name: t('Isi nama toko (minimal 2 huruf).'),
   invalid_phone: t('Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.'),
   invalid_city: t('Isi kota atau kabupaten.'),
+  invalid_address: t('Alamat maksimal 200 karakter.'),
+  ticket_expired: t('Verifikasi email sudah kedaluwarsa. Kirim kode baru untuk melanjutkan.'),
   too_many_signups: t('Terlalu banyak pendaftaran dari jaringan ini. Coba lagi dalam 1 jam.'),
   no_account: t('Belum ada akun dengan email ini. Daftar dulu.'),
   email_disabled: t('Reset lewat email belum tersedia. Hubungi admin Pikul.'),

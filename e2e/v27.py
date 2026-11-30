@@ -1,7 +1,7 @@
 """v0.23 (ADR-029) sign-up confirms the email with a 6-digit code, against the Vercel output served by
 scripts/vercel-local.mjs with DEV_MODE=1 DEV_EMAIL_CODES=1 (codes are printed to the API log):
-form → "Lanjut, kirim kode ke email" → code step → wrong code refused → code from the log → first-time setup;
-the same email again is refused before any code is sent. Phone and tablet.
+name + email → "Kirim kode verifikasi" → code step → wrong code refused → code from the log → shop step
+(ADR-030) → first-time setup; the same email again is refused before any code is sent. Phone and tablet.
 Usage: python3 e2e/v27.py http://localhost:4173 OUT /tmp/api.log"""
 import os
 import re
@@ -11,7 +11,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from account import PASSWORD  # noqa: E402
+from account import sign_up_details  # noqa: E402
 
 BASE, OUT, LOG = sys.argv[1:4]
 errors = []
@@ -36,12 +36,8 @@ def fill(page, email):
     page.goto(BASE + '/app/#daftar')
     page.get_by_role('heading', name='Daftar akun Pikul').wait_for()
     page.locator('#signup-ownerName').fill('Siti Aminah')
-    page.locator('#signup-storeName').fill('Warung Siti')
-    page.locator('#signup-phone').fill('0813 1111 2222')
-    page.locator('#signup-city').fill('Yogyakarta')
     page.locator('#signup-email').fill(email)
-    page.locator('#signup-password').fill(PASSWORD)
-    page.get_by_role('button', name='Lanjut, kirim kode ke email').click()
+    page.get_by_role('button', name='Kirim kode verifikasi').click()
 
 
 def run(browser, name, viewport, is_mobile):
@@ -52,16 +48,16 @@ def run(browser, name, viewport, is_mobile):
     email = f'otp-{name}-{int(time.time())}@warung.id'
     fill(page, email)
     page.locator('#signup-code').wait_for()
-    page.get_by_text(f'Kami mengirim kode 6 angka ke {email}').wait_for()
+    page.get_by_text(f'Kode 6 angka sudah dikirim ke {email}').wait_for()
     shot(page, f'{name}-o1-code-step')
     code = code_for(email)
     wrong = '000000' if code != '000000' else '111111'
-    page.locator('#signup-code').fill(wrong)
-    page.get_by_role('button', name='Verifikasi dan mulai 14 hari gratis').click()
+    page.locator('#signup-code').fill(wrong)  # checks itself at the sixth digit
     page.get_by_role('alert').filter(has_text='Kode salah').wait_for()
     shot(page, f'{name}-o2-wrong-code')
     page.locator('#signup-code').fill(code)
-    page.get_by_role('button', name='Verifikasi dan mulai 14 hari gratis').click()
+    page.locator('#signup-storeName').wait_for()
+    sign_up_details(page, store='Warung Siti', phone='0813 1111 2222', address='Yogyakarta')
     page.get_by_text('Bahasa / Language').wait_for()
     shot(page, f'{name}-o3-verified')
     ctx.close()

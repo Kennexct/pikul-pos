@@ -53,7 +53,10 @@ export interface AdminAuditEntry {
   detail: unknown;
 }
 
+/** Default free trial for new sign-ups when the admin has not set one (ADR-030: `app_settings.trial_days`). */
 export const TRIAL_DAYS = 14;
+export const MIN_TRIAL_DAYS = 1;
+export const MAX_TRIAL_DAYS = 90;
 export const DAY_MS = 86_400_000;
 
 export interface Account {
@@ -67,7 +70,10 @@ export interface Account {
   ownerName?: string;
   storeName?: string;
   phone?: string; // digits, starts with 62
-  city?: string;
+  city?: string; // sign-ups before v0.24 only
+  address?: string; // v0.24 sign-up (ADR-030), optional
+  /** When the admin last changed the email or WhatsApp; the admin's WhatsApp then wins over the shop phone in the console. */
+  contactEditedAt?: number | null;
 }
 
 /** What the merchant types on the sign-up page (ADR-023). */
@@ -76,6 +82,7 @@ export interface MerchantProfile {
   storeName: string;
   phone: string;
   city: string;
+  address: string;
 }
 
 export interface LoginCode {
@@ -101,6 +108,8 @@ export interface Repo extends AdminRepo, SyncRepo, ReceiptRepo {
   setPasswordHash(id: string, hash: string, at: number): Promise<void>;
   setGoogleSub(id: string, sub: string): Promise<void>;
   setPaidUntil(id: string, paidUntil: number): Promise<void>;
+  /** Admin edit of email and WhatsApp (ADR-030). 'taken' when another account has the email. */
+  updateContact(id: string, c: { email: string; phone: string; at: number }): Promise<'ok' | 'taken' | 'missing'>;
 
   getLoginCode(email: string): Promise<LoginCode | null>;
   putLoginCode(c: LoginCode): Promise<void>;

@@ -1,4 +1,4 @@
-import { CalendarPlus, Wallet } from 'lucide-react';
+import { CalendarClock, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
@@ -9,12 +9,13 @@ import { cancelPayment, loadMerchant, type MerchantDetail, type Payment } from '
 import { errorText, isAuthError } from './errors';
 import { ago, fmtDate, fmtDateTime, METHOD_LABEL, rp, until } from './format';
 import { GrantForm, PaymentForm } from './MerchantActions';
+import { MerchantContactForm } from './MerchantContactForm';
 import { MerchantProfile } from './MerchantProfile';
 import { MerchantSummary } from './MerchantSummary';
 import { LoadError, StatusChip } from './ui';
 import { useLoad } from './useLoad';
 
-type View = 'detail' | 'pay' | 'grant';
+type View = 'detail' | 'pay' | 'grant' | 'contact';
 
 interface Props {
   id: string;
@@ -32,7 +33,7 @@ export function MerchantSheet({ id, onClose, onChanged, onError }: Props) {
     void reload();
     onChanged();
   };
-  const title = view === 'pay' ? t('Catat pembayaran') : view === 'grant' ? t('Tambah hari coba') : t('Detail merchant');
+  const title = view === 'pay' ? t('Catat pembayaran') : view === 'grant' ? t('Ubah masa coba') : view === 'contact' ? t('Ubah email & WhatsApp') : t('Detail merchant');
 
   return (
     <Sheet isOpen title={title} subtitle={data ? data.merchant.storeName || data.merchant.email : undefined} onClose={view === 'detail' ? onClose : () => setView('detail')} isWide>
@@ -44,8 +45,10 @@ export function MerchantSheet({ id, onClose, onChanged, onError }: Props) {
         <PaymentForm detail={data} onDone={done} onCancel={() => setView('detail')} onError={onError} />
       ) : view === 'grant' ? (
         <GrantForm detail={data} onDone={done} onCancel={() => setView('detail')} onError={onError} />
+      ) : view === 'contact' ? (
+        <MerchantContactForm m={data.merchant} onDone={done} onCancel={() => setView('detail')} onError={onError} />
       ) : (
-        <Detail data={data} onPay={() => setView('pay')} onGrant={() => setView('grant')} onChanged={done} onError={onError} />
+        <Detail data={data} onPay={() => setView('pay')} onGrant={() => setView('grant')} onContact={() => setView('contact')} onChanged={done} onError={onError} />
       )}
     </Sheet>
   );
@@ -60,7 +63,16 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Detail({ data, onPay, onGrant, onChanged, onError }: { data: MerchantDetail; onPay: () => void; onGrant: () => void; onChanged: () => void; onError: (e: unknown) => Promise<void> }) {
+interface DetailProps {
+  data: MerchantDetail;
+  onPay: () => void;
+  onGrant: () => void;
+  onContact: () => void;
+  onChanged: () => void;
+  onError: (e: unknown) => Promise<void>;
+}
+
+function Detail({ data, onPay, onGrant, onContact, onChanged, onError }: DetailProps) {
   const m = data.merchant;
   return (
     <div className="space-y-5">
@@ -80,11 +92,11 @@ function Detail({ data, onPay, onGrant, onChanged, onError }: { data: MerchantDe
           {t('Catat pembayaran')}
         </button>
         <button type="button" className={btnSecondary} onClick={onGrant}>
-          <CalendarPlus aria-hidden size={18} />
-          {t('Tambah hari coba')}
+          <CalendarClock aria-hidden size={18} />
+          {t('Ubah masa coba')}
         </button>
       </div>
-      <MerchantProfile m={m} onError={onError} />
+      <MerchantProfile m={m} onEditContact={onContact} onError={onError} />
       <MerchantSummary id={m.id} onError={onError} />
       <section aria-label={t('Riwayat pembayaran')}>
         <h3 className="mb-2 text-[15px] font-semibold text-ink">{t('Riwayat pembayaran')}</h3>
@@ -99,12 +111,12 @@ function Detail({ data, onPay, onGrant, onChanged, onError }: { data: MerchantDe
         )}
       </section>
       {data.grants.length > 0 && (
-        <section aria-label={t('Hari coba tambahan')}>
-          <h3 className="mb-2 text-[15px] font-semibold text-ink">{t('Hari coba tambahan')}</h3>
+        <section aria-label={t('Perubahan masa coba')}>
+          <h3 className="mb-2 text-[15px] font-semibold text-ink">{t('Perubahan masa coba')}</h3>
           <ul className={`${card} divide-y divide-line`}>
             {data.grants.map((g) => (
               <li key={g.id} className="px-4 py-3 text-[14px]">
-                <span className="font-semibold text-ink">{t('+{0} hari', g.days)}</span> <span className="text-ink-soft">· {g.reason}</span>
+                <span className="font-semibold text-ink">{g.days >= 0 ? t('+{0} hari', g.days) : t('−{0} hari', -g.days)}</span> <span className="text-ink-soft">· {g.reason}</span>
                 <span className="block text-[13px] text-muted">{t('{0} · sampai {1}', fmtDateTime(g.at), fmtDate(g.newTrialEndsAt))}</span>
               </li>
             ))}
