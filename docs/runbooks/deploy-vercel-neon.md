@@ -103,15 +103,16 @@ Vercel → project → **Settings → Domains** → add `pikul.id` (or yours) an
 ## Resend email (sign-up code, password reset, receipt email)
 
 1. resend.com → sign up → **Domains → Add domain** → `pikulpos.site`, region **Tokyo (ap-northeast-1)**.
-2. Resend lists 3–4 records. Vercel → **Domains** → `pikulpos.site` → **DNS Records** → add each one. In Vercel's **Name** field type only the part before `.pikulpos.site`:
+2. Resend lists 3–4 records. Vercel → **Domains** → `pikulpos.site` → **DNS Records** → add each one exactly as Resend shows it. In Vercel's **Name** field type only the part before `.pikulpos.site`. Current Resend accounts give (as set up on 2026-11-30):
 
-| Type | Name (Vercel) | Value | Priority |
-|---|---|---|---|
-| TXT | `resend._domainkey` | the long `p=MIGf…` key from Resend | |
-| MX | `send` | `feedback-smtp.ap-northeast-1.amazonses.com` (copy from Resend) | 10 |
-| TXT | `send` | `v=spf1 include:amazonses.com ~all` | |
-| TXT | `_dmarc` (optional) | `v=DMARC1; p=none;` | |
+| Type | Name (Vercel) | Value |
+|---|---|---|
+| TXT | `resend._domainkey` | the long `p=MIGf…` key from Resend |
+| CNAME | `send` | `send.forge.rmta.net.` |
+| CNAME | `rsend` | `rsend-apne1.forge.rmta.net.` (region-specific) |
+| TXT | `_dmarc` (optional) | `v=DMARC1; p=none;` |
 
+   Older Resend setups use MX `send` → `feedback-smtp.<region>.amazonses.com` (priority 10) + TXT `send` → `v=spf1 include:amazonses.com ~all` instead of the CNAMEs. Never add both: a CNAME cannot share its name with other records.
 3. Back in Resend press **Verify DNS Records**; wait until the domain shows **Verified** (minutes, up to a few hours).
 4. Resend → **API Keys → Create API key**, permission **Sending access**, domain `pikulpos.site`. Copy the `re_…` key (shown once).
 5. Vercel → project → **Settings → Environment Variables** (Production): `RESEND_API_KEY` = the key (mark Sensitive), `MAIL_FROM` = `Pikul <noreply@pikulpos.site>`. Then **Deployments → latest → ⋯ → Redeploy**.
