@@ -21,7 +21,11 @@ export function newReceiptToken(): string {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-export const receiptUrl = (token: string, origin = typeof location === 'undefined' ? '' : location.origin) => `${origin}/r/${token}`;
+/** The site's public address (APP_ORIGIN at build time), so links stay on the main domain whichever address the app runs on. */
+const PUBLIC_ORIGIN = (import.meta.env.VITE_APP_ORIGIN ?? '').replace(/\/$/, '');
+
+export const receiptUrl = (token: string, origin = PUBLIC_ORIGIN || (typeof location === 'undefined' ? '' : location.origin)) =>
+  `${origin}/r/${token}`;
 
 /** The link this device can offer: only when the store is signed in and syncing (the server holds the copy). */
 export async function linkableStore(): Promise<boolean> {

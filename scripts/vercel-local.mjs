@@ -38,6 +38,7 @@ http
         continue;
       }
       if (!new RegExp(r.src).test(url.pathname)) continue;
+      if (r.has?.some((h) => h.type === 'host' && !new RegExp(`^${h.value}$`).test((req.headers.host ?? '').split(':')[0]))) continue;
       if (r.headers && !afterFs) for (const [k, v] of Object.entries(r.headers)) res.setHeader(k, v);
       if (r.dest === '/api') return void handler(req, res);
       if (r.dest) {

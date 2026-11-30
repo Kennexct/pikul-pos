@@ -66,7 +66,7 @@ Pick a long passphrase, at least 12 characters (for example four random words). 
 | `PASS_PRIVATE_JWK` | private key JSON from step 2 | mark **Sensitive** |
 | `VITE_PASS_PUBLIC_JWK` | public key JSON from step 2 | used at build time; without it the app builds with no sign-in |
 | `ADMIN_PASSWORD` | your passphrase (12+ characters) | mark **Sensitive** |
-| `APP_ORIGIN` | `https://<your-project>.vercel.app` | change to your domain later |
+| `APP_ORIGIN` | `https://www.pikulpos.site` (or `https://<your-project>.vercel.app` before you have a domain) | the address in receipt links (WhatsApp, email, `/r/…` page); also read at build time, so redeploy after a change |
 
    Optional (leave out for now):
 
@@ -83,11 +83,11 @@ Pick a long passphrase, at least 12 characters (for example four random words). 
 
 ## 5. Check it works (5 min)
 
-Replace `https://pikul.vercel.app` with your URL.
+Replace `https://www.pikulpos.site` with your URL if it differs.
 
 ```bash
-curl -s https://pikul.vercel.app/api/auth/options      # {"emailReset":false,"google":false}
-curl -s https://pikul.vercel.app/api/public/landing | head -c 200   # JSON with "plans"
+curl -s https://www.pikulpos.site/api/auth/options      # {"emailReset":false,"google":false}
+curl -s https://www.pikulpos.site/api/public/landing | head -c 200   # JSON with "plans"
 ```
 
 1. Open `https://…/admin/` → sign in with `ADMIN_PASSWORD`. Merchant shows "Tidak ada merchant" (no example data).
@@ -96,9 +96,15 @@ curl -s https://pikul.vercel.app/api/public/landing | head -c 200   # JSON with 
 4. On another device: `/app/#masuk` → sign in with the same email and password.
 5. `/admin/` → **Paket harga**: set your real prices.
 
-## 6. Custom domain (when you have it)
+## 6. Custom domain (live: `www.pikulpos.site`)
 
-Vercel → project → **Settings → Domains** → add `pikul.id` (or yours) and follow the DNS steps. Then set `APP_ORIGIN=https://pikul.id` and **Redeploy**.
+1. Vercel → project → **Settings → Domains**: `www.pikulpos.site` serves Production; `pikulpos.site` redirects (308) to it. Keep `<project>.vercel.app` serving Production too (do not redirect it): phones that installed the app from that address keep their data there.
+2. **Settings → Environment Variables** → `APP_ORIGIN` = `https://www.pikulpos.site` (no trailing slash) → **Redeploy** (Deployments → latest → ⋯ → Redeploy). Receipt links made by the server and by the app then use the new domain.
+3. If Google sign-in is on: Google Cloud console → the OAuth client → **Authorized JavaScript origins** → add `https://www.pikulpos.site` (keep the vercel.app one).
+4. If email is on: verify `pikulpos.site` in Resend and set `MAIL_FROM` like `Pikul <struk@pikulpos.site>`.
+5. Check: `curl -sI https://www.pikulpos.site/ | grep -i robots` shows nothing; the same on the vercel.app address shows `X-Robots-Tag: noindex` (the old address stays out of search). The landing page has `<link rel="canonical" href="https://www.pikulpos.site/">`, and `robots.txt` / `sitemap.xml` point at the new domain.
+
+**Data on a device stays with the address it was opened on.** The app keeps its data in the browser per address, so a device that used `pikul-pos.vercel.app` starts empty on `www.pikulpos.site`. Signed-in stores sync, so signing in on the new address brings the store back; a store that never signed in must keep using the old address (or export a backup and import it on the new one).
 
 ## Day-to-day
 
