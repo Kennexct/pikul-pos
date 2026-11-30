@@ -5,8 +5,8 @@ import type { ReceiptDoc, ReceiptLine } from './receiptTypes';
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const COPY = {
-  id: { download: 'Unduh gambar', made: 'Dibuat dengan Pikul', missing: 'Struk tidak ditemukan atau sudah kedaluwarsa.', receipt: 'Struk', open: 'Lihat struk di web' },
-  en: { download: 'Download image', made: 'Made with Pikul', missing: 'This receipt was not found or has expired.', receipt: 'Receipt', open: 'View the receipt on the web' },
+  id: { download: 'Unduh gambar', made: 'Dibuat dengan Pikul', missing: 'Link struk ini salah atau sudah kedaluwarsa. Minta penjual mengirim ulang struknya lewat WhatsApp atau email.', missingTitle: 'Struk tidak ditemukan', link: 'Tidak berlaku', validFor: 'Masa berlaku', validity: '90 hari', receipt: 'Struk', open: 'Lihat struk di web' },
+  en: { download: 'Download image', made: 'Made with Pikul', missing: 'This receipt link is wrong or has expired. Ask the seller to send the receipt again by WhatsApp or email.', missingTitle: 'Receipt not found', link: 'Not valid', validFor: 'Valid for', validity: '90 days', receipt: 'Receipt', open: 'View the receipt on the web' },
 } as const;
 
 const ROW = 'display:flex;justify-content:space-between;gap:12px';
@@ -52,7 +52,7 @@ export function receiptBlock(doc: ReceiptDoc): string {
 }
 
 const page = (lang: 'id' | 'en', title: string, head: string, body: string) =>
-  `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)}</title>${head}</head><body style="margin:0;padding:24px 16px;background:#f4f6f5;font-family:system-ui,sans-serif;color:#0f1a16">${body}</body></html>`;
+  `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)}</title>${head}</head><body style="margin:0;padding:24px 16px;background:#f7f9f8;font-family:system-ui,sans-serif;color:#0f1a16">${body}</body></html>`;
 
 /** Public page for /r/<token>. `imageUrl` is absolute (link previews need it). */
 export function receiptPage(doc: ReceiptDoc, imageUrl: string, imagePath: string): string {
@@ -72,7 +72,20 @@ export function receiptPage(doc: ReceiptDoc, imageUrl: string, imagePath: string
 }
 
 export function missingReceiptPage(): string {
-  return page('id', 'Pikul', '', `<p style="max-width:340px;margin:40px auto;text-align:center;font-size:15px">${COPY.id.missing}<br><span style="color:#7a857f;font-size:13px">${COPY.en.missing}</span></p>`);
+  // Same layout as the app's system pages (SystemScreen): heading, then a receipt slip whose "total" is the code.
+  const slipRow = (l: string, r: string) => `<p style="margin:0;${ROW}"><span style="color:#5e6a65">${l}</span><span>${r}</span></p>`;
+  const body = `<main style="max-width:420px;margin:0 auto;padding:16px 0">
+<h1 style="margin:0;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em">${COPY.id.missingTitle}</h1>
+<p lang="en" style="margin:4px 0 0;font-size:14px;color:#5e6a65">${COPY.en.missingTitle}</p>
+<p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:#36423d">${COPY.id.missing}</p>
+<div style="margin-top:24px;padding:14px 16px 12px;background:#fff;border:1px solid #e2e7e4;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.7">
+${slipRow('Link', COPY.id.link)}${slipRow(COPY.id.validFor, COPY.id.validity)}
+<p style="margin:10px 0 0;padding-top:10px;border-top:1px dashed #c9d1cd;${ROW};align-items:baseline"><span style="font-weight:600">Kode</span><span style="font-size:26px;font-weight:600;letter-spacing:-0.02em">404</span></p>
+</div>
+<p style="margin:20px 0 0;font-size:13px;line-height:1.6;color:#5e6a65">${COPY.en.missing}</p>
+<p style="margin:32px 0 0;font-size:12px;color:#5e6a65">${COPY.id.made}</p>
+</main>`;
+  return page('id', `${COPY.id.missingTitle} · Pikul`, '', body);
 }
 
 /** Email body: the same receipt plus the link. */

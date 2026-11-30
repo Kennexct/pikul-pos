@@ -65,6 +65,7 @@ Weights stop at 600: hierarchy comes from size and color. The only heavier type 
 | Turning something off for sale (Habis) | `Switch tone="danger"`; sold-out controls and badges use danger-600/50 |
 | Modal / bottom sheet | `Sheet` (grabber on phone, centered on tablet, title + subtitle) |
 | Nothing to show | `EmptyState` (icon in bordered square + title + one line) |
+| System page (404, crash, boot failure) | `SystemScreen`: heading + a receipt slip whose "total" is the code under the dashed `receiptRule`; `inShell` inside AppShell. Static twins `404.html`, `maintenance.html` and the server's missing-receipt page copy its classes/look |
 | Search | `SearchInput` |
 | Page chrome | `PageHeader` (title, description, actions, tabs slot) |
 | Settings group | `SettingsSection` |

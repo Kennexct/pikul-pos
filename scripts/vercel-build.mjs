@@ -47,23 +47,34 @@ const security = {
 const adminCsp =
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
+// Maintenance switch: build with PIKUL_MAINTENANCE=1 to answer the landing page and /admin/ with
+// maintenance.html (503). /app/ keeps working (offline-first; sync retries) and /api/ is untouched.
+const maintenance = process.env.PIKUL_MAINTENANCE === '1'
+  ? [{ src: '^/(?:admin(?:/.*)?)?$', dest: '/maintenance.html', status: 503, headers: { 'Retry-After': '1800', 'Cache-Control': 'no-store' } }]
+  : [];
+
 const config = {
   version: 3,
   routes: [
     { src: '^/(.*)$', headers: security, continue: true },
+    { src: '^/(?:404|maintenance)\\.html$', headers: { 'X-Robots-Tag': 'noindex' }, continue: true },
     { src: '^/sw\\.js$', headers: { 'Cache-Control': 'no-cache' }, continue: true },
     { src: '^/assets/(.*)$', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },
     { src: '^/app(?:/[^.]*)?$', headers: { 'Cache-Control': 'no-cache' }, continue: true },
     { src: '^/admin(?:/.*)?$', headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Content-Security-Policy': adminCsp }, continue: true },
     { src: '^/r/(.*)$', headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' }, continue: true },
+    ...maintenance,
     { src: '^/api(?:/.*)?$', dest: '/api' },
     { src: '^/r/[A-Za-z0-9_-]{22}(?:\\.png)?$', dest: '/api' },
     { handle: 'filesystem' },
     { src: '^/app(?:/.*)?$', dest: '/app/index.html' },
     { src: '^/admin(?:/.*)?$', dest: '/admin/index.html' },
+    // Anything else that matched no file: the site-wide 404 page (the app has its own 404 inside /app/).
+    { handle: 'error' },
+    { status: 404, src: '^(?!/api/|/r/[A-Za-z0-9_-]{22}(?:\\.png)?$).*$', dest: '/404.html' },
   ],
 };
 fs.writeFileSync(path.join(out, 'config.json'), JSON.stringify(config, null, 2) + '\n');
 
 const size = fs.statSync(path.join(fn, 'index.js')).size;
-console.log(`Vercel output ready: .vercel/output (function ${(size / 1024).toFixed(0)} KB)`);
+console.log(`Vercel output ready: .vercel/output (function ${(size / 1024).toFixed(0)} KB)${maintenance.length ? ' · MAINTENANCE ON' : ''}`);

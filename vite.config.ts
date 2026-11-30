@@ -26,7 +26,11 @@ export default defineConfig({
   appType: 'mpa',
   build: {
     rollupOptions: {
-      input: { landing: resolve(__dirname, 'index.html'), app: resolve(__dirname, 'app/index.html'), admin: resolve(__dirname, 'admin/index.html') },
+      input: { landing: resolve(__dirname, 'index.html'), app: resolve(__dirname, 'app/index.html'), admin: resolve(__dirname, 'admin/index.html'),
+        // System pages served by the host, not the app: site-wide 404 and the maintenance switch (scripts/vercel-build.mjs).
+        notFound: resolve(__dirname, '404.html'),
+        maintenance: resolve(__dirname, 'maintenance.html'),
+      },
     },
   },
   plugins: [
@@ -60,7 +64,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         // ADR-014: the admin console and the landing script are online-only, never in the POS offline cache.
-        globIgnores: ['admin/**', 'assets/admin-*', 'assets/landing-*', 'landing/**', 'index.html'],
+        globIgnores: ['admin/**', 'assets/admin-*', 'assets/landing-*', 'assets/notFound-*', 'assets/maintenance-*', 'landing/**', 'index.html', '404.html', 'maintenance.html'],
         runtimeCaching: [
           {
             // Product photos + QRIS image from Supabase Storage: available offline.

@@ -13,6 +13,7 @@ import { initialsOf } from '../Pin/SellerSwitcher';
 import { RailGroupLink, SubNavList, SubNavTabs, TabBarLink } from './GroupNav';
 import { groupOf, NAV_GROUPS, NAV_ITEMS, PHONE_GROUP_IDS, type NavGroup, type NavItem } from './navItems';
 import { SyncBadge } from './SyncBadge';
+import { ErrorBoundary } from '../System/ErrorBoundary';
 import { t } from '../../i18n';
 
 /**
@@ -97,7 +98,9 @@ export function AppShell() {
           {hasSubNav && <SubNavList group={current} badgeFor={badgeFor} isLocked={isLocked} />}
           {/* Named container: list/table pages switch to their table layout by the space left, not the screen width. */}
           <div className="@container/page flex min-w-0 flex-1 flex-col">
-            <Outlet />
+            <ErrorBoundary inShell resetKey={pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </div>
         </div>
       </main>

@@ -6,6 +6,8 @@ import { t } from '../i18n';
 type Status = 'checking' | 'signedOut' | 'signedIn';
 interface AccessStore {
   status: Status;
+  /** True after the server ended the session (password changed, removed device, account closed): the sign-in page says so. */
+  sessionEnded: boolean;
   claims: PassClaims | null;
   access: AccessState | null;
   /** Load the stored pass, then refresh it in the background when online. */
@@ -19,6 +21,7 @@ interface AccessStore {
 
 export const useAccessStore = create<AccessStore>((set, get) => ({
   status: BILLING_ENABLED ? 'checking' : 'signedIn',
+  sessionEnded: false,
   claims: null,
   access: null,
   async init() {
@@ -30,7 +33,7 @@ export const useAccessStore = create<AccessStore>((set, get) => ({
     if (get().status === 'checking') set({ status: 'signedOut' }); // no pass and could not reach the server
   },
   setClaims(c) {
-    set({ status: 'signedIn', claims: c, access: stateOf(c) });
+    set({ status: 'signedIn', sessionEnded: false, claims: c, access: stateOf(c) });
   },
   async refresh() {
     if (!BILLING_ENABLED || !hasRefreshToken()) return;
@@ -39,7 +42,7 @@ export const useAccessStore = create<AccessStore>((set, get) => ({
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
         await apiSignOut();
-        set({ status: 'signedOut', claims: null, access: null });
+        set({ status: 'signedOut', sessionEnded: true, claims: null, access: null });
       }
       // offline / server error: keep the stored pass (ADR-013)
     }

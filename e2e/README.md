@@ -53,6 +53,9 @@ Set `CHROME=/path/to/chrome` to pick the browser. `v14.py` and `v15.py` used ema
 python3 e2e/v20.py http://localhost:4173/app ./shots   # pending category created on save, price replaces 0, save & add another, variants quick fill
 ```
 
+## v0.22: system pages
+Against the Vercel output (billing off is fine): `python3 e2e/v26.py http://localhost:4173 ./shots` checks the site 404 (status 404), maintenance page, missing receipt link and the app's own 404 inside `/app/` ("Ke Kasir" returns to selling). The crash screen has no trigger in a production build; `errorCode` has a unit test.
+
 ## v0.21: send receipts (ADR-028)
 Against the Vercel output (`DEV_MODE=1`, console mailer prints the receipt email to the API log):
 ```bash
