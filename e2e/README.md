@@ -75,3 +75,11 @@ Closing the register and selling again the same day opens the NEXT shift, never 
 python3 e2e/v23.py http://localhost:4173 ./shots   # devices named by browser + system, "Perangkat ini", private-window warning, 7-day inactive flag, rename, remove
 ```
 `v19.py` now expects the headless browser's own name ("Chrome · Linux") in Kas → Semua perangkat instead of "Perangkat 1".
+
+## v0.23: sign-up email code (ADR-029)
+Against the Vercel output with codes printed to the log:
+```bash
+DEV_MODE=1 DEV_EMAIL_CODES=1 APP_ORIGIN=http://localhost:4173 ADMIN_PASSWORD=admin-kata-sandi-panjang node scripts/vercel-local.mjs 4173 > /tmp/api.log &
+python3 e2e/v27.py http://localhost:4173 ./shots /tmp/api.log   # code step, wrong code refused, right code → setup; taken email refused before a code
+```
+Without `DEV_EMAIL_CODES` sign-up stays one step, so `account.py` `sign_up` and older flows are unchanged.

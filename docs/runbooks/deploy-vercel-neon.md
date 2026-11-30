@@ -72,7 +72,7 @@ Pick a long passphrase, at least 12 characters (for example four random words). 
 
 | Name | When |
 |---|---|
-| `RESEND_API_KEY`, `MAIL_FROM` | once a Resend sending domain is verified: turns on "Lupa kata sandi" by email code and the receipt **Email** button (ADR-028; sent as `"<Nama toko> via Pikul" <address of MAIL_FROM>`, reply-to the owner, 100 per store per day). `MAIL_FROM` like `Pikul <struk@yourdomain.id>` |
+| `RESEND_API_KEY`, `MAIL_FROM` | once a Resend sending domain is verified: **every sign-up must enter a 6-digit email code before the account exists** (ADR-029), and turns on "Lupa kata sandi" by email code and the receipt **Email** button (ADR-028; sent as `"<Nama toko> via Pikul" <address of MAIL_FROM>`, reply-to the owner, 100 per store per day). `MAIL_FROM` like `Pikul <struk@yourdomain.id>` |
 | `GOOGLE_CLIENT_ID` + `VITE_GOOGLE_CLIENT_ID` | Google sign-in button for existing accounts |
 
    Never set `DEV_MODE` on Vercel (the server ignores it in Production anyway).
@@ -106,10 +106,28 @@ curl -s https://www.pikulpos.site/api/public/landing | head -c 200   # JSON with
 
 **Data on a device stays with the address it was opened on.** The app keeps its data in the browser per address, so a device that used `pikul-pos.vercel.app` starts empty on `www.pikulpos.site`. Signed-in stores sync, so signing in on the new address brings the store back; a store that never signed in must keep using the old address (or export a backup and import it on the new one).
 
+## Resend email (sign-up code, password reset, receipt email)
+
+1. resend.com → sign up → **Domains → Add domain** → `pikulpos.site`, region **Tokyo (ap-northeast-1)**.
+2. Resend lists 3–4 records. Vercel → **Domains** → `pikulpos.site` → **DNS Records** → add each one exactly as Resend shows it. In Vercel's **Name** field type only the part before `.pikulpos.site`. Current Resend accounts give (as set up on 2026-11-30):
+
+| Type | Name (Vercel) | Value |
+|---|---|---|
+| TXT | `resend._domainkey` | the long `p=MIGf…` key from Resend |
+| CNAME | `send` | `send.forge.rmta.net.` |
+| CNAME | `rsend` | `rsend-apne1.forge.rmta.net.` (region-specific) |
+| TXT | `_dmarc` (optional) | `v=DMARC1; p=none;` |
+
+   Older Resend setups use MX `send` → `feedback-smtp.<region>.amazonses.com` (priority 10) + TXT `send` → `v=spf1 include:amazonses.com ~all` instead of the CNAMEs. Never add both: a CNAME cannot share its name with other records.
+3. Back in Resend press **Verify DNS Records**; wait until the domain shows **Verified** (minutes, up to a few hours).
+4. Resend → **API Keys → Create API key**, permission **Sending access**, domain `pikulpos.site`. Copy the `re_…` key (shown once).
+5. Vercel → project → **Settings → Environment Variables** (Production): `RESEND_API_KEY` = the key (mark Sensitive), `MAIL_FROM` = `Pikul <noreply@pikulpos.site>`. Then **Deployments → latest → ⋯ → Redeploy**.
+6. Check: `https://www.pikulpos.site/api/auth/options` shows `"signupCode":true`. Sign up with a real address in a private window: a code email arrives ("Kode verifikasi Pikul: 123456"), the account exists only after the code. Resend → **Emails** shows each send.
+
 ## Day-to-day
 
 - **Merchant forgot the password (no Resend):** `/admin/` → Merchant → open the store → **Buat kata sandi sementara** → **Kirim lewat WhatsApp**. Their old password and all their devices are signed out; they change it in Pengaturan → Langganan & akun → Ganti kata sandi.
-- **Turn on email reset later:** verify a domain in Resend, add `RESEND_API_KEY` and `MAIL_FROM`, redeploy. "Lupa kata sandi?" then sends a 6-digit code.
+- **Turn on email codes (sign-up OTP + reset):** see "Resend email" above. Without it, sign-up has no code step and "Lupa kata sandi?" points to the admin.
 - **Changing a `VITE_…` variable** needs a redeploy (it is baked into the app at build time). Server variables apply on the next request after a redeploy too.
 - **Landing / plans / campaign edits** show on the public site within 60 seconds (CDN cache).
 - **Cleanup (monthly, optional):** in Neon SQL Editor: `delete from rate_events where at < now() - interval '7 days';`
@@ -147,6 +165,8 @@ Every device signed in to the same account shares one store: menu, sales, custom
 | Sign-up says "relation … does not exist" in Logs | `neon-setup.sql` not run | Run step 1.3 |
 | Pengaturan → Sinkronisasi stays "Sinkronisasi tertunda"; Logs show `relation "sync_records" does not exist` | Migration 005 not run | Run `db/migrations/005_device_sync.sql` |
 | Receipt links (`/r/…`) say "Struk tidak ditemukan" right after sharing; Logs show `relation "receipt_shares" does not exist` | Migration 007 not run | Run `db/migrations/007_receipt_shares.sql` |
+| Sign-up shows no code step | `RESEND_API_KEY` / `MAIL_FROM` not set, or no redeploy after setting them | `/api/auth/options` must show `"signupCode":true` |
+| Code email never arrives | Domain not **Verified** in Resend, or `MAIL_FROM` uses another domain | Resend → Emails shows the error; Vercel Logs show `resend_403` / `resend_422` |
 | No Email button under the receipt | `RESEND_API_KEY` / `MAIL_FROM` not set (the button needs a signed-in store too) | Set both, redeploy |
 | Sync stays "Sinkronisasi tertunda" after deploying v0.20.1; Logs show `column "auto_name" ... does not exist` | Migration 006 not run | Run `db/migrations/006_device_names.sql` |
 | "{n} data ditolak server" in Sinkronisasi | A record was too large (>1.5 MB) or malformed | Usually a huge product photo; re-save the product with a smaller photo |

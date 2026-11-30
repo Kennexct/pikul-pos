@@ -128,10 +128,14 @@ export function SignInPage() {
   const [view, setView] = useState<View>(firstView);
   const [email, setEmail] = useState('');
   const [emailReset, setEmailReset] = useState(false);
+  const [signupCode, setSignupCode] = useState(false);
   const sessionEnded = useAccessStore((s) => s.sessionEnded);
   useEffect(() => {
     authOptions()
-      .then((o) => setEmailReset(o.emailReset))
+      .then((o) => {
+        setEmailReset(o.emailReset);
+        setSignupCode(o.signupCode === true);
+      })
       .catch(() => undefined);
   }, []);
 
@@ -164,7 +168,7 @@ export function SignInPage() {
             />
             <h1 className="mt-5 text-[22px] font-semibold tracking-[-0.02em]">{view === 'signup' ? t('Daftar akun Pikul') : t('Masuk ke Pikul')}</h1>
             <p className="mb-5 mt-1.5 text-[15px] text-ink-soft">{view === 'signup' ? t('Akun baru langsung dapat 14 hari gratis. Tanpa kartu kredit.') : t('Masuk dengan email dan kata sandi akun toko Anda.')}</p>
-            {view === 'signup' ? <SignUpForm /> : <SignInForm email={email} setEmail={setEmail} onForgot={() => setView('forgot')} />}
+            {view === 'signup' ? <SignUpForm emailCode={signupCode} /> : <SignInForm email={email} setEmail={setEmail} onForgot={() => setView('forgot')} />}
           </>
         )}
       </div>

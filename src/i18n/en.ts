@@ -1599,4 +1599,12 @@ export const EN = {
   'Penjualan yang sudah tersimpan aman di perangkat ini. Kalau terus terjadi, kirim detail ini ke Pikul lewat Bantuan.': 'Saved sales are safe on this device. If it keeps happening, send these details to Pikul from Help.',
   'Salin detail': 'Copy details',
   'Sesi di perangkat ini sudah berakhir, misalnya karena kata sandi diganti atau perangkat dikeluarkan. Masuk lagi untuk melanjutkan; data toko di perangkat ini tetap ada.': 'The session on this device has ended, for example because the password changed or the device was removed. Sign in again to continue; the store data on this device is still here.',
+  // Sign-up email code (ADR-029)
+  'Kami mengirim kode 6 angka ke {0}. Masukkan kode itu untuk memastikan email ini milik Anda.': 'We sent a 6-digit code to {0}. Enter it to confirm this email is yours.',
+  'Kode verifikasi': 'Verification code',
+  'Berlaku 10 menit. Tidak ada di kotak masuk? Periksa folder spam.': 'Valid for 10 minutes. Not in your inbox? Check the spam folder.',
+  'Verifikasi dan mulai 14 hari gratis': 'Verify and start the 14-day free trial',
+  'Ubah data': 'Edit details',
+  'Lanjut, kirim kode ke email': 'Continue, email me a code',
+  'Masukkan kode verifikasi dari email Anda.': 'Enter the verification code from your email.',
 } as const;

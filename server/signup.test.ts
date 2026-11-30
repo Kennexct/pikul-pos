@@ -4,7 +4,7 @@ import { memoryRepo } from './memoryRepo';
 import { passSigner } from './pass';
 import { hashPassword, temporaryPassword, verifyPassword } from './password';
 import { route } from './router';
-import { MAX_LOGIN_FAILS_PER_EMAIL, MAX_SIGNUPS_PER_IP, normalizePhone } from './signup';
+import { MAX_LOGIN_FAILS_PER_EMAIL, MAX_SIGNUP_CODES_PER_IP, MAX_SIGNUPS_PER_IP, normalizePhone } from './signup';
 import type { Deps } from './types';
 
 const T0 = Date.UTC(2026, 10, 21, 3);
@@ -34,6 +34,12 @@ beforeEach(async () => {
 const call = (method: string, path: string, body?: unknown, auth?: string, ip = '10.0.0.1') =>
   route(deps, method, path, auth ? `Bearer ${auth}` : null, body === undefined ? '' : JSON.stringify(body), { ip, query: new URLSearchParams() });
 const form = (over: Record<string, unknown> = {}) => ({ email: 'Siti@Warung.id', password: 'rahasia-123', ownerName: ' Siti  Aminah ', storeName: 'Warung Siti', phone: '0812-3456-7890', city: 'Bandung', ...over });
+/** Sign-up with the email code (ADR-029): ask for the code, then send the form with it. */
+const up = async (over: Record<string, unknown> = {}, ip = '10.0.0.1') => {
+  const sent = mail.length;
+  await call('POST', '/api/auth/signup/code', form(over), undefined, ip);
+  return call('POST', '/api/auth/signup', { ...form(over), code: mail[sent]?.code ?? '' }, undefined, ip);
+};
 const session = (r: { body: unknown }) => r.body as { refreshToken: string; account: { email: string; plan: string } };
 
 describe('password hashing', () => {
@@ -63,7 +69,7 @@ describe('phone numbers', () => {
 
 describe('sign-up', () => {
   it('creates the account with the profile, a 14-day trial and a session; the admin sees every field', async () => {
-    const r = await call('POST', '/api/auth/signup', form());
+    const r = await up();
     expect(r.status).toBe(200);
     expect(session(r).account).toMatchObject({ email: 'siti@warung.id', plan: 'trial' });
     const a = [...repo.accounts.values()][0];
@@ -81,7 +87,7 @@ describe('sign-up', () => {
   });
 
   it('refuses a taken email, weak passwords and missing fields', async () => {
-    await call('POST', '/api/auth/signup', form());
+    await up();
     expect((await call('POST', '/api/auth/signup', form({ email: 'SITI@warung.id' }))).body).toEqual({ error: 'email_taken' });
     expect((await call('POST', '/api/auth/signup', form({ email: 'b@c.id', password: 'short' }))).body).toEqual({ error: 'weak_password' });
     expect((await call('POST', '/api/auth/signup', form({ email: 'b@c.id', ownerName: 'A' }))).body).toEqual({ error: 'invalid_owner_name' });
@@ -93,15 +99,66 @@ describe('sign-up', () => {
   });
 
   it('limits sign-ups per network', async () => {
-    for (let i = 0; i < MAX_SIGNUPS_PER_IP; i++) expect((await call('POST', '/api/auth/signup', form({ email: `m${i}@w.id` }))).status).toBe(200);
-    expect((await call('POST', '/api/auth/signup', form({ email: 'late@w.id' }))).status).toBe(429);
+    for (let i = 0; i < MAX_SIGNUPS_PER_IP; i++) expect((await up({ email: `m${i}@w.id` })).status).toBe(200);
+    expect((await up({ email: 'late@w.id' })).status).toBe(429);
     now += 61 * 60_000;
-    expect((await call('POST', '/api/auth/signup', form({ email: 'late@w.id' }))).status).toBe(200);
+    expect((await up({ email: 'late@w.id' })).status).toBe(200);
+  });
+});
+
+describe('sign-up email code (ADR-029)', () => {
+  it('makes no account without the right code, then makes it with the mailed one', async () => {
+    expect((await call('POST', '/api/auth/signup', form())).body).toEqual({ error: 'code_required' });
+    expect((await call('POST', '/api/auth/signup/code', form())).status).toBe(200);
+    expect(mail).toEqual([{ email: 'siti@warung.id', code: expect.stringMatching(/^\d{6}$/) }]);
+    const wrong = mail[0]!.code === '000000' ? '111111' : '000000';
+    expect((await call('POST', '/api/auth/signup', { ...form(), code: wrong })).body).toEqual({ error: 'invalid_code' });
+    expect(repo.accounts.size).toBe(0);
+    expect((await call('POST', '/api/auth/signup', { ...form(), code: mail[0]!.code })).status).toBe(200);
+    expect(repo.accounts.size).toBe(1);
+    // The code is used up.
+    expect((await call('POST', '/api/auth/signup', { ...form({ email: 'lain@warung.id' }), code: mail[0]!.code })).body).toEqual({ error: 'code_expired' });
+  });
+
+  it('checks the form before sending, refuses a taken email, and waits a minute between codes', async () => {
+    expect((await call('POST', '/api/auth/signup/code', form({ phone: '12' }))).body).toEqual({ error: 'invalid_phone' });
+    expect(mail).toHaveLength(0);
+    await call('POST', '/api/auth/signup/code', form());
+    expect((await call('POST', '/api/auth/signup/code', form())).body).toEqual({ error: 'too_soon' });
+    now += 61_000;
+    expect((await call('POST', '/api/auth/signup/code', form())).status).toBe(200);
+    expect(mail).toHaveLength(2);
+    expect((await call('POST', '/api/auth/signup', { ...form(), code: mail[0]!.code })).body).toEqual({ error: 'invalid_code' });
+    expect((await call('POST', '/api/auth/signup', { ...form(), code: mail[1]!.code })).status).toBe(200);
+    expect((await call('POST', '/api/auth/signup/code', form())).body).toEqual({ error: 'email_taken' });
+  });
+
+  it('expires codes after 10 minutes and after 5 wrong tries', async () => {
+    await call('POST', '/api/auth/signup/code', form());
+    now += 11 * 60_000;
+    expect((await call('POST', '/api/auth/signup', { ...form(), code: mail[0]!.code })).body).toEqual({ error: 'code_expired' });
+    await call('POST', '/api/auth/signup/code', form());
+    const wrong = mail[1]!.code === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 5; i++) expect((await call('POST', '/api/auth/signup', { ...form(), code: wrong })).body).toEqual({ error: 'invalid_code' });
+    expect((await call('POST', '/api/auth/signup', { ...form(), code: mail[1]!.code })).body).toEqual({ error: 'too_many_attempts' });
+    expect(repo.accounts.size).toBe(0);
+  });
+
+  it('limits code requests per network', async () => {
+    for (let i = 0; i < MAX_SIGNUP_CODES_PER_IP; i++) expect((await call('POST', '/api/auth/signup/code', form({ email: `c${i}@w.id` }))).status).toBe(200);
+    expect((await call('POST', '/api/auth/signup/code', form({ email: 'late@w.id' }))).body).toEqual({ error: 'too_many_signups' });
+  });
+
+  it('signs up without a code when no mail provider is set', async () => {
+    deps = { ...deps, emailEnabled: false };
+    expect((await call('GET', '/api/auth/options')).body).toMatchObject({ signupCode: false });
+    expect((await call('POST', '/api/auth/signup/code', form())).status).toBe(404);
+    expect((await call('POST', '/api/auth/signup', form())).status).toBe(200);
   });
 });
 
 describe('password sign-in', () => {
-  beforeEach(async () => void (await call('POST', '/api/auth/signup', form())));
+  beforeEach(async () => void (await up()));
 
   it('signs in with the right password; same answer for wrong password and unknown email', async () => {
     expect((await call('POST', '/api/auth/login', { email: 'siti@warung.id', password: 'rahasia-123' })).status).toBe(200);
@@ -120,11 +177,12 @@ describe('password sign-in', () => {
 describe('forgot, change and temporary passwords', () => {
   let token = '';
   beforeEach(async () => {
-    token = session(await call('POST', '/api/auth/signup', form())).refreshToken;
+    token = session(await up()).refreshToken;
   });
 
   it('resets with an emailed code and signs other devices out', async () => {
-    expect((await call('GET', '/api/auth/options')).body).toEqual({ emailReset: true, google: false, receiptEmail: false });
+    expect((await call('GET', '/api/auth/options')).body).toEqual({ emailReset: true, signupCode: true, google: false, receiptEmail: false });
+    mail = [];
     await call('POST', '/api/auth/code', { email: 'siti@warung.id' });
     const code = mail[0]!.code;
     expect((await call('POST', '/api/auth/reset', { email: 'siti@warung.id', code, password: 'baru-sekali-1' })).status).toBe(200);
@@ -134,7 +192,7 @@ describe('forgot, change and temporary passwords', () => {
 
   it('has no email reset without a mail provider', async () => {
     deps = { ...deps, emailEnabled: false };
-    expect((await call('GET', '/api/auth/options')).body).toEqual({ emailReset: false, google: false, receiptEmail: false });
+    expect((await call('GET', '/api/auth/options')).body).toEqual({ emailReset: false, signupCode: false, google: false, receiptEmail: false });
     expect((await call('POST', '/api/auth/code', { email: 'siti@warung.id' })).status).toBe(404);
     expect((await call('POST', '/api/auth/reset', { email: 'siti@warung.id', code: '123456', password: 'baru-sekali-1' })).status).toBe(404);
   });

@@ -17,6 +17,7 @@ const ERRORS: Record<string, string> = {
   email_disabled: t('Reset lewat email belum tersedia. Hubungi admin Pikul.'),
   too_soon: t('Tunggu 1 menit sebelum meminta kode baru.'),
   invalid_code: t('Kode salah. Periksa lagi email Anda.'),
+  code_required: t('Masukkan kode verifikasi dari email Anda.'),
   code_expired: t('Kode sudah kedaluwarsa. Minta kode baru.'),
   too_many_attempts: t('Terlalu banyak percobaan. Minta kode baru.'),
   invalid_token: t('Masuk dengan Google gagal. Coba lagi.'),

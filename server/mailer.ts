@@ -1,4 +1,4 @@
-import type { Mailer, ReceiptMail } from './types';
+import type { CodePurpose, Mailer, ReceiptMail } from './types';
 
 const b64 = (bytes: Uint8Array) => {
   let s = '';
@@ -13,18 +13,25 @@ export function receiptFrom(mailFrom: string, shopName: string): string {
   return name ? `"${name} via Pikul" <${addr}>` : `Pikul <${addr}>`;
 }
 
+/** Email wording per code purpose; sign-up says "verifikasi" so nobody mistakes it for a sign-in (ADR-029). */
+export const codeCopy = (purpose: CodePurpose) =>
+  purpose === 'signup'
+    ? { subject: 'Kode verifikasi Pikul', lead: 'Kode verifikasi pendaftaran Pikul Anda', en: 'Your Pikul sign-up verification code' }
+    : { subject: 'Kode masuk Pikul', lead: 'Kode masuk Pikul Anda', en: 'Your Pikul sign-in code' };
+
 export function resendMailer(apiKey: string, from: string, fetchFn: typeof fetch = fetch): Mailer {
   return {
-    async sendLoginCode(email, code) {
+    async sendLoginCode(email, code, purpose = 'signin') {
+      const c = codeCopy(purpose);
       const res = await fetchFn('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from,
           to: [email],
-          subject: `Kode masuk Pikul: ${code}`,
-          text: `Kode masuk Pikul Anda: ${code}\n\nBerlaku 10 menit. Abaikan email ini jika Anda tidak meminta kode.\n\nYour Pikul sign-in code: ${code} (valid for 10 minutes).`,
-          html: `<div style="font-family:system-ui,sans-serif;font-size:16px;color:#0f1a16"><p>Kode masuk Pikul Anda:</p><p style="font-size:32px;font-weight:800;letter-spacing:6px;color:#0b7a5a">${code}</p><p>Berlaku 10 menit. Abaikan email ini jika Anda tidak meminta kode.</p><p style="color:#5b6862;font-size:13px">Your Pikul sign-in code, valid for 10 minutes.</p></div>`,
+          subject: `${c.subject}: ${code}`,
+          text: `${c.lead}: ${code}\n\nBerlaku 10 menit. Abaikan email ini jika Anda tidak meminta kode.\n\n${c.en}: ${code} (valid for 10 minutes).`,
+          html: `<div style="font-family:system-ui,sans-serif;font-size:16px;color:#0f1a16"><p>${c.lead}:</p><p style="font-size:32px;font-weight:800;letter-spacing:6px;color:#0b7a5a">${code}</p><p>Berlaku 10 menit. Abaikan email ini jika Anda tidak meminta kode.</p><p style="color:#5b6862;font-size:13px">${c.en}, valid for 10 minutes.</p></div>`,
         }),
       });
       if (!res.ok) throw new Error(`resend_${res.status}`);
@@ -50,8 +57,8 @@ export function resendMailer(apiKey: string, from: string, fetchFn: typeof fetch
 
 /** Dev only: prints the code to the Functions log instead of sending it. */
 export const consoleMailer: Mailer = {
-  async sendLoginCode(email, code) {
-    console.log(`[dev mail] login code for ${email}: ${code}`);
+  async sendLoginCode(email, code, purpose = 'signin') {
+    console.log(`[dev mail] ${purpose} code for ${email}: ${code}`);
   },
   async sendReceipt(m) {
     console.log(`[dev mail] receipt "${m.subject}" to ${m.to}`);

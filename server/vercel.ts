@@ -20,11 +20,13 @@ export async function depsFromEnv(env: Env): Promise<Deps> {
   if (!env.PASS_PRIVATE_JWK || !env.APP_ORIGIN) throw new Error('missing_config: PASS_PRIVATE_JWK and APP_ORIGIN are required');
   if (!dev && !env.DATABASE_URL) throw new Error('missing_config: DATABASE_URL is required');
   if (signerCache?.jwk !== env.PASS_PRIVATE_JWK) signerCache = { jwk: env.PASS_PRIVATE_JWK, signer: await passSigner(JSON.parse(env.PASS_PRIVATE_JWK)) };
-  const emailEnabled = Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
+  const resend = Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
+  // DEV_EMAIL_CODES=1 (dev only): codes are printed to the log, so e2e can walk sign-up with a code (ADR-029).
+  const emailEnabled = resend || (dev && env.DEV_EMAIL_CODES === '1');
   return {
     repo: env.DATABASE_URL ? neonRepo(env.DATABASE_URL) : (devRepo ??= memoryRepo()),
     // Receipt email only with Resend, or in dev where it is printed (ADR-028).
-    mailer: emailEnabled ? resendMailer(env.RESEND_API_KEY!, env.MAIL_FROM!) : dev ? consoleMailer : { sendLoginCode: consoleMailer.sendLoginCode },
+    mailer: resend ? resendMailer(env.RESEND_API_KEY!, env.MAIL_FROM!) : dev ? consoleMailer : { sendLoginCode: consoleMailer.sendLoginCode },
     signer: signerCache.signer,
     google: env.GOOGLE_CLIENT_ID ? googleVerifier(env.GOOGLE_CLIENT_ID) : null,
     now: Date.now,

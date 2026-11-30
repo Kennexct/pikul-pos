@@ -1,5 +1,5 @@
 import { randomCode, randomToken, safeEqual, sha256 } from './crypto';
-import { DAY_MS, type Account, type ApiResponse, type Deps, type RefreshToken } from './types';
+import { DAY_MS, type Account, type CodePurpose, type ApiResponse, type Deps, type RefreshToken } from './types';
 
 export const CODE_TTL_MS = 10 * 60_000;
 export const CODE_RESEND_MS = 60_000;
@@ -39,10 +39,16 @@ export async function requestCode(deps: Deps, body: unknown): Promise<ApiRespons
   const prev = await deps.repo.getLoginCode(email);
   if (prev && now - prev.sentAt < CODE_RESEND_MS) return bad('too_soon', 429);
   if (!(await deps.repo.findAccountByEmail(email))) return { status: 200, body: { ok: true } };
+  await issueCode(deps, email, 'signin');
+  return { status: 200, body: { ok: true } };
+}
+
+/** Stores a fresh 6-digit code for the email (replacing any earlier one) and mails it. */
+export async function issueCode(deps: Deps, email: string, purpose: CodePurpose): Promise<void> {
+  const now = deps.now();
   const code = randomCode();
   await deps.repo.putLoginCode({ email, codeHash: await sha256(`${email}:${code}`), expiresAt: now + CODE_TTL_MS, attempts: 0, sentAt: now });
-  await deps.mailer.sendLoginCode(email, code);
-  return { status: 200, body: { ok: true } };
+  await deps.mailer.sendLoginCode(email, code, purpose);
 }
 
 /** Checks a 6-digit code and uses it up. Null = valid. */
