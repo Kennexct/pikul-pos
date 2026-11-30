@@ -260,7 +260,10 @@ else:
 <meta property="og:site_name" content="Pikul">
 <meta property="og:title" content="Pikul — kasir yang tetap jalan, walau sinyal hilang">
 <meta property="og:description" content="Aplikasi kasir offline untuk UMKM Indonesia. Coba gratis 14 hari.">
-<meta property="og:image" content="/landing/pos.png">
+<link rel="canonical" href="https://www.pikulpos.site/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.pikulpos.site/">
+<meta property="og:image" content="https://www.pikulpos.site/landing/pos.png">
 {FONTS}
 <style>{CSS}</style>
 </head>

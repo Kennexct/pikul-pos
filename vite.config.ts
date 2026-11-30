@@ -22,8 +22,12 @@ const appFallback = (): Plugin => {
   };
 };
 
+// One setting for the server and the app: receipt links made on the device use APP_ORIGIN (the canonical domain).
+const appOrigin = process.env.VITE_APP_ORIGIN || process.env.APP_ORIGIN || '';
+
 export default defineConfig({
   appType: 'mpa',
+  define: { 'import.meta.env.VITE_APP_ORIGIN': JSON.stringify(appOrigin) },
   build: {
     rollupOptions: {
       input: { landing: resolve(__dirname, 'index.html'), app: resolve(__dirname, 'app/index.html'), admin: resolve(__dirname, 'admin/index.html'),
