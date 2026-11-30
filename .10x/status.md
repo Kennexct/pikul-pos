@@ -10,6 +10,16 @@ Branch `claude/project-thread-mkyx45` from `main` `895f19f`. Kenny: "every sign 
 - [x] Checks: typecheck, i18n, 318 tests, build:vercel; e2e v27 (new) + v18 pass on phone + tablet
 - [ ] Kenny: verify `pikulpos.site` in Resend, set `RESEND_API_KEY` + `MAIL_FROM` on Vercel, merge, redeploy
 
+## Custom domain www.pikulpos.site (v0.22.1) — In review (2026-11-30)
+Branch `feat/custom-domain` from `main` `895f19f`. Kenny bought pikulpos.site on Vercel (apex 308 → www, vercel.app still serves Production): "check the code and fix those". No ADR (config + meta only). Next ADR: 029.
+- [x] Audit: the only absolute app URLs are receipt links. Server builds them from `APP_ORIGIN`; the app used `location.origin`, so a cashier on the old address kept sending vercel.app links
+- [x] App receipt links now use `APP_ORIGIN` baked in at build time (`vite.config.ts` define → `VITE_APP_ORIGIN`), falling back to the page origin locally. One env var for both
+- [x] Landing: canonical + `og:url` + absolute `og:image` on www.pikulpos.site; `robots.txt` (blocks /app/ /admin/ /api/ /r/) + `sitemap.xml`
+- [x] `*.vercel.app` host answers `X-Robots-Tag: noindex` (kept serving, not redirected: installed apps keep their IndexedDB there); `vercel-local.mjs` honours `has: host`
+- [x] No CORS to change (API is same-origin); manifest is relative; `.env.example` + runbook §6 updated
+- [x] Checks: typecheck, i18n, 315 tests, build:vercel; e2e v25 passes on phone + tablet
+- [ ] Kenny: set `APP_ORIGIN=https://www.pikulpos.site` in Vercel, redeploy, merge
+
 ## System pages: 404, crash, maintenance, session ended (v0.22.0) — In review (2026-11-30)
 Branch `claude/project-thread-3ygnbq` from `main` `5e59863`. Kenny: "design for 404 page and other similar pages, industry grade SaaS". No ADR (UI + host routing only, no data change). Next ADR: 029.
 - [x] `SystemScreen`: heading + receipt slip whose "total" is the code under the dashed rule; one look for every system page

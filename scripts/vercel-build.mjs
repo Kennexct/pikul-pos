@@ -57,6 +57,8 @@ const config = {
   version: 3,
   routes: [
     { src: '^/(.*)$', headers: security, continue: true },
+    // The old *.vercel.app address keeps working (installed apps live there) but stays out of search results.
+    { src: '^/(.*)$', has: [{ type: 'host', value: '.*\\.vercel\\.app' }], headers: { 'X-Robots-Tag': 'noindex' }, continue: true },
     { src: '^/(?:404|maintenance)\\.html$', headers: { 'X-Robots-Tag': 'noindex' }, continue: true },
     { src: '^/sw\\.js$', headers: { 'Cache-Control': 'no-cache' }, continue: true },
     { src: '^/assets/(.*)$', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },
