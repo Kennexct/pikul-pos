@@ -83,17 +83,32 @@ export function paidUntilAfterCancel(p: Payment, account: Account, accountPaymen
   return Math.max(account.trialEndsAt, account.paidUntil - p.days * DAY_MS);
 }
 
-export function checkGrantInput(body: unknown): Checked<{ days: number; reason: string }> {
+/** Add free days (1–60), or set the trial end to a date (ADR-030), which may also shorten it. */
+export type GrantInput = { kind: 'add'; days: number; reason: string } | { kind: 'set'; endsOn: string; reason: string };
+export const MAX_TRIAL_END_DAYS = 365;
+
+export function checkGrantInput(body: unknown, now: number): Checked<GrantInput> {
   const f = (body ?? {}) as Record<string, unknown>;
+  const reason = line(f.reason, 200, true);
+  if (f.endsOn !== undefined) {
+    if (!isDate(f.endsOn) || f.endsOn < jakartaDate(now) || f.endsOn > jakartaDate(now + MAX_TRIAL_END_DAYS * DAY_MS)) return fail('invalid_trial_end');
+    if (reason === null) return fail('invalid_reason');
+    return { ok: true, value: { kind: 'set', endsOn: f.endsOn, reason } };
+  }
   const days = int(f.days, 1, 60);
   if (days === null) return fail('invalid_grant_days');
-  const reason = line(f.reason, 200, true);
   if (reason === null) return fail('invalid_reason');
-  return { ok: true, value: { days, reason } };
+  return { ok: true, value: { kind: 'add', days, reason } };
 }
 
-export function buildGrant(account: Account, days: number, reason: string, now: number, id: string, actor: string): Grant {
-  return { id, accountId: account.id, days, reason, prevTrialEndsAt: account.trialEndsAt, newTrialEndsAt: Math.max(now, account.trialEndsAt) + days * DAY_MS, at: now, by: actor };
+/** A set date ends at 23:59:59 Jakarta time, so "until 7 Dec" includes the whole of 7 December. */
+export const endOfJakartaDay = (date: string) => Date.parse(`${date}T23:59:59.999+07:00`);
+
+export function buildGrant(account: Account, input: GrantInput, now: number, id: string, actor: string): Grant {
+  const prev = account.trialEndsAt;
+  const next = input.kind === 'add' ? Math.max(now, prev) + input.days * DAY_MS : endOfJakartaDay(input.endsOn);
+  const days = input.kind === 'add' ? input.days : Math.max(-400, Math.min(400, Math.round((next - prev) / DAY_MS))); // db check
+  return { id, accountId: account.id, days, reason: input.reason, prevTrialEndsAt: prev, newTrialEndsAt: next, at: now, by: actor };
 }
 
 // ---------- account status (shared by the list filters, counts and follow-ups) ----------

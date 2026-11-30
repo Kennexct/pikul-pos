@@ -2,7 +2,8 @@ import { localDb } from '../db/localDb';
 import { isCountedSale } from '../lib/reports';
 import type { Id } from '../types';
 import { accountApi, ApiError, BILLING_ENABLED, hasRefreshToken, loadStoredPass } from './account';
-import { findLocalStore, type BootstrapResult } from './bootstrap';
+import { findLocalStore, updateStore, type BootstrapResult } from './bootstrap';
+import { localPhone } from './storeSetup';
 import { avoidReceiptCodes, getDeviceId } from './device';
 import { deviceHello } from './deviceHello';
 import { enqueueAll, getBinding, outcomeOf, setBinding, syncNow, type SyncOutcome } from './sync';
@@ -19,12 +20,19 @@ export interface StoreFacts {
 export interface ServerStore {
   storeId: Id | null;
   summary: StoreFacts | null;
-  profile: { storeName: string };
+  /** What the merchant typed at sign-up (ADR-023, ADR-030). Older servers send only the name. */
+  profile: { storeName: string; phone?: string; address?: string };
 }
+export interface SetupProfile {
+  storeName: string;
+  phone: string;
+  address: string;
+}
+const NO_PROFILE: SetupProfile = { storeName: '', phone: '', address: '' };
 
 export type BootDecision =
   | { kind: 'ready' }
-  | { kind: 'setup'; storeName: string }
+  | { kind: 'setup'; profile: SetupProfile }
   | { kind: 'download'; storeId: Id }
   | { kind: 'choose'; local: StoreFacts; remote: StoreFacts; remoteStoreId: Id }
   | { kind: 'otherAccount'; local: StoreFacts }
@@ -99,9 +107,20 @@ export async function claimStore(found: BootstrapResult, account: Id): Promise<'
   }
 }
 
+/**
+ * A store made on this device before signing up gets the sign-up phone and address where it has none (ADR-030),
+ * so Settings → Profil toko shows what was typed at sign-up. Never overwrites what the merchant set.
+ */
+export async function fillStoreContact(found: BootstrapResult, profile: SetupProfile): Promise<void> {
+  const { store } = found;
+  const phone = store.phone.trim() ? store.phone : localPhone(profile.phone);
+  const address = store.address.trim() ? store.address : profile.address.trim();
+  if (phone !== store.phone || address !== store.address) await updateStore({ ...store, phone, address });
+}
+
 /** Decides what the app shows after sign-in. Offline with a store on the device → just sell. */
 export async function decideBoot(found: BootstrapResult | null): Promise<BootDecision> {
-  if (!BILLING_ENABLED || !hasRefreshToken()) return found ? { kind: 'ready' } : { kind: 'setup', storeName: '' };
+  if (!BILLING_ENABLED || !hasRefreshToken()) return found ? { kind: 'ready' } : { kind: 'setup', profile: NO_PROFILE };
   const account = await accountId();
   const binding = await getBinding();
   if (found && binding && binding.accountId === account && binding.storeId === found.store.id) return { kind: 'ready' };
@@ -114,8 +133,10 @@ export async function decideBoot(found: BootstrapResult | null): Promise<BootDec
     if (outcomeOf(error) === 'offline') return found ? { kind: 'ready' } : { kind: 'needOnline' };
     throw error;
   }
+  const profile = { ...NO_PROFILE, ...server.profile };
   if (!server.storeId) {
-    if (!found) return { kind: 'setup', storeName: server.profile.storeName };
+    if (!found) return { kind: 'setup', profile };
+    await fillStoreContact(found, profile);
     if (account) await claimStore(found, account);
     return { kind: 'ready' };
   }

@@ -21,12 +21,15 @@ const daysBack = (now: number, days: number) => ({ from: jakartaDate(now - (days
 /**
  * Name, WhatsApp and address the merchant last saved in the app win over what they typed at sign-up.
  * A shop phone that is not an Indonesian mobile number keeps the sign-up WhatsApp, so the wa.me link still works.
+ * Once the admin edits the WhatsApp (ADR-030), the admin's number wins; the shop phone is still shown as `shopPhone`.
  */
 function profileOf(a: AccountLite, shop: StoreProfile | undefined) {
+  const adminPhone = a.contactEditedAt && a.phone ? a.phone : null;
   return {
     storeName: shop?.name.trim() || (a.storeName ?? ''),
-    phone: normalizePhone(shop?.phone ?? '') ?? (a.phone ?? ''),
-    address: shop?.address.trim() ?? '',
+    phone: adminPhone ?? normalizePhone(shop?.phone ?? '') ?? (a.phone ?? ''),
+    shopPhone: shop?.phone.trim() ?? '',
+    address: shop?.address.trim() || (a.address ?? ''),
   };
 }
 
@@ -167,12 +170,13 @@ export async function adminCancelPayment(deps: Deps, auth: string | null, id: st
 export async function adminGrant(deps: Deps, auth: string | null, accountId: string, body: unknown): Promise<ApiResponse> {
   const a = await requireAdmin(deps, auth);
   if (isResponse(a)) return a;
-  const checked = checkGrantInput(body);
+  const now = deps.now();
+  const checked = checkGrantInput(body, now);
   if (!checked.ok) return bad(checked.error);
   const account = await deps.repo.findAccountById(accountId);
   if (!account) return bad('not_found', 404);
-  const now = deps.now();
-  const g = buildGrant(account, checked.value.days, checked.value.reason, now, crypto.randomUUID(), a.actor);
+  const g = buildGrant(account, checked.value, now, crypto.randomUUID(), a.actor);
+  if (g.newTrialEndsAt === account.trialEndsAt) return bad('same_trial_end');
   if (!(await deps.repo.recordGrant(g))) return bad('conflict', 409);
   await deps.repo.addAudit({ at: now, email: a.actor, action: 'trial.grant', target: accountId, detail: g });
   return ok({ grant: g });

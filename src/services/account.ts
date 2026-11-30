@@ -1,7 +1,7 @@
 import type { JWK } from 'jose';
 import { accessState, monotonicNow, verifyPass, type AccessState, type PassClaims } from '../lib/accessPass';
 
-const K = { pass: 'kk.pass', refresh: 'kk.refresh', lastSeen: 'kk.lastSeen', signupStore: 'kk.signupStore' } as const;
+const K = { pass: 'kk.pass', refresh: 'kk.refresh', lastSeen: 'kk.lastSeen', signupStore: 'kk.signupStore', signupProfile: 'kk.signupProfile' } as const;
 
 const publicJwk: JWK | null = (() => {
   const raw = import.meta.env.VITE_PASS_PUBLIC_JWK as string | undefined;
@@ -83,21 +83,40 @@ export async function loadStoredPass(): Promise<PassClaims | null> {
 export const hasRefreshToken = () => read(K.refresh) !== null;
 export const stateOf = (c: PassClaims): AccessState => accessState(c, deviceNow());
 
-/** What the sign-up page collects (ADR-023); the admin console shows it under Merchant. */
+/** What the sign-up page collects (ADR-023, ADR-030); the admin console shows it under Merchant. */
 export interface SignUpInput {
   email: string;
   password: string;
   ownerName: string;
   storeName: string;
   phone: string;
-  city: string;
+  address: string;
 }
-export const authOptions = () => api<{ emailReset: boolean; signupCode?: boolean; google: boolean; receiptEmail?: boolean }>('GET', '/api/auth/options');
-/** Sign-up step 1 when email is set up (ADR-029): the server checks the form and mails a 6-digit code. */
-export const requestSignupCode = (input: SignUpInput) => api<{ ok: true }>('POST', '/api/auth/signup/code', input);
-export async function signUp(input: SignUpInput, code?: string): Promise<PassClaims> {
-  const claims = await keep(await api<SessionBody>('POST', '/api/auth/signup', code ? { ...input, code } : input));
-  write(K.signupStore, input.storeName.trim());
+/** Shop details from sign-up that the first store on a device starts with (Settings → Profil toko). */
+export interface SignupProfile {
+  storeName: string;
+  phone: string;
+  address: string;
+}
+export interface AuthOptions {
+  emailReset: boolean;
+  signupCode?: boolean;
+  google: boolean;
+  receiptEmail?: boolean;
+  /** Free trial days for a new account, set in the admin console (ADR-030). */
+  trialDays?: number;
+}
+export const authOptions = () => api<AuthOptions>('GET', '/api/auth/options');
+/** Sign-up step 1 (ADR-030): name and email; the server mails a 6-digit code. */
+export const requestSignupCode = (start: { ownerName: string; email: string }) => api<{ ok: true }>('POST', '/api/auth/signup/code', start);
+/** Sign-up step 2: the code becomes a ticket that proves the email for 24 hours. */
+export const verifySignupCode = (email: string, code: string) => api<{ ticket: string; expiresAt: number }>('POST', '/api/auth/signup/verify', { email, code });
+/** Sign-up step 3: makes the account. `ticket` is absent only when the server sends no email codes. */
+export async function signUp(input: SignUpInput, ticket?: string): Promise<PassClaims> {
+  const claims = await keep(await api<SessionBody>('POST', '/api/auth/signup', ticket ? { ...input, ticket } : input));
+  const profile: SignupProfile = { storeName: input.storeName.trim(), phone: input.phone.trim(), address: input.address.trim() };
+  write(K.signupStore, profile.storeName);
+  write(K.signupProfile, JSON.stringify(profile));
   return claims;
 }
 export const passwordSignIn = async (email: string, password: string) => keep(await api<SessionBody>('POST', '/api/auth/login', { email, password }));
@@ -106,6 +125,16 @@ export const resetPassword = async (email: string, code: string, password: strin
 export const changePassword = async (current: string, password: string) => keep(await api<SessionBody>('POST', '/api/auth/password', { current, password }, true));
 /** The store name typed at sign-up on this device, to prefill the first-time setup. */
 export const signupStoreName = (): string => read(K.signupStore) ?? '';
+/** Shop details typed at sign-up on this device; empty fields when there are none. */
+export function signupProfile(): SignupProfile {
+  try {
+    const p = JSON.parse(read(K.signupProfile) ?? '{}') as Partial<SignupProfile>;
+    const str = (v: unknown) => (typeof v === 'string' ? v : '');
+    return { storeName: str(p.storeName) || signupStoreName(), phone: str(p.phone), address: str(p.address) };
+  } catch {
+    return { storeName: signupStoreName(), phone: '', address: '' };
+  }
+}
 
 export const requestCode = (email: string) => api<{ ok: true }>('POST', '/api/auth/code', { email });
 export const verifyCode = async (email: string, code: string) => keep(await api<SessionBody>('POST', '/api/auth/verify', { email, code }));

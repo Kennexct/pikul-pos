@@ -72,7 +72,7 @@ def admin(browser, name, viewport, is_mobile, email, old, new):
     row.click()
     region = page.get_by_role('dialog').get_by_role('region', name='Profil toko')
     region.wait_for()
-    for text in (new, NEW_PHONE_SHOWN, NEW_ADDRESS, 'Bandung', email):
+    for text in (new, NEW_PHONE_SHOWN, NEW_ADDRESS, email):
         assert text in region.inner_text(), f'sheet shows {text}'
     assert region.get_by_role('link', name=NEW_PHONE_SHOWN).get_attribute('href') == 'https://wa.me/6281399990001'
     region.scroll_into_view_if_needed()

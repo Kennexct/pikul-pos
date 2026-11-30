@@ -5,7 +5,8 @@ import { getDeviceId } from '../services/device';
 import { DEFAULT_SETUP, type StoreSetup } from '../services/storeSetup';
 import { removeLegacySampleMenu } from '../services/legacySampleMenu';
 import { backUpAndWipeLocal, downloadStore, StoreNotReadyError, adoptAccountStore, keepDeviceStore } from '../services/storeSwitch';
-import { decideBoot, type StoreFacts } from '../services/syncBinding';
+import { signupProfile } from '../services/account';
+import { decideBoot, type SetupProfile, type StoreFacts } from '../services/syncBinding';
 import { syncTick } from '../services/syncBinding';
 import { useAccessStore } from '../store/useAccessStore';
 import { rememberedMemberId, useSessionStore } from '../store/useSessionStore';
@@ -13,7 +14,7 @@ import { t } from '../i18n';
 
 export type BootStatus =
   | { status: 'loading' }
-  | { status: 'onboarding'; storeName: string }
+  | { status: 'onboarding'; profile: SetupProfile }
   | { status: 'ready' }
   | { status: 'error'; message: string }
   | { status: 'downloading'; received: number }
@@ -35,6 +36,8 @@ export type BootState = BootStatus & {
   retry: () => void;
   startNewStore: () => void;
 };
+
+const EMPTY_PROFILE: SetupProfile = { storeName: '', phone: '', address: '' };
 
 /** Restores who is selling for a loaded store (ADR-004). */
 async function startSession({ store, owner }: BootstrapResult): Promise<void> {
@@ -102,12 +105,12 @@ export function useBootstrap(): BootState {
       if (decision.kind === 'ready' && found) {
         await startSession(found);
         if (isActive) setState({ status: 'ready' });
-      } else if (decision.kind === 'setup') setState({ status: 'onboarding', storeName: decision.storeName });
+      } else if (decision.kind === 'setup') setState({ status: 'onboarding', profile: decision.profile });
       else if (decision.kind === 'download') await download(decision.storeId);
       else if (decision.kind === 'needOnline') setState({ status: 'needOnline' });
       else if (decision.kind === 'otherAccount') setState({ status: 'otherAccount', local: decision.local });
       else if (decision.kind === 'choose' && found) setState({ status: 'choose', local: decision.local, remote: decision.remote, remoteStoreId: decision.remoteStoreId, localStoreId: found.store.id });
-      else setState({ status: 'onboarding', storeName: '' });
+      else setState({ status: 'onboarding', profile: EMPTY_PROFILE });
     };
     boot().catch((error: unknown) => {
       if (isActive) setState({ status: 'error', message: message(error, t('Gagal memuat data toko.')) });
@@ -124,8 +127,14 @@ export function useBootstrap(): BootState {
 
   const completeOnboarding = useCallback(
     async (setup?: StoreSetup) => {
-      const name = state.status === 'onboarding' ? state.storeName : '';
-      await startSession(await createLocalStore(setup ?? { ...DEFAULT_SETUP, storeName: name || DEFAULT_SETUP.storeName }));
+      // Sign-up details: from the account on any device, else what was typed on this one (ADR-030).
+      const fromAccount = state.status === 'onboarding' ? state.profile : EMPTY_PROFILE;
+      const typed = signupProfile();
+      const sameSignup = !fromAccount.storeName || fromAccount.storeName === typed.storeName;
+      const contact = fromAccount.phone || fromAccount.address || !sameSignup ? fromAccount : typed;
+      const name = fromAccount.storeName || typed.storeName;
+      const base = setup ?? { ...DEFAULT_SETUP, storeName: name || DEFAULT_SETUP.storeName };
+      await startSession(await createLocalStore({ ...base, phone: contact.phone, address: contact.address }));
       setState({ status: 'ready' });
       void syncTick().then((outcome) => useSessionStore.getState().setSyncStatus(outcome));
     },
@@ -165,7 +174,7 @@ export function useBootstrap(): BootState {
     setState({ status: 'loading' });
     setAttempt((n) => n + 1);
   }, []);
-  const startNewStore = useCallback(() => setState({ status: 'onboarding', storeName: '' }), []);
+  const startNewStore = useCallback(() => setState({ status: 'onboarding', profile: EMPTY_PROFILE }), []);
 
   return { ...state, completeOnboarding, chooseAccountStore, chooseDeviceStore, leaveOtherAccountStore, retry, startNewStore };
 }

@@ -1,19 +1,35 @@
-"""Merchant sign-up / sign-in helpers for e2e flows (ADR-023: email + password, no email codes)."""
+"""Merchant sign-up / sign-in helpers for e2e flows (ADR-023 email + password; ADR-030 sign-up in steps)."""
 
 PASSWORD = 'rahasia-pikul-1'
 
 
-def sign_up(page, email, store='Warung Uji', owner='Budi Santoso', phone='0812 3456 7890', city='Bandung', password=PASSWORD):
-    """On /app/ with no account: fill the "Daftar" tab and submit. Leaves the page on the first-time journey."""
+def sign_up_start(page, email, owner='Budi Santoso', code_for=None):
+    """Step 1 (name + email), and step 2 when the server mails codes (`code_for(email)` reads it from the API log)."""
     if page.get_by_role('radio', name='Daftar').get_attribute('aria-checked') != 'true':
         page.get_by_role('radio', name='Daftar').click()
     page.locator('#signup-ownerName').fill(owner)
+    page.locator('#signup-email').fill(email)
+    page.get_by_role('button', name='Kirim kode verifikasi').or_(page.get_by_role('button', name='Lanjut')).first.click()
+    page.locator('#signup-code').or_(page.locator('#signup-storeName')).first.wait_for()
+    if page.locator('#signup-code').count():
+        assert code_for, 'the server asks for an email code: pass code_for'
+        page.locator('#signup-code').fill(code_for(email))  # checks itself at the sixth digit
+        page.locator('#signup-storeName').wait_for()
+
+
+def sign_up_details(page, store='Warung Uji', phone='0812 3456 7890', address='', password=PASSWORD):
+    """Step 3: shop, WhatsApp, optional address, password."""
     page.locator('#signup-storeName').fill(store)
     page.locator('#signup-phone').fill(phone)
-    page.locator('#signup-city').fill(city)
-    page.locator('#signup-email').fill(email)
+    page.locator('#signup-address').fill(address)
     page.locator('#signup-password').fill(password)
-    page.get_by_role('button', name='Daftar dan mulai 14 hari gratis').click()
+    page.get_by_role('button', name='Buat akun, mulai').click()
+
+
+def sign_up(page, email, store='Warung Uji', owner='Budi Santoso', phone='0812 3456 7890', city='', password=PASSWORD, address=None, code_for=None):
+    """On /app/ with no account: every sign-up step. Leaves the page on the first-time journey. `city` is the old field, used as the address."""
+    sign_up_start(page, email, owner=owner, code_for=code_for)
+    sign_up_details(page, store=store, phone=phone, address=address if address is not None else city, password=password)
     page.get_by_text('Bahasa / Language').wait_for()
 
 

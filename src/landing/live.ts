@@ -34,6 +34,18 @@ interface LandingData {
   popup: Popup | null;
   /** Text saved in the admin console (ADR-020); null keeps the built-in page text. Hidden items are already removed. */
   content?: Content | null;
+  /** Free trial days for new sign-ups, set in the admin console (ADR-030). The page is written with 14. */
+  trialDays?: number;
+}
+
+/** Rewrites "14 hari" in the page text to the trial length the admin set. Text only, so no markup changes. */
+function applyTrialDays(days: number | undefined) {
+  if (!days || days === 14 || !Number.isInteger(days)) return;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (n.nodeValue?.includes('14 hari')) n.nodeValue = n.nodeValue.replace(/\b14 hari\b/g, `${days} hari`);
+  }
+  for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="description"], meta[property="og:description"]')) m.content = m.content.replace(/\b14 hari\b/g, `${days} hari`);
 }
 
 const G = '#0b7a5a';
@@ -254,6 +266,7 @@ async function main() {
   }
   renderPlans(data.plans);
   if (data.content) renderContent(data.content);
+  applyTrialDays(data.trialDays);
   const p = data.popup;
   if (p && !seenIds().includes(p.id)) {
     window.setTimeout(() => {

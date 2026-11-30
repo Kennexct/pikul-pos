@@ -1,7 +1,7 @@
-import { KeyRound, MessageCircle } from 'lucide-react';
+import { KeyRound, MessageCircle, PencilLine } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { btnSecondary, card } from '../components/ui/styles';
+import { btnGhost, btnSecondary, card } from '../components/ui/styles';
 import { t } from '../i18n';
 import { tempPassword, type AccountView } from './api';
 import { errorText, isAuthError } from './errors';
@@ -27,11 +27,13 @@ function Row({ label, value, href }: { label: string; value: string; href?: stri
 }
 
 /** Shop profile: the latest name, WhatsApp and address the merchant saved in the app (else what they typed at sign-up, ADR-023), plus a one-time temporary password. */
-export function MerchantProfile({ m, onError }: { m: AccountView; onError: (e: unknown) => Promise<void> }) {
+export function MerchantProfile({ m, onEditContact, onError }: { m: AccountView; onEditContact: () => void; onError: (e: unknown) => Promise<void> }) {
   const [password, setPassword] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const wa = m.phone ? `https://wa.me/${m.phone}` : undefined;
+  // The receipt phone only when it is not simply the WhatsApp above.
+  const shopPhone = m.shopPhone !== '' && m.shopPhone.replace(/\D/g, '').replace(/^0/, '62') !== m.phone;
 
   const make = async () => {
     setBusy(true);
@@ -48,14 +50,21 @@ export function MerchantProfile({ m, onError }: { m: AccountView; onError: (e: u
 
   return (
     <section aria-label={t('Profil toko')} className="space-y-3">
-      <h3 className="text-[15px] font-semibold text-ink">{t('Profil toko')}</h3>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-[15px] font-semibold text-ink">{t('Profil toko')}</h3>
+        <button type="button" className={`${btnGhost} -mr-3`} onClick={onEditContact}>
+          <PencilLine aria-hidden size={18} />
+          {t('Ubah email & WhatsApp')}
+        </button>
+      </div>
       <dl className={`${card} divide-y divide-line`}>
         <Row label={t('Nama toko')} value={m.storeName} />
         <Row label={t('Pemilik')} value={m.ownerName} />
         <Row label={t('Email')} value={m.email} href={`mailto:${m.email}`} />
         <Row label={t('WhatsApp')} value={fmtPhone(m.phone)} href={wa} />
+        {shopPhone && <Row label={t('Telepon di struk')} value={m.shopPhone} />}
         <Row label={t('Alamat')} value={m.address} />
-        <Row label={t('Kota')} value={m.city} />
+        {m.city && <Row label={t('Kota')} value={m.city} />}
       </dl>
       {password ? (
         <div role="status" className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-[14px] text-ink">

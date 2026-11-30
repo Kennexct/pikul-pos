@@ -44,7 +44,7 @@ export async function syncStore(deps: Deps, auth: string | null): Promise<ApiRes
   if ('error' in a) return a.error;
   const storeId = await deps.repo.getBoundStore(a.account.id);
   const summary = storeId ? await deps.repo.storeSummary(a.account.id) : null;
-  return { status: 200, body: { storeId, summary, profile: { storeName: a.account.storeName ?? '' } } };
+  return { status: 200, body: { storeId, summary, profile: { storeName: a.account.storeName ?? '', phone: a.account.phone ?? '', address: a.account.address ?? '' } } };
 }
 
 /** POST /api/sync/claim {storeId, deviceId, receiptCode, appVersion} — ties an account with no store to this device's store. */

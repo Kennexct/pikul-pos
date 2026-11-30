@@ -56,6 +56,8 @@ export function neonAdminRepo(sql: Sql): AdminRepo {
         storeName: (r.store_name as string | undefined) ?? '',
         phone: (r.phone as string | undefined) ?? '',
         city: (r.city as string | undefined) ?? '',
+        address: (r.address as string | undefined) ?? '',
+        contactEditedAt: ms(r.contact_edited_at),
         lastSeenAt: ms(r.last_seen_at),
       }));
     },
@@ -190,6 +192,14 @@ export function neonAdminRepo(sql: Sql): AdminRepo {
           count(*) filter (where transactions > 0) as active_days
         from merchant_daily where business_date between ${span.from}::date and ${span.to}::date group by account_id`);
       return r.map((x) => ({ accountId: x.account_id as string, transactions: n(x.transactions), gross: n(x.gross), refunds: n(x.refunds), net: n(x.net), activeDays: n(x.active_days) }));
+    },
+    async getSetting(key) {
+      const [r] = await rows(sql`select value from app_settings where key = ${key}`);
+      return r ? (r.value as unknown) : null;
+    },
+    async putSetting(key, value, at) {
+      await sql`insert into app_settings (key, value, updated_at) values (${key}, ${JSON.stringify(value)}::jsonb, ${iso(at)})
+        on conflict (key) do update set value = excluded.value, updated_at = excluded.updated_at`;
     },
     async getContent() {
       const [r] = await rows(sql`select content, updated_at from site_content where id = 1`);

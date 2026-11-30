@@ -1,7 +1,8 @@
 import { isResponse, requireAdmin } from './adminAuth';
 import { campaignState, checkCampaign, checkPlan, offers, popupNow, popupView } from './catalog';
 import { sniffImage } from './images';
-import { TRIAL_DAYS, type ApiResponse, type Campaign, type Deps } from './types';
+import { trialDays } from './settings';
+import { type ApiResponse, type Campaign, type Deps } from './types';
 
 const bad = (error: string, status = 400): ApiResponse => ({ status, body: { error } });
 
@@ -111,7 +112,7 @@ export async function landingData(deps: Deps): Promise<ApiResponse> {
   const content = saved
     ? { heroTitle: saved.heroTitle, heroSubtitle: saved.heroSubtitle, contact: saved.contact, features: saved.features.filter((f) => !f.hidden).map(({ icon, title, text }) => ({ icon, title, text })), faqs: saved.faqs.filter((f) => !f.hidden).map(({ q, a }) => ({ q, a })) }
     : null;
-  return { status: 200, cacheSeconds: 60, body: { trialDays: TRIAL_DAYS, plans: offers(plans, campaigns, now), popup: c ? popupView(c) : null, content } };
+  return { status: 200, cacheSeconds: 60, body: { trialDays: await trialDays(deps), plans: offers(plans, campaigns, now), popup: c ? popupView(c) : null, content } };
 }
 
 /** The live pop-ups for the merchant app: once per account, and on the first register opening of a day (ADR-020). Edge-cached. */

@@ -123,7 +123,7 @@ export function MerchantsPanel({ openId, onOpenChange, onError }: Props) {
                 <button type="button" onClick={() => onOpenChange(m.id)} className="grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 px-4 py-3 text-left hover:bg-subtle md:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr_auto] md:items-center">
                   <span className="min-w-0">
                     <span className="block truncate text-[15px] font-semibold text-ink">{m.storeName || m.email}</span>
-                    <span className="block truncate text-[13px] text-ink-soft">{[m.ownerName, m.storeName ? m.email : '', m.phone ? fmtPhone(m.phone) : '', m.city].filter(Boolean).join(' · ')}</span>
+                    <span className="block truncate text-[13px] text-ink-soft">{[m.ownerName, m.storeName ? m.email : '', m.phone ? fmtPhone(m.phone) : '', m.city || m.address].filter(Boolean).join(' · ')}</span>
                     <span className="text-[13px] text-muted">{t('Daftar {0}', fmtDate(m.createdAt))}</span>
                   </span>
                   <span className="justify-self-end md:order-last">

@@ -1,5 +1,16 @@
 # Status
 
+## Sign-up in steps, trial length setting, admin contact edits (v0.24.0) — In review (2026-11-30)
+Branch `claude/project-thread-i4nn3h` from `main` `d0c8641`. Kenny: "signup page just show name, email > OTP > fill in business details > Business name, phone number, address and password", admin edits email + WhatsApp and the default trial length, sign-up phone + address show in Settings → Profil toko. ADR-030. Next ADR: 031.
+- [x] Step 1 name + email → step 2 code (checks itself, resend after 60 s) → step 3 nama usaha, WhatsApp, alamat (opsional), kata sandi; "Langkah N dari 3"
+- [x] Account made only at step 3 (24 h ticket from `/api/auth/signup/verify`); closing the tab resumes on the same step
+- [x] Sign-up phone + address → first store's Profil toko (and empty fields of a store made before sign-up)
+- [x] Admin → Paket harga → "Masa coba gratis" (1–90 days, default 14): sign-up, sign-up page copy and landing follow
+- [x] Admin → Merchant → "Ubah email & WhatsApp"; "Ubah masa coba": add days or set the end date (earlier or later)
+- [x] Migration `008_signup_steps.sql` (in `neon-setup.sql`)
+- [x] Checks: typecheck, i18n, 330 tests, build:vercel; e2e v28 (new), v27, v18, v19, v21 pass on phone + tablet
+- [ ] Kenny: run migration 008 on Neon **before** deploying, try the preview, merge
+
 ## Sign-up email code (OTP) before the account exists (v0.23.0) — In review (2026-11-30)
 Branch `claude/project-thread-mkyx45` from `main` `895f19f`. Kenny: "every sign up, it should has otp first, if match, then user can continue to use pikulpos". ADR-029. Next ADR: 030.
 - [x] `POST /api/auth/signup/code` checks the whole form, refuses taken emails, 60 s per email, 20 per IP per hour, mails "Kode verifikasi Pikul"

@@ -120,8 +120,9 @@ describe('sign-up email code (ADR-029)', () => {
     expect((await call('POST', '/api/auth/signup', { ...form({ email: 'lain@warung.id' }), code: mail[0]!.code })).body).toEqual({ error: 'code_expired' });
   });
 
-  it('checks the form before sending, refuses a taken email, and waits a minute between codes', async () => {
-    expect((await call('POST', '/api/auth/signup/code', form({ phone: '12' }))).body).toEqual({ error: 'invalid_phone' });
+  it('checks name and email before sending, refuses a taken email, and waits a minute between codes', async () => {
+    expect((await call('POST', '/api/auth/signup/code', form({ ownerName: 'A' }))).body).toEqual({ error: 'invalid_owner_name' });
+    expect((await call('POST', '/api/auth/signup/code', form({ email: 'nope' }))).body).toEqual({ error: 'invalid_email' });
     expect(mail).toHaveLength(0);
     await call('POST', '/api/auth/signup/code', form());
     expect((await call('POST', '/api/auth/signup/code', form())).body).toEqual({ error: 'too_soon' });
@@ -181,7 +182,7 @@ describe('forgot, change and temporary passwords', () => {
   });
 
   it('resets with an emailed code and signs other devices out', async () => {
-    expect((await call('GET', '/api/auth/options')).body).toEqual({ emailReset: true, signupCode: true, google: false, receiptEmail: false });
+    expect((await call('GET', '/api/auth/options')).body).toEqual({ emailReset: true, signupCode: true, google: false, receiptEmail: false, trialDays: 14 });
     mail = [];
     await call('POST', '/api/auth/code', { email: 'siti@warung.id' });
     const code = mail[0]!.code;
@@ -192,7 +193,7 @@ describe('forgot, change and temporary passwords', () => {
 
   it('has no email reset without a mail provider', async () => {
     deps = { ...deps, emailEnabled: false };
-    expect((await call('GET', '/api/auth/options')).body).toEqual({ emailReset: false, signupCode: false, google: false, receiptEmail: false });
+    expect((await call('GET', '/api/auth/options')).body).toEqual({ emailReset: false, signupCode: false, google: false, receiptEmail: false, trialDays: 14 });
     expect((await call('POST', '/api/auth/code', { email: 'siti@warung.id' })).status).toBe(404);
     expect((await call('POST', '/api/auth/reset', { email: 'siti@warung.id', code: '123456', password: 'baru-sekali-1' })).status).toBe(404);
   });

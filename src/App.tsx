@@ -90,7 +90,7 @@ export default function App() {
   if (boot.status === 'onboarding') {
     return (
       <>
-        <OnboardingPage onComplete={boot.completeOnboarding} defaultStoreName={boot.storeName} />
+        <OnboardingPage onComplete={boot.completeOnboarding} defaultStoreName={boot.profile.storeName} />
         {toaster}
       </>
     );

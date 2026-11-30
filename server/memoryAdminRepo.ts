@@ -10,6 +10,7 @@ export function memoryAdminRepo(accounts: Map<string, Account>) {
   const rates: { key: string; at: number }[] = [];
   const daily = new Map<string, DailyRow & { accountId: string }>();
   let content: SiteContent | null = null;
+  const settings = new Map<string, unknown>();
   const clone = <T>(v: T | undefined): T | null => (v ? structuredClone(v) : null);
   const inSpan = (d: string, s: DateSpan) => d >= s.from && d <= s.to;
   const rowsIn = (s: DateSpan, accountId?: string) => [...daily.values()].filter((r) => inSpan(r.businessDate, s) && (!accountId || r.accountId === accountId));
@@ -148,6 +149,12 @@ export function memoryAdminRepo(accounts: Map<string, Account>) {
         by.set(r.accountId, m);
       }
       return [...by.values()];
+    },
+    async getSetting(key) {
+      return settings.has(key) ? structuredClone(settings.get(key)) : null;
+    },
+    async putSetting(key, value) {
+      settings.set(key, structuredClone(value));
     },
     async getContent() {
       return content ? structuredClone(content) : null;
