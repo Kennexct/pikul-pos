@@ -124,6 +124,11 @@ Every device signed in to the same account shares one store: menu, sales, custom
 - Data on the server: table `sync_records` (one row per record, JSON). Check size in Neon: `select count(*), pg_size_pretty(sum(pg_column_size(data))) from sync_records;`
 - Rollback to v0.18 is safe: the sync tables are simply unused; each device keeps its data.
 
+## Maintenance page and 404 (v0.22)
+- Unknown addresses outside `/app/` and `/admin/` answer with `404.html` (status 404). Inside `/app/` the app shows its own 404 with the menu.
+- To take the site down for maintenance: in Vercel → Settings → Environment Variables add `PIKUL_MAINTENANCE=1` (Production) and redeploy. The landing page and `/admin/` then answer with `maintenance.html` (status 503, `Retry-After: 1800`). `/app/` keeps selling offline and sync retries; `/api/` is not blocked, so stop risky jobs yourself.
+- To end it: remove the variable and redeploy.
+
 ## When something is wrong
 
 | What you see | Cause | Fix |

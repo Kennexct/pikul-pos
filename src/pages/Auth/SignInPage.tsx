@@ -1,5 +1,5 @@
 import { PrivateWindowBanner } from '../../components/Access/PrivateWindowBanner';
-import { LogIn } from 'lucide-react';
+import { KeyRound, LogIn } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Logo } from '../../components/Brand/Logo';
 import { LanguagePicker } from '../../components/LanguagePicker';
@@ -128,6 +128,7 @@ export function SignInPage() {
   const [view, setView] = useState<View>(firstView);
   const [email, setEmail] = useState('');
   const [emailReset, setEmailReset] = useState(false);
+  const sessionEnded = useAccessStore((s) => s.sessionEnded);
   useEffect(() => {
     authOptions()
       .then((o) => setEmailReset(o.emailReset))
@@ -140,6 +141,12 @@ export function SignInPage() {
         <Logo size={34} />
       </a>
       <PrivateWindowBanner variant="card" />
+      {sessionEnded && (
+        <p role="status" className="mb-4 flex w-full max-w-[440px] items-start gap-2.5 rounded-lg border border-warn-200 bg-warn-50 px-4 py-3 text-[14px] text-warn-700">
+          <KeyRound aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0" />
+          {t('Sesi di perangkat ini sudah berakhir, misalnya karena kata sandi diganti atau perangkat dikeluarkan. Masuk lagi untuk melanjutkan; data toko di perangkat ini tetap ada.')}
+        </p>
+      )}
       <div className="w-full max-w-[440px] rounded-xl border border-line bg-surface p-6 shadow-xs">
         {view === 'forgot' ? (
           <ForgotPassword emailReset={emailReset} initialEmail={email} onBack={() => setView('signin')} />

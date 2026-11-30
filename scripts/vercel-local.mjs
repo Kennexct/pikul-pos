@@ -25,7 +25,9 @@ http
     const url = new URL(req.url ?? '/', 'http://localhost');
     let dest = null;
     let afterFs = false;
-    for (const r of config.routes) {
+    const errorAt = config.routes.findIndex((r) => r.handle === 'error');
+    const main = errorAt < 0 ? config.routes : config.routes.slice(0, errorAt);
+    for (const r of main) {
       if (r.handle === 'filesystem') {
         const f = fileFor(url.pathname);
         if (f) {
@@ -40,7 +42,16 @@ http
       if (r.dest === '/api') return void handler(req, res);
       if (r.dest) {
         dest = fileFor(r.dest);
+        if (r.status) res.statusCode = r.status;
         break;
+      }
+    }
+    // `handle: 'error'` phase: a miss is answered by the first matching error route (the site 404 page).
+    if (!dest && errorAt >= 0) {
+      const r = config.routes.slice(errorAt + 1).find((x) => x.src && new RegExp(x.src).test(url.pathname));
+      if (r) {
+        dest = fileFor(r.dest);
+        res.statusCode = r.status ?? 404;
       }
     }
     if (!dest) {

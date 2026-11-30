@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Toaster } from 'react-hot-toast';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { CampaignPopup } from './components/Access/CampaignPopup';
 import { DailyTotals } from './components/Access/DailyTotals';
 import { RegisterPopup } from './components/Access/RegisterPopup';
@@ -23,6 +23,8 @@ import { OpenOrdersPage } from './pages/OpenOrders/OpenOrdersPage';
 import { POSPage } from './pages/POS/POSPage';
 import { ProductsPage } from './pages/Products/ProductsPage';
 import { SettingsPage } from './pages/Settings/SettingsPage';
+import { NotFoundPage } from './pages/System/NotFoundPage';
+import { CrashScreen } from './components/System/CrashScreen';
 import { useSessionStore } from './store/useSessionStore';
 import { useAccessRefresh } from './hooks/useAccessRefresh';
 import { SignInPage } from './pages/Auth/SignInPage';
@@ -52,11 +54,7 @@ export default function App() {
 
   if (boot.status === 'loading') return <LoadingScreen message={t('Menyiapkan kasir…')} />;
   if (boot.status === 'error') {
-    return (
-      <div role="alert" className="p-6 text-center text-danger-700">
-        {boot.message}
-      </div>
-    );
+    return <CrashScreen error={new Error(boot.message)} title={t('Kasir tidak bisa dibuka')} description={boot.message} />;
   }
 
   const toaster = (
@@ -131,8 +129,8 @@ export default function App() {
           <Route path={ROUTES.cash} element={<CashPage />} />
           <Route path={ROUTES.help} element={<HelpPage />} />
           <Route path={ROUTES.more} element={<MorePage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
-        <Route path="*" element={<Navigate to={ROUTES.pos} replace />} />
       </Routes>
       <OwnerPinHost />
       <CampaignPopup />

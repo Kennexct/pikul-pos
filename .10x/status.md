@@ -1,5 +1,16 @@
 # Status
 
+## System pages: 404, crash, maintenance, session ended (v0.22.0) — In review (2026-11-30)
+Branch `claude/project-thread-3ygnbq` from `main` `5e59863`. Kenny: "design for 404 page and other similar pages, industry grade SaaS". No ADR (UI + host routing only, no data change). Next ADR: 029.
+- [x] `SystemScreen`: heading + receipt slip whose "total" is the code under the dashed rule; one look for every system page
+- [x] App 404 inside `/app/` (menu stays, "Ke Kasir", "Kembali"); was a silent redirect to Kasir
+- [x] Crash screen via `ErrorBoundary` at the root and around each page (menu keeps working, resets on navigation), stable support code `E-XXXXX`, "Salin detail"; boot failure uses it too
+- [x] Sign-in says when the server ended the session (password changed, device removed)
+- [x] Site `404.html` (real 404 status on Vercel via `handle: error`), `maintenance.html` behind `PIKUL_MAINTENANCE=1` (503, landing + admin only), missing receipt page restyled
+- [x] Skipped: payment success/failed (online payment not connected yet), update prompt (autoUpdate SW; a forced reload mid-sale is worse), 403 (OwnerGate already asks for the owner PIN)
+- [x] Checks: typecheck, i18n, 313 tests, build:vercel; e2e v26 (new) passes on phone + tablet
+- [ ] Kenny: try the preview, merge
+
 ## Send receipts by WhatsApp and email (v0.21.0) — In review (2026-11-28)
 Branch `claude/project-thread-2wvt9b` from `main` `4046e80`. Kenny: send the receipt as an image by WhatsApp and email, with a web preview link, WhatsApp straight to the customer's number. Brainstorm → Kenny chose "Direct chat + link, image share extra" → "Do it". ADR-028, spec `specs/2026-11-28-send-receipts-design.md`. Next ADR: 029.
 - [x] WhatsApp opens `wa.me/<customer>` with a short message + `/r/<token>` link (offline: full text + link; no account: full text as before)
