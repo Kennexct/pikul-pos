@@ -83,8 +83,6 @@ def device_a(browser, name, viewport, is_mobile, email):
     page.goto(APP + '/')
     page.get_by_role('heading', name='Daftar akun Pikul').wait_for()
     sign_up(page, email, store='Warung Sinkron')
-    page.get_by_role('button', name='Lewati', exact=True).click()
-    page.get_by_role('navigation').first.wait_for()
     add_sample_menu(page)
     page.evaluate(QUEUE_MENU_JS)  # the test menu is written straight to IndexedDB; queue it like a merchant's edit
     open_register(page)

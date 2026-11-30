@@ -38,8 +38,6 @@ def merchant(browser, name, viewport, is_mobile, email, old, new):
     page.goto(APP + '/')
     page.get_by_role('heading', name='Daftar akun Pikul').wait_for()
     sign_up(page, email, store=old, phone='0812 3456 7890', city='Bandung')
-    page.get_by_role('button', name='Lewati', exact=True).click()
-    page.get_by_role('navigation').first.wait_for()
     page.goto(APP + '/pengaturan?tab=store')
     page.get_by_label('Nama toko').fill(new)
     page.get_by_label('No. HP / WhatsApp').fill(NEW_PHONE)

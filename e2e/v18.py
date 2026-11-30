@@ -12,7 +12,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from account import PASSWORD, sign_in, sign_up_details, sign_up_start  # noqa: E402
+from account import PASSWORD, sign_in, sign_up_details, sign_up_start, wait_register  # noqa: E402
 
 BASE, OUT, ADMIN_PASSWORD = sys.argv[1:4]
 errors = []
@@ -40,10 +40,10 @@ def merchant(browser, name, viewport, is_mobile, email, store):
     page.get_by_role('alert').filter(has_text='Nomor WhatsApp tidak valid').wait_for()
     shot(page, f'{name}-m1-signup-error')
     sign_up_details(page, store=store, phone='0813-1111-2222', address='Yogyakarta')
-    page.get_by_text('Bahasa / Language').wait_for()
-    page.get_by_role('button', name='Lanjut').click()
-    assert page.locator('#store-name').input_value() == store, 'store name prefilled from sign-up'
-    shot(page, f'{name}-m2-setup-prefilled')
+    wait_register(page)
+    shot(page, f'{name}-m2-register-after-signup')
+    # The store now exists and uploads on its own; the server hands rows to other devices after a 3 s settle window.
+    page.wait_for_timeout(8_000)
     page.context.close()
 
     page = new_page(browser, f'{name} sign-in', viewport, is_mobile)
@@ -56,7 +56,7 @@ def merchant(browser, name, viewport, is_mobile, email, store):
     shot(page, f'{name}-m3-forgot')
     page.get_by_role('button', name='Kembali ke masuk').click()
     sign_in(page, email)
-    page.get_by_text('Bahasa / Language').wait_for()
+    page.get_by_role('navigation').first.wait_for()
     page.context.close()
 
 
@@ -108,7 +108,7 @@ with sync_playwright() as p:
         sign_in(page, email, PASSWORD)
         page.get_by_role('alert').filter(has_text='Email atau kata sandi salah').wait_for()  # old password stopped working
         sign_in(page, email, temp)
-        page.get_by_text('Bahasa / Language').wait_for()
+        page.get_by_role('navigation').first.wait_for()
         page.context.close()
         print(f'{name}: ok')
     browser.close()

@@ -91,8 +91,6 @@ def signed_in(browser, name, viewport, is_mobile):
     page.goto(APP + '/')
     page.get_by_role('heading', name='Daftar akun Pikul').wait_for()
     sign_up(page, f'struk-{name}-{int(time.time() * 1000)}@warung.id', store='Warung Struk')
-    page.get_by_role('button', name='Lewati', exact=True).click()
-    page.get_by_role('navigation').first.wait_for()
     add_sample_menu(page)
     open_register(page)
     add_customer(page)

@@ -11,7 +11,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from account import sign_up_details  # noqa: E402
+from account import sign_up_details, wait_register  # noqa: E402
 
 BASE, OUT, LOG = sys.argv[1:4]
 errors = []
@@ -58,7 +58,7 @@ def run(browser, name, viewport, is_mobile):
     page.locator('#signup-code').fill(code)
     page.locator('#signup-storeName').wait_for()
     sign_up_details(page, store='Warung Siti', phone='0813 1111 2222', address='Yogyakarta')
-    page.get_by_text('Bahasa / Language').wait_for()
+    wait_register(page)
     shot(page, f'{name}-o3-verified')
     ctx.close()
 

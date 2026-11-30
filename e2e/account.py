@@ -27,10 +27,17 @@ def sign_up_details(page, store='Warung Uji', phone='0812 3456 7890', address=''
 
 
 def sign_up(page, email, store='Warung Uji', owner='Budi Santoso', phone='0812 3456 7890', city='', password=PASSWORD, address=None, code_for=None):
-    """On /app/ with no account: every sign-up step. Leaves the page on the first-time journey. `city` is the old field, used as the address."""
+    """On /app/ with no account: every sign-up step. Leaves the page on the register (ADR-031). `city` is the old field, used as the address."""
     sign_up_start(page, email, owner=owner, code_for=code_for)
     sign_up_details(page, store=store, phone=phone, address=address if address is not None else city, password=password)
-    page.get_by_text('Bahasa / Language').wait_for()
+    wait_register(page)
+
+
+def wait_register(page):
+    """After sign-up the store is made from the sign-up details and the register (Kasir) opens; no first-time journey."""
+    page.get_by_role('navigation').first.wait_for()
+    assert page.get_by_text('Bahasa / Language').count() == 0, 'no first-time journey after sign-up'
+    assert page.url.rstrip('/').endswith('/app'), f'lands on the register, not {page.url}'
 
 
 def sign_in(page, email, password=PASSWORD):
