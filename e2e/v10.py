@@ -1,4 +1,4 @@
-"""v0.10 flow (tablet + phone): first-time journey (v0.17: the menu starts empty, ADR-018), the setup guide (ADR-032: welcome, strip, Bantuan card),
+"""v0.10 flow (tablet + phone): first-time journey (v0.17: the menu starts empty, ADR-018), the setup guide (ADR-034: welcome, strip, Bantuan card),
 the help page (search, topic, replay intro) and contextual help. A reload must not show the journey again."""
 import json
 import re
@@ -67,10 +67,7 @@ def run(p, name, viewport, is_mobile):
     page.get_by_role('button', name='Mulai jualan').click()
     page.get_by_role('navigation').first.wait_for()
     # 2. The cashier starts with an empty menu and points to Produk; nothing example-like was created.
-    page.get_by_text('Menu masih kosong').wait_for()
-    empty_menu_cta = page.get_by_role('link', name='Tambah produk').count() > 0
-    empty_db = page.evaluate(READ_DB)
-    # The first-run tutorial starts by itself on Produk (ADR-032); skip it.
+    # The first-run tutorial starts by itself on Produk (ADR-034); skip it.
     coach = page.get_by_test_id('coach-mark').get_by_role('dialog')
     coach.get_by_text('Mulai dari sini').wait_for()
     tutorial_on_products = '/produk' in page.url
@@ -78,6 +75,9 @@ def run(p, name, viewport, is_mobile):
     coach.get_by_role('button', name='Lewati').click()
     coach.wait_for(state='detached')
     page.goto(BASE + '/')
+    page.get_by_text('Menu masih kosong').wait_for()
+    empty_menu_cta = page.get_by_role('link', name='Tambah produk').count() > 0
+    empty_db = page.evaluate(READ_DB)
     add_sample_menu(page, 'kopi')  # test-only menu so the rest of the flow can sell
     open_register(page)
 

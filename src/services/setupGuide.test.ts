@@ -14,7 +14,7 @@ beforeEach(async () => {
   await localDb.open();
 });
 
-describe('first-run tutorial data (ADR-032)', () => {
+describe('first-run tutorial data (ADR-034)', () => {
   it('reads a new store as not started, and remembers the tutorial per store', async () => {
     const { store } = await ensureLocalStore();
     const facts = await loadGuideFacts(store.id);

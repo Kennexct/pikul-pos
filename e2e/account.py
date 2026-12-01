@@ -27,7 +27,7 @@ def sign_up_details(page, store='Warung Uji', phone='0812 3456 7890', address=''
 
 
 def sign_up(page, email, store='Warung Uji', owner='Budi Santoso', phone='0812 3456 7890', city='', password=PASSWORD, address=None, code_for=None):
-    """On /app/ with no account: every sign-up step. Leaves the page on the register (ADR-031). `city` is the old field, used as the address."""
+    """On /app/ with no account: every sign-up step. Leaves the page on the register (ADR-033). `city` is the old field, used as the address."""
     sign_up_start(page, email, owner=owner, code_for=code_for)
     sign_up_details(page, store=store, phone=phone, address=address if address is not None else city, password=password)
     wait_register(page)
@@ -35,7 +35,7 @@ def sign_up(page, email, store='Warung Uji', owner='Budi Santoso', phone='0812 3
 
 def wait_register(page, keep_guide=False):
     """After sign-up the store is made from the sign-up details and the register (Kasir) opens; no first-time journey.
-    Unless `keep_guide`, closes the data notice and the setup guide's welcome (ADR-032) so older flows can go on."""
+    Unless `keep_guide`, closes the data notice and the setup guide's welcome (ADR-034) so older flows can go on."""
     page.get_by_role('navigation').first.wait_for()
     if not keep_guide:
         dismiss_welcome(page)
@@ -52,7 +52,7 @@ def sign_in(page, email, password=PASSWORD):
 
 
 def dismiss_welcome(page):
-    """Closes the once-only data notice (accounts) and skips the first-run tutorial (ADR-032), back on the register."""
+    """Closes the once-only data notice (accounts) and skips the first-run tutorial (ADR-034), back on the register."""
     button = page.get_by_role('button', name='Mengerti')
     try:
         button.wait_for(timeout=4000)

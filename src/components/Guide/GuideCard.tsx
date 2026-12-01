@@ -6,7 +6,7 @@ import { useGuideStore } from '../../store/useGuideStore';
 import { btnSecondary, card } from '../ui/styles';
 import { t } from '../../i18n';
 
-/** "Tutorial" on the help page (ADR-032): replay the whole first-run tutorial, or one tour. */
+/** "Tutorial" on the help page (ADR-034): replay the whole first-run tutorial, or one tour. */
 export function GuideCard() {
   const guide = useSetupGuide();
   const startTours = useGuideStore((s) => s.startTours);

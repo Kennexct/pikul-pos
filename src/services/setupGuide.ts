@@ -7,7 +7,7 @@ import { voidOrder } from './refunds';
 import { nowIso } from '../lib/id';
 import { t } from '../i18n';
 
-/** Per store, on this device only (ADR-032). */
+/** Per store, on this device only (ADR-034). */
 export const guideKey = (storeId: Id) => `setupGuide:${storeId}`;
 
 const SALE_STATUSES: ReadonlySet<Order['status']> = new Set(['paid', 'partial_refund', 'refunded', 'void']);

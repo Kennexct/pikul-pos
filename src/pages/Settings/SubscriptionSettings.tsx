@@ -1,17 +1,19 @@
 import { CheckCircle2, Clock, LogOut } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { badgeBrand, btnSecondary, card } from '../../components/ui/styles';
+import { useCallback, useEffect, useState } from 'react';
+import { btnSecondary } from '../../components/ui/styles';
 import { daysLeft } from '../../lib/accessPass';
 import { formatRupiah } from '../../lib/money';
-import { ApiError, billingOverview, type BillingOverview, type PlanOffer } from '../../services/account';
+import { ApiError, billingOverview, startCheckout, type BillingOverview, type PaidPeriod, type PlanOffer } from '../../services/account';
 import { useAccessStore } from '../../store/useAccessStore';
 import { DATE_LOCALE, t } from '../../i18n';
 import { ChangePassword } from './ChangePassword';
+import { PaymentReturn } from './PaymentReturn';
+import { PlanCard } from './PlanCard';
 import { SettingsSection } from './SettingsSection';
 
 const fmtDate = (ms: number) => new Date(ms).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 
-/** Settings → Langganan (ADR-013, ADR-015): status, the plans from the admin console, sign out. Online payment is not connected yet. */
+/** Settings → Langganan (ADR-013, ADR-031): status, the plans with Midtrans payment, payment history, sign out. */
 export function SubscriptionSettings() {
   const access = useAccessStore((s) => s.access);
   const claims = useAccessStore((s) => s.claims);
@@ -19,19 +21,41 @@ export function SubscriptionSettings() {
   const signOut = useAccessStore((s) => s.signOut);
   const [data, setData] = useState<BillingOverview | null>(null);
   const [offline, setOffline] = useState(false);
+  const [paying, setPaying] = useState<string | null>(null);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [isReady, setIsReady] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setData(await billingOverview());
+      setOffline(false);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'offline') setOffline(true);
+    }
+  }, []);
 
   useEffect(() => {
     // Sequential: refresh rotates the token that the overview call authenticates with.
     void (async () => {
       await refresh();
-      try {
-        setData(await billingOverview());
-        setOffline(false);
-      } catch (e) {
-        if (e instanceof ApiError && e.code === 'offline') setOffline(true);
-      }
+      setIsReady(true); // the payment check below may now use the rotated token
+      await load();
     })();
-  }, [refresh]);
+  }, [refresh, load]);
+
+  const pay = async (plan: PlanOffer) => {
+    setPaying(plan.id);
+    setPayError(null);
+    try {
+      const { redirectUrl } = await startCheckout(plan.id);
+      window.location.assign(redirectUrl); // Midtrans Snap page; it sends the merchant back here with ?bayar=
+    } catch (e) {
+      setPaying(null);
+      const code = e instanceof ApiError ? e.code : '';
+      setPayError(code === 'offline' ? t('Tidak ada internet. Pembayaran butuh koneksi.') : code === 'too_many_requests' ? t('Terlalu banyak percobaan. Coba lagi dalam satu jam.') : t('Pembayaran belum bisa dibuka. Coba lagi sebentar lagi.'));
+    }
+  };
+  const canPay = Boolean(data?.onlinePayment) && !offline;
 
   const status = !access
     ? ''
@@ -45,6 +69,7 @@ export function SubscriptionSettings() {
 
   return (
     <>
+      {isReady && <PaymentReturn onPaid={() => void load()} />}
       <SettingsSection title={t('Status langganan')} description={claims?.email}>
         <p className="flex items-center gap-2 text-[15px] font-semibold">
           {access?.kind === 'active' ? <CheckCircle2 aria-hidden size={18} className="text-brand-600" /> : <Clock aria-hidden size={18} className="text-warn-700" />}
@@ -52,18 +77,25 @@ export function SubscriptionSettings() {
         </p>
       </SettingsSection>
 
-      <SettingsSection title={t('Paket')} description={t('Pembayaran online segera hadir.')}>
+      <SettingsSection title={t('Paket')} description={data && !data.onlinePayment ? t('Pembayaran online segera hadir.') : t('Bayar dengan QRIS, transfer bank, atau e-wallet. Hari yang dibayar ditambahkan setelah masa aktif sekarang.')}>
         {data ? (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-3 @2xl/card:grid-cols-3">
             {data.plans.map((p) => (
-              <PlanCard key={p.id} plan={p} />
+              <PlanCard key={p.id} plan={p} onPay={canPay ? (x) => void pay(x) : undefined} isBusy={paying === p.id} isFeatured={p.days >= 365} />
             ))}
           </ul>
         ) : (
           !offline && <p className="text-[14px] text-muted">{t('Memuat paket…')}</p>
         )}
         {offline && <p className="mt-3 text-[13px] text-warn-700">{t('Tidak ada internet. Daftar paket butuh koneksi.')}</p>}
+        {payError && (
+          <p role="alert" className="mt-3 text-[13px] text-danger-700">
+            {payError}
+          </p>
+        )}
       </SettingsSection>
+
+      {data?.payments && data.payments.length > 0 && <PaymentHistory payments={data.payments} />}
 
       <SettingsSection title={t('Akun')} description={t('Keluar tidak menghapus data toko di perangkat ini.')}>
         <div className="flex flex-col items-start gap-3">
@@ -78,21 +110,21 @@ export function SubscriptionSettings() {
   );
 }
 
-/** One plan as set in the admin console; a live promo shows the normal price struck through (ADR-014). */
-function PlanCard({ plan }: { plan: PlanOffer }) {
-  const promo = plan.amount < plan.regularAmount;
+/** Paid periods on this account, newest first (online and recorded by the admin). */
+function PaymentHistory({ payments }: { payments: PaidPeriod[] }) {
   return (
-    <li className={`${card} flex flex-col gap-1 p-4`}>
-      <p className="flex items-center gap-2 text-[15px] font-semibold text-ink">
-        {plan.name}
-        {plan.badge && <span className={badgeBrand}>{plan.badge}</span>}
-      </p>
-      <p className="num text-[14px] text-ink-soft">
-        {promo && <s className="mr-1.5 text-muted">{formatRupiah(plan.regularAmount)}</s>}
-        <span className="font-semibold text-ink">{t('{0} / {1} hari', formatRupiah(plan.amount), plan.days)}</span>
-      </p>
-      {promo && plan.promoEndsAt !== null && <p className="text-[12px] font-semibold text-brand-700">{t('Promo sampai {0}', fmtDate(plan.promoEndsAt))}</p>}
-      {plan.note && <p className="text-[13px] text-muted">{plan.note}</p>}
-    </li>
+    <SettingsSection title={t('Riwayat pembayaran')}>
+      <ul className="divide-y divide-line">
+        {payments.map((p) => (
+          <li key={p.id} className="flex items-baseline justify-between gap-3 py-2.5 text-[14px]">
+            <span className="min-w-0">
+              <span className="font-semibold text-ink">{p.planName || t('{0} hari', p.days)}</span>
+              <span className="block text-[13px] text-muted">{t('Dibayar {0} · aktif sampai {1}', fmtDate(Date.parse(`${p.paidOn}T00:00:00+07:00`)), fmtDate(p.endsAt))}</span>
+            </span>
+            <span className="num shrink-0 font-semibold text-ink">{formatRupiah(p.amount)}</span>
+          </li>
+        ))}
+      </ul>
+    </SettingsSection>
   );
 }

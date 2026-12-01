@@ -51,7 +51,7 @@ interface CoachMarkProps {
 }
 
 /**
- * Coach-mark overlay for the active tour (ADR-032). The scrim never takes taps, so the merchant uses the real screen;
+ * Coach-mark overlay for the active tour (ADR-034). The scrim never takes taps, so the merchant uses the real screen;
  * a step moves on when its target is tapped, when the next screen shows up, or on "Lanjut".
  */
 export function CoachMark({ onVoidPractice }: CoachMarkProps) {

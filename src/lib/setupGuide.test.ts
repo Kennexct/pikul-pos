@@ -6,7 +6,7 @@ import { TOURS } from './tours';
 const fresh: GuideFacts = { productCount: 0, usesQris: true, hasQrisImage: false, hasOpenedRegister: false, hasSale: false, isMadeHere: true };
 const ready: GuideFacts = { ...fresh, productCount: 3, hasQrisImage: true, hasOpenedRegister: true, hasSale: true };
 
-describe('first-run tutorial (ADR-032)', () => {
+describe('first-run tutorial (ADR-034)', () => {
   it('runs the four tours in order, skipping what the store has done', () => {
     expect(pendingTours(fresh)).toEqual(['product', 'payments', 'register', 'sale']);
     expect(pendingTours({ ...fresh, productCount: 1 })).toEqual(['payments', 'register', 'sale']);

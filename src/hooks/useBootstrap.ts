@@ -55,7 +55,7 @@ async function startSession({ store, owner }: BootstrapResult): Promise<void> {
   else session.signOutCashier();
 }
 
-/** After sign-up the merchant lands on the register (Kasir), whatever address the sign-up ran on (ADR-031). */
+/** After sign-up the merchant lands on the register (Kasir), whatever address the sign-up ran on (ADR-033). */
 function goToRegister(): void {
   const register = `${APP_BASE}/`;
   if (typeof window !== 'undefined' && window.location.pathname + window.location.hash !== register) window.history.replaceState(null, '', register);
@@ -67,7 +67,7 @@ const message = (error: unknown, fallback: string) => (error instanceof Error ? 
  * Loads the store for this device and account (ADR-009, ADR-025):
  *  - store here and tied to this account (or offline) → sell
  *  - no store here, the account has one → download it, then the PIN / cashier screen
- *  - no store anywhere, signed up → make the store from the sign-up details and open the register (ADR-031)
+ *  - no store anywhere, signed up → make the store from the sign-up details and open the register (ADR-033)
  *  - no store and no sign-up details → the first-time journey
  *  - a different store here → the merchant chooses which one to keep
  */
@@ -115,7 +115,7 @@ export function useBootstrap(): BootState {
         await startSession(found);
         if (isActive) setState({ status: 'ready' });
       } else if (decision.kind === 'setup') {
-        // Sign-up already asked for the shop's name and contact (ADR-031): make the store and open the register.
+        // Sign-up already asked for the shop's name and contact (ADR-033): make the store and open the register.
         const fromSignup = signupSetup(decision.profile, signupProfile());
         if (!fromSignup) setState({ status: 'onboarding', profile: decision.profile });
         else {

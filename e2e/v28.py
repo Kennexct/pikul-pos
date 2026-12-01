@@ -1,7 +1,7 @@
 """v0.24 (ADR-030) sign-up in steps, against the Vercel output served by scripts/vercel-local.mjs with
 DEV_MODE=1 DEV_EMAIL_CODES=1 ADMIN_PASSWORD=… (codes are printed to the API log):
 1 name + email → 2 code (checks itself at the 6th digit) → tab closed and reopened: back on 3 → shop, WhatsApp,
-address, password → the register (ADR-031) → Settings → Profil toko shows the sign-up phone and address.
+address, password → the register (ADR-033) → Settings → Profil toko shows the sign-up phone and address.
 Admin: trial length 7 days (sign-up page follows), edit email + WhatsApp, set one merchant's trial end. Phone and tablet.
 Usage: python3 e2e/v28.py http://localhost:4173 OUT /tmp/api.log ADMIN_PASSWORD"""
 import os

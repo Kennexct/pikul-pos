@@ -91,8 +91,9 @@ def plan_card(name, price, unit, note, badge, badge_cls, items, cta, primary, pa
 </div>'''
 
 pricing = (plan_card('Coba gratis', 'Rp0', '14 hari', 'Semua fitur, tanpa kartu kredit. Cukup daftar dengan email.', 'Mulai di sini', 'brand', all_feats, 'Coba gratis 14 hari', True, paid=False)
-         + plan_card('Bulanan', 'Rp49.000', '/ 30 hari', 'Lanjut setelah masa coba.', '', '', ['Semua fitur di masa coba', 'Perpanjang kapan saja, tanpa hari hilang', 'Data tetap milik Anda'], 'Mulai dengan masa coba', False)
-         + plan_card('Tahunan', 'Rp490.000', '/ 365 hari', 'Hemat dua bulan dibanding bayar bulanan.', 'Hemat 2 bulan', 'neutral', ['Semua fitur di masa coba', 'Sekali bayar untuk setahun', 'Data tetap milik Anda'], 'Mulai dengan masa coba', False))
+         + plan_card('Bulanan', 'Rp75.000', '/ bulan', 'Lanjut setelah masa coba. Bayar dengan QRIS, transfer bank, atau e-wallet.', '', '', ['Semua fitur di masa coba', 'Perpanjang kapan saja, tanpa hari hilang', 'Data tetap milik Anda'], 'Mulai dengan masa coba', False)
+         + plan_card('6 Bulan', 'Rp390.000', '/ 6 bulan', 'Rp65.000 per bulan, hemat Rp60.000 dibanding bayar bulanan.', 'Hemat Rp60.000', 'neutral', ['Semua fitur di masa coba', 'Sekali bayar untuk 6 bulan', 'Data tetap milik Anda'], 'Mulai dengan masa coba', False)
+         + plan_card('Tahunan', 'Rp650.000', '/ tahun', 'Sekitar Rp54.000 per bulan, hemat Rp250.000 dibanding bayar bulanan.', 'Paling hemat', 'neutral', ['Semua fitur di masa coba', 'Sekali bayar untuk setahun', 'Data tetap milik Anda'], 'Mulai dengan masa coba', False))
 
 soon = ['Cadangan otomatis ke cloud','Data tersinkron antar perangkat','Laporan gabungan semua kasir']
 
@@ -171,7 +172,7 @@ body = f'''<div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; 
 <section id="harga" style="padding: 96px 0">
 <div style="{wrap}">
 <div style="max-width: 720px; margin: 0 auto 48px; text-align: center">{eyebrow('Harga')}{h2('Coba 14 hari gratis, lanjut kalau cocok')}<p style="margin: 16px 0 0; font-size: 17px; line-height: 1.65; color: {SOFT}">Satu harga, semua fitur. Tanpa biaya per transaksi.</p></div>
-<div id="paket-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1080px; margin: 0 auto">{pricing}</div>
+<div id="paket-grid" class="lp-plans" style="gap: 20px; max-width: 1140px; margin: 0 auto">{pricing}</div>
 <div style="max-width: 1080px; margin: 24px auto 0; padding: 20px 24px; border: 1px dashed #c9d2cd; border-radius: 14px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center">
 <p style="margin: 0; font-size: 15px; font-weight: 600; color: {INK}">Segera hadir untuk pelanggan:</p>
 <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 24px">{li(soon, clock)}</ul>
@@ -210,6 +211,7 @@ FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="p
 CSS = f'body{{margin:0}}'
 CSS += '.lp-usp{display:grid;gap:28px 32px;grid-template-columns:1fr}@media(min-width:600px){.lp-usp{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.lp-usp{grid-template-columns:repeat(4,1fr)}}'
 CSS += f'.lp-feats{{display:grid;column-gap:40px;grid-template-columns:1fr;border-top:1px solid {LINE}}}@media(min-width:640px){{.lp-feats{{grid-template-columns:repeat(2,1fr)}}}}@media(min-width:1000px){{.lp-feats{{grid-template-columns:repeat(3,1fr)}}}}'
+CSS += '.lp-plans{display:grid;grid-template-columns:1fr}@media(min-width:640px){.lp-plans{grid-template-columns:repeat(2,1fr)}}@media(min-width:1180px){.lp-plans{grid-template-columns:repeat(4,1fr)}}'
 CSS += '@media(max-width:719px){.lp-nav{display:none!important}.lp-signin{margin-left:auto}}'
 # Motion: the hero screenshot settles in once (transform only, so it never delays LCP); sections below the fold
 # rise as they scroll in (live.ts adds .lp-pending only to elements still off-screen, so no-JS shows everything).

@@ -2,7 +2,7 @@ import { ROUTES } from '../constants';
 import { t } from '../i18n';
 
 /**
- * Coach-mark tours of the setup guide (ADR-032). A step points at a real element by CSS selector and moves on when
+ * Coach-mark tours of the setup guide (ADR-034). A step points at a real element by CSS selector and moves on when
  * the merchant does the thing (taps the element, or the next screen shows up), or on "Lanjut".
  */
 export type TourId = 'product' | 'payments' | 'register' | 'sale';

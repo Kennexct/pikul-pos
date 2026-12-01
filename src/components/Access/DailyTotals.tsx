@@ -22,7 +22,7 @@ const noticeSeen = () => {
   }
 };
 
-/** The once-only notice is still to come on this device (the setup guide waits for it, ADR-032). */
+/** The once-only notice is still to come on this device (the setup guide waits for it, ADR-034). */
 export const isDailyNoticePending = (hasAccount: boolean): boolean => BILLING_ENABLED && hasAccount && !noticeSeen();
 
 /**

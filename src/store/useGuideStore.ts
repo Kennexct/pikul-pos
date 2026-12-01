@@ -26,7 +26,7 @@ const begin = (ids: readonly TourId[]): ActiveTour | null => {
   return id ? { id, step: 0, startedAt: nowIso(), then } : null;
 };
 
-/** What is showing right now (ADR-032). Not persisted: an interrupted tutorial can be replayed from Bantuan. */
+/** What is showing right now (ADR-034). Not persisted: an interrupted tutorial can be replayed from Bantuan. */
 export const useGuideStore = create<GuideUiState>()((set, get) => ({
   tour: null,
   startTours: (ids) => set({ tour: begin(ids) }),

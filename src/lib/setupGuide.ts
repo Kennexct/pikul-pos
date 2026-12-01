@@ -1,7 +1,7 @@
 import type { TourId } from './tours';
 
 /**
- * First-run tutorial (ADR-032, revised): right after sign-up the owner is walked through the real screens with
+ * First-run tutorial (ADR-034, revised): right after sign-up the owner is walked through the real screens with
  * coach-marks, one tour after another. No checklist or progress strip; a tour whose job is already done is skipped.
  */
 export interface GuideFacts {

@@ -21,11 +21,13 @@ Time needed: about 30 minutes. You need: a GitHub account with the `Kennexct/pik
    - **Terminal (Ubuntu):** `sudo apt install -y postgresql-client`, then
      `psql "postgresql://…your DATABASE_URL…" -f db/neon-setup.sql`
 
-   The file is safe to run again; it never deletes data. It contains no example merchants. It does add the two starting price plans (Bulanan Rp49.000, Tahunan Rp490.000), which you change later in `/admin/` → Paket harga.
+   The file is safe to run again; it never deletes data. It contains no example merchants. It does add the starting price plans (Bulanan Rp75.000, 6 Bulan Rp390.000, Tahunan Rp650.000), which you change later in `/admin/` → Paket harga.
 
 > Already ran migrations 001–003 on Neon earlier? Run only `db/migrations/004_merchant_signup.sql` (or the whole `neon-setup.sql`, same result).
 >
 > **Upgrading to v0.19 (device sync)?** Run `db/migrations/005_device_sync.sql` (or the whole `neon-setup.sql`) **before** deploying v0.19. It only adds three tables (`account_store`, `sync_records`, `sync_devices`) and one sequence.
+
+> **Upgrading to v0.25 (Midtrans payment, launch prices)?** Run `db/migrations/009_midtrans_checkout.sql` (or the whole `neon-setup.sql`) **before** deploying v0.25. It adds the `checkouts` table, sets Bulanan to Rp75.000 and Tahunan to Rp650.000 (only where they still hold the old Rp49.000 / Rp490.000 placeholders) and adds the 6 Bulan plan (Rp390.000). Without it every "Bayar" press fails with a server error.
 
 > **Upgrading to v0.24 (sign-up in steps)?** Run `db/migrations/008_signup_steps.sql` (or the whole `neon-setup.sql`) **before** deploying v0.24. It adds `accounts.address`, `accounts.contact_edited_at`, the `app_settings` table, and lets a trial change be negative. Without it new sign-ups fail with a server error.
 
@@ -125,6 +127,22 @@ curl -s https://www.pikulpos.site/api/public/landing | head -c 200   # JSON with
 4. Resend → **API Keys → Create API key**, permission **Sending access**, domain `pikulpos.site`. Copy the `re_…` key (shown once).
 5. Vercel → project → **Settings → Environment Variables** (Production): `RESEND_API_KEY` = the key (mark Sensitive), `MAIL_FROM` = `Pikul <noreply@pikulpos.site>`. Then **Deployments → latest → ⋯ → Redeploy**.
 6. Check: `https://www.pikulpos.site/api/auth/options` shows `"signupCode":true`. Sign up with a real address in a private window: a code email arrives ("Kode verifikasi Pikul: 123456"), the account exists only after the code. Resend → **Emails** shows each send.
+
+## Midtrans online payment (v0.25, ADR-031)
+
+Merchants pay in the app: Pengaturan → Langganan → **Bayar** opens the Midtrans Snap page (QRIS, GoPay, ShopeePay, bank transfer / VA, cards: whatever is on in Snap Preferences). Midtrans tells the server when it is paid; the paid days are added after the current end date and the payment shows in `/admin/` → Pembayaran (recorded by `midtrans`, reference = the order number `PKL-…`).
+
+1. Midtrans dashboard (dashboard.midtrans.com). Start with the **Sandbox** environment (switch at the top left), repeat for **Production** when going live.
+2. **Settings → Access Keys:** copy the **Server Key** (sandbox ones start with `SB-Mid-server-`). The Client Key is not needed: the app uses the Snap redirect page, not snap.js.
+3. Vercel → project → **Settings → Environment Variables** → Production: `MIDTRANS_SERVER_KEY` = the server key, mark **Sensitive**. There is no separate sandbox switch: an `SB-` key talks to the sandbox, a key without it to production. Then **Redeploy**.
+4. First open `https://www.pikulpos.site/api/billing/midtrans/notify` in a browser: it must say `"midtrans":"sandbox"` (or `production`). `off` = the key is not loaded yet (redeploy after adding it); a 404 page = the deploy with Midtrans is not live yet.
+   Midtrans → **Settings → Payment → Notification URL**: `https://www.pikulpos.site/api/billing/midtrans/notify`. Press **Test notification URL**: the answer is `200` with `"ignored":"unknown_order"` (a test order is not one of ours), which proves the URL and key match. Real notifications are trusted by signature, or, if the signature does not match (newer scoped keys), confirmed with Midtrans' status API using the same key.
+5. Same page, **Finish / Unfinish / Error Redirect URL**: `https://www.pikulpos.site/app/pengaturan?tab=subscription`. Each payment also sends its own finish URL with the order number, so this is only a fallback.
+6. **Settings → Snap Preferences:** turn on the methods you want (QRIS, GoPay, ShopeePay, bank transfer are the usual ones for warung). Unfinished Snap links expire after 24 hours.
+7. Check: sign in, Pengaturan → Langganan shows a "Bayar" button on each plan; pay the cheapest plan with the sandbox simulator (docs.midtrans.com → Testing payments, e.g. the QRIS / GoPay simulator). Back in the app the card says "Pembayaran diterima", and `/admin/` → Pembayaran lists it.
+8. Going live: Midtrans must approve the account for production first. Then put the **Production** server key in `MIDTRANS_SERVER_KEY`, set the same Notification and Redirect URLs in the Production dashboard, redeploy.
+
+**Refunds:** Midtrans refunds are done in the Midtrans dashboard. Then cancel the payment in `/admin/` → Merchant → Pembayaran (it takes the days off again). Without `MIDTRANS_SERVER_KEY` the app shows the plans with "Pembayaran online segera hadir" as before.
 
 ## Day-to-day
 

@@ -3,7 +3,7 @@ import { DEFAULT_SETUP, STORE_NAME_MAX, type StoreSetup } from './storeSetup';
 import type { SetupProfile } from './syncBinding';
 
 /**
- * The store setup that sign-up already answered (ADR-030, ADR-031): name, WhatsApp and address.
+ * The store setup that sign-up already answered (ADR-030, ADR-033): name, WhatsApp and address.
  * `fromAccount` is the account's profile from the server (any device); `typed` is what sign-up stored on this device.
  * Returns null when neither has a store name, so the first-time journey asks for one.
  */

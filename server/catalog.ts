@@ -1,13 +1,13 @@
 import type { Campaign, PlanDef } from './types';
 
-/** Seed plans (same as migration 002). Prices are placeholders until Kenny sets them in /admin. */
+/** Seed plans (same as migrations 002 + 009): Kenny's launch prices, 2026-12-01. Edit them in /admin. */
 export const DEFAULT_PLANS: readonly PlanDef[] = [
   {
     id: 'monthly',
     name: 'Bulanan',
-    amount: 49_000,
+    amount: 75_000,
     days: 30,
-    note: 'Lanjut setelah masa coba.',
+    note: 'Lanjut setelah masa coba. Bayar dengan QRIS, transfer bank, atau e-wallet.',
     badge: '',
     features: ['Semua fitur di masa coba', 'Perpanjang kapan saja, tanpa hari hilang', 'Data tetap milik Anda'],
     active: true,
@@ -15,12 +15,24 @@ export const DEFAULT_PLANS: readonly PlanDef[] = [
     updatedAt: 0,
   },
   {
+    id: 'semester',
+    name: '6 Bulan',
+    amount: 390_000,
+    days: 180,
+    note: 'Rp65.000 per bulan, hemat Rp60.000 dibanding bayar bulanan.',
+    badge: 'Hemat Rp60.000',
+    features: ['Semua fitur di masa coba', 'Sekali bayar untuk 6 bulan', 'Data tetap milik Anda'],
+    active: true,
+    sort: 15,
+    updatedAt: 0,
+  },
+  {
     id: 'yearly',
     name: 'Tahunan',
-    amount: 490_000,
+    amount: 650_000,
     days: 365,
-    note: 'Hemat dua bulan dibanding bayar bulanan.',
-    badge: 'Hemat 2 bulan',
+    note: 'Sekitar Rp54.000 per bulan, hemat Rp250.000 dibanding bayar bulanan.',
+    badge: 'Paling hemat',
     features: ['Semua fitur di masa coba', 'Sekali bayar untuk setahun', 'Data tetap milik Anda'],
     active: true,
     sort: 20,

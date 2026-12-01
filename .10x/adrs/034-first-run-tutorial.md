@@ -1,4 +1,4 @@
-# ADR-032: First-run coach-mark tutorial (was: setup guide "Panduan mulai")
+# ADR-034: First-run coach-mark tutorial (was: setup guide "Panduan mulai")
 
 **Status:** Accepted — Kenny: "give wizard setup and tutorial (give preview first …, SaaS industry grade)"; preview `setup-wizard/` approved with "Build it" (2026-11-30). Practice sale: option A (real sale, voided at the end).
 **Date:** 2026-11-30, revised 2026-12-01
@@ -6,7 +6,7 @@
 **Author:** 10x-Team (PM + Architect + QA)
 
 ## Context
-After ADR-031 a new merchant lands on an empty register. The old "Langkah awal" (ADR-009) was a six-item list behind a slim banner: no order, no "how", nothing on the screens it pointed to. Kenny asked for an industry-grade first-run: a short checklist, skippable and resumable, with contextual coach-marks, progress per store, offline.
+After ADR-033 a new merchant lands on an empty register. The old "Langkah awal" (ADR-009) was a six-item list behind a slim banner: no order, no "how", nothing on the screens it pointed to. Kenny asked for an industry-grade first-run: a short checklist, skippable and resumable, with contextual coach-marks, progress per store, offline.
 
 ## Revision (2026-12-01)
 Kenny, with a screenshot of the coach-mark: "just use this format for first time access after sign up, no need kind of setup mission". So:

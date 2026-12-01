@@ -1,4 +1,4 @@
-# ADR-031: After sign-up, open the register (no first-time journey)
+# ADR-033: After sign-up, open the register (no first-time journey)
 
 **Status:** Accepted — Kenny: "after merchant done sign up and fill details of store profile, make sure redirect to register page" (2026-11-30)
 **Date:** 2026-11-30

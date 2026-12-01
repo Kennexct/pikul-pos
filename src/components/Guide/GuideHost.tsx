@@ -12,6 +12,9 @@ import { isDailyNoticePending } from '../Access/DailyTotals';
 import { CoachMark } from './CoachMark';
 import { t } from '../../i18n';
 
+/** Stores whose tutorial already started in this session: the memory write is async, so a fast "Lewati" must not restart it. */
+const startedThisSession = new Set<string>();
+
 /** Waits for the once-only data notice, so the tutorial never starts under another sheet. */
 function useNoticeDone(): boolean {
   const hasAccount = useAccessStore((s) => s.claims !== null);
@@ -26,7 +29,7 @@ function useNoticeDone(): boolean {
 }
 
 /**
- * The first-run tutorial (ADR-032): on the first open of a new store the coach-marks start by themselves and walk
+ * The first-run tutorial (ADR-034): on the first open of a new store the coach-marks start by themselves and walk
  * the owner through each tour on the real screens. Each tour opens its own page.
  */
 export function GuideHost() {
@@ -39,7 +42,8 @@ export function GuideHost() {
   const tourKey = tour && tour.step === 0 ? `${tour.id}:${tour.startedAt}` : '';
 
   useEffect(() => {
-    if (!guide?.autoStart || !isNoticeDone || tour) return;
+    if (!guide?.autoStart || !isNoticeDone || tour || startedThisSession.has(guide.storeId)) return;
+    startedThisSession.add(guide.storeId);
     void markTutorialStarted(guide.storeId);
     startTours(guide.pending);
   }, [guide, isNoticeDone, tour, startTours]);

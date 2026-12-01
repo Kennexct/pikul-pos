@@ -14,7 +14,7 @@ export interface SetupGuideState {
   isOwner: boolean;
 }
 
-/** Live first-run tutorial state for the current store and seller (ADR-032). Dexie only. */
+/** Live first-run tutorial state for the current store and seller (ADR-034). Dexie only. */
 export function useSetupGuide(): SetupGuideState | undefined {
   const storeId = useSessionStore((s) => s.storeId);
   const isOwner = useSessionStore((s) => s.cashier?.role === 'owner');

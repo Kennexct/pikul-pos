@@ -14,7 +14,7 @@ import { t } from '../../i18n';
 
 const isTopicId = (value: string | null): value is HelpTopicId => HELP_TOPIC_IDS.includes(value as HelpTopicId);
 
-/** "Bantuan" (ADR-009): setup guide (ADR-032), searchable topics, and the intro on replay. All offline. */
+/** "Bantuan" (ADR-009): setup guide (ADR-034), searchable topics, and the intro on replay. All offline. */
 export function HelpPage() {
   const [params] = useSearchParams();
   const requested = params.get('topik');
