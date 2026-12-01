@@ -157,8 +157,29 @@ export async function signOut(): Promise<void> {
 export interface BillingOverview {
   account: { email: string; plan: 'trial' | 'paid'; until: number; trialEndsAt: number; paidUntil: number | null };
   plans: PlanOffer[];
+  /** Midtrans is set up on the server (ADR-031). */
+  onlinePayment?: boolean;
+  payments?: PaidPeriod[];
 }
-/** A plan as set in the admin console, with today's display price (ADR-014). No payment provider is connected (ADR-015). */
+/** A payment on this account's ledger (online or recorded by the admin). */
+export interface PaidPeriod {
+  id: string;
+  paidOn: string;
+  amount: number;
+  days: number;
+  planName: string;
+  endsAt: number;
+}
+export type CheckoutState = 'pending' | 'paid' | 'failed' | 'expired';
+export interface CheckoutResult {
+  orderId: string;
+  status: CheckoutState;
+  planName: string;
+  amount: number;
+  days: number;
+  until: number;
+}
+/** A plan as set in the admin console, with today's price (ADR-014); the price charged at checkout (ADR-031). */
 export interface PlanOffer {
   id: string;
   name: string;
@@ -180,6 +201,10 @@ export interface CampaignPopup {
   endsAt: number;
 }
 export const billingOverview = () => api<BillingOverview>('GET', '/api/billing', undefined, true);
+/** Starts a Midtrans Snap payment; open `redirectUrl` to pay (ADR-031). */
+export const startCheckout = (planId: string) => api<{ orderId: string; redirectUrl: string }>('POST', '/api/billing/checkout', { planId }, true);
+/** After returning from Snap: the order's state, checked with Midtrans when still pending. */
+export const checkoutStatus = (orderId: string) => api<CheckoutResult>('GET', `/api/billing/checkout/${encodeURIComponent(orderId)}`, undefined, true);
 /** The live in-app campaigns, if any (public, cached at the edge for a minute): once per account, and on register open (ADR-020). */
 export const appCampaign = () => api<{ popup: CampaignPopup | null; registerPopup?: CampaignPopup | null }>('GET', '/api/public/app');
 /** Daily sales totals for this account (ADR-020). Bearer = refresh token; never rotates it. */

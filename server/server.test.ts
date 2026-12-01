@@ -109,13 +109,13 @@ describe('subscription overview', () => {
     const s = await signIn();
     const ov = (await call('GET', '/api/billing', undefined, s.refreshToken)).body as { account: { plan: string; until: number }; plans: { id: string; amount: number }[] };
     expect(ov.account).toMatchObject({ plan: 'trial', until: T0 + 14 * DAY_MS });
-    expect(ov.plans.map((p) => [p.id, p.amount])).toEqual([['monthly', 49_000], ['yearly', 490_000]]);
+    expect(ov.plans.map((p) => [p.id, p.amount])).toEqual([['monthly', 75_000], ['semester', 390_000], ['yearly', 650_000]]);
   });
 
-  it('has no payment endpoints (Midtrans removed, ADR-015)', async () => {
+  it('online payment is off without a Midtrans key (ADR-031)', async () => {
     const s = await signIn();
-    expect((await call('POST', '/api/billing/checkout', { plan: 'monthly' }, s.refreshToken)).status).toBe(404);
-    expect((await call('POST', '/api/billing/midtrans', {})).status).toBe(404);
+    expect((await call('POST', '/api/billing/checkout', { planId: 'monthly' }, s.refreshToken)).status).toBe(503);
+    expect((await call('POST', '/api/billing/midtrans/notify', {})).status).toBe(503);
     expect((await call('GET', '/api/nope')).status).toBe(404);
     expect((await route(deps, 'POST', '/api/auth/code', null, '{bad')).status).toBe(400);
   });

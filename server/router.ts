@@ -1,5 +1,5 @@
 import { googleSignIn, refresh, requestCode, signOut, verifyCode } from './auth';
-import { overview } from './billing';
+import { checkout, checkoutStatus, notification, ORDER_ID_RE, overview } from './billing';
 import { adminArchiveCampaign, adminCatalog, adminMe, adminSaveCampaign, adminSavePlan, adminToggleCampaign, adminUploadImage, appPopupData, landingData, MAX_IMAGE_BYTES, publicImage } from './admin';
 import { adminLogin, adminLogout } from './adminAuth';
 import { adminMerchantSummary, adminReport } from './analytics';
@@ -69,6 +69,10 @@ export async function route(deps: Deps, method: string, path: string, auth: stri
       return signOut(deps, body);
     case 'GET /api/billing':
       return overview(deps, auth);
+    case 'POST /api/billing/checkout':
+      return checkout(deps, auth, body);
+    case 'POST /api/billing/midtrans/notify':
+      return notification(deps, body);
     case 'GET /api/public/landing':
       return landingData(deps);
     case 'GET /api/public/app':
@@ -128,6 +132,8 @@ export async function route(deps: Deps, method: string, path: string, auth: stri
     case 'POST /api/admin/campaigns':
       return adminSaveCampaign(deps, auth, null, body);
   }
+  const order = /^GET \/api\/billing\/checkout\/([^/]+)$/.exec(key);
+  if (order?.[1] && ORDER_ID_RE.test(order[1])) return checkoutStatus(deps, auth, order[1]);
   const receipt = /^GET \/r\/([A-Za-z0-9_-]{22})(\.png)?$/.exec(key);
   if (receipt?.[1]) return receipt[2] ? receiptImageRoute(deps, receipt[1]) : receiptPageRoute(deps, receipt[1]);
   const img = new RegExp(`^GET /api/public/images/${UUID}$`).exec(key);

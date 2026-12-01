@@ -83,3 +83,9 @@ DEV_MODE=1 DEV_EMAIL_CODES=1 APP_ORIGIN=http://localhost:4173 ADMIN_PASSWORD=adm
 python3 e2e/v27.py http://localhost:4173 ./shots /tmp/api.log   # code step, wrong code refused, right code → setup; taken email refused before a code
 ```
 Without `DEV_EMAIL_CODES` sign-up stays one step, so `account.py` `sign_up` and older flows are unchanged.
+
+## v0.25: Midtrans online payment (ADR-031)
+Against the Vercel output with the fake Snap (`DEV_MODE=1 MIDTRANS_SERVER_KEY=dev-midtrans`, returns straight to the app and reports the order paid by QRIS):
+```bash
+python3 e2e/v29.py http://localhost:4173 ./shots   # landing 3 paid plans + prices → sign up → Langganan "Bayar Rp390.000" → paid card, Aktif sampai, Riwayat pembayaran
+```

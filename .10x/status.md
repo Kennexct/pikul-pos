@@ -1,5 +1,16 @@
 # Status
 
+## Midtrans online payment and launch prices (v0.25.0) — In review (2026-12-01)
+Branch `claude/project-thread-72zy6k` from `main` `5bd6a12`. Kenny registered with Midtrans; prices "a year 650k, 6 months 390k, 1 month 75k". ADR-031 (supersedes ADR-015). Next ADR: 032.
+- [x] `POST /api/billing/checkout` (server price incl. promo, 10/h, reuses an open order 12 h) → Snap redirect; `checkouts` table (migration 009)
+- [x] `POST /api/billing/midtrans/notify`: signature, amount check, paid/failed/expired, unknown order = 200 (dashboard test)
+- [x] `GET /api/billing/checkout/<order>` asks Midtrans while pending; paid → `payments` ledger row (`recorded_by midtrans`, idempotent id), paid_until extended
+- [x] App Langganan: "Bayar Rp…" per plan, result card after Snap (checks itself), Riwayat pembayaran; new pass fetched once paid
+- [x] Prices: Bulanan Rp75.000 / 6 Bulan Rp390.000 (new) / Tahunan Rp650.000 in seeds, migration 009 (only replaces untouched placeholders), landing (2×2 on tablet, 4 across on desktop), "/ bulan · / 6 bulan · / tahun"
+- [x] Runbook: Midtrans dashboard settings, `MIDTRANS_SERVER_KEY` only (SB- = sandbox)
+- [x] Checks: typecheck, i18n, 340 tests, build:vercel; e2e v29 (new) + v18 pass on phone + tablet
+- [ ] Kenny: run migration 009 on Neon, set `MIDTRANS_SERVER_KEY` (sandbox) + Notification URL, merge, redeploy, test-pay in sandbox
+
 ## Sign-up in steps, trial length setting, admin contact edits (v0.24.0) — In review (2026-11-30)
 Branch `claude/project-thread-i4nn3h` from `main` `d0c8641`. Kenny: "signup page just show name, email > OTP > fill in business details > Business name, phone number, address and password", admin edits email + WhatsApp and the default trial length, sign-up phone + address show in Settings → Profil toko. ADR-030. Next ADR: 031.
 - [x] Step 1 name + email → step 2 code (checks itself, resend after 60 s) → step 3 nama usaha, WhatsApp, alamat (opsional), kata sandi; "Langkah N dari 3"

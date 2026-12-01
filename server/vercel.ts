@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { consoleMailer, resendMailer } from './mailer';
 import { memoryRepo } from './memoryRepo';
 import { neonRepo } from './neonRepo';
+import { devMidtrans, midtransClient } from './midtrans';
 import { googleVerifier, passSigner } from './pass';
 import { route } from './router';
 import type { Deps, PassSigner } from './types';
@@ -13,6 +14,7 @@ import type { Deps, PassSigner } from './types';
 type Env = Record<string, string | undefined>;
 
 let devRepo: ReturnType<typeof memoryRepo> | null = null;
+let devMidtransCache: ReturnType<typeof devMidtrans> | null = null;
 let signerCache: { jwk: string; signer: PassSigner } | null = null;
 
 export async function depsFromEnv(env: Env): Promise<Deps> {
@@ -33,6 +35,8 @@ export async function depsFromEnv(env: Env): Promise<Deps> {
     appOrigin: env.APP_ORIGIN.replace(/\/$/, ''),
     adminPassword: env.ADMIN_PASSWORD ?? null,
     emailEnabled,
+    // Online payment (ADR-031): only with MIDTRANS_SERVER_KEY. "SB-" keys use the sandbox. dev-… keys fake Snap locally.
+    midtrans: !env.MIDTRANS_SERVER_KEY ? null : dev && env.MIDTRANS_SERVER_KEY.startsWith('dev-') ? (devMidtransCache ??= devMidtrans(env.MIDTRANS_SERVER_KEY, env.APP_ORIGIN.replace(/\/$/, ''))) : midtransClient(env.MIDTRANS_SERVER_KEY),
   };
 }
 

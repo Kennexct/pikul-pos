@@ -1,6 +1,6 @@
 # ADR-015: Remove Midtrans; no online payment for now
 
-**Status:** Accepted
+**Status:** Superseded by ADR-031 (Midtrans Snap back, 2026-12-01)
 **Date:** 2026-11-20
 **Feature:** admin-console (follow-up)
 **Author:** 10x-Team (Architect)

@@ -119,7 +119,7 @@ describe('plans', () => {
       expect((await call('POST', '/api/admin/plans', plan(bad), admin)).status).toBe(400);
     await call('POST', '/api/admin/plans', plan({ id: 'yearly', name: 'Tahunan', amount: 490_000, days: 365, active: false }), admin);
     const pub = (await call('GET', '/api/public/landing')).body as { plans: { id: string }[] };
-    expect(pub.plans.map((p) => p.id)).toEqual(['monthly', 'quarterly']);
+    expect(pub.plans.map((p) => p.id)).toEqual(['monthly', 'quarterly', 'semester']);
   });
 });
 
@@ -155,14 +155,14 @@ describe('campaigns', () => {
 
   it('a live promo price is shown with the normal price, only during the campaign', async () => {
     const admin = await adminLogin();
-    expect((await call('POST', '/api/admin/campaigns', campaign({ planId: 'yearly', promoAmount: 490_000 }), admin)).body).toEqual({ error: 'invalid_promo' });
-    expect((await call('POST', '/api/admin/campaigns', campaign({ planId: 'yearly', promoAmount: 399_000 }), admin)).status).toBe(200);
+    expect((await call('POST', '/api/admin/campaigns', campaign({ planId: 'yearly', promoAmount: 650_000 }), admin)).body).toEqual({ error: 'invalid_promo' });
+    expect((await call('POST', '/api/admin/campaigns', campaign({ planId: 'yearly', promoAmount: 549_000 }), admin)).status).toBe(200);
     const yearly = async () => ((await call('GET', '/api/public/landing')).body as { plans: { id: string; amount: number; regularAmount: number; promoEndsAt: number | null }[] }).plans.find((p) => p.id === 'yearly');
-    expect(await yearly()).toMatchObject({ amount: 490_000, promoEndsAt: null }); // not started yet
+    expect(await yearly()).toMatchObject({ amount: 650_000, promoEndsAt: null }); // not started yet
     now = T0 + 2 * DAY_MS;
-    expect(await yearly()).toMatchObject({ amount: 399_000, regularAmount: 490_000, promoEndsAt: T0 + 10 * DAY_MS });
+    expect(await yearly()).toMatchObject({ amount: 549_000, regularAmount: 650_000, promoEndsAt: T0 + 10 * DAY_MS });
     now = T0 + 10 * DAY_MS;
-    expect(await yearly()).toMatchObject({ amount: 490_000, promoEndsAt: null });
+    expect(await yearly()).toMatchObject({ amount: 650_000, promoEndsAt: null });
   });
 
   it('refuses unsafe links, missing placement and bad dates', async () => {
