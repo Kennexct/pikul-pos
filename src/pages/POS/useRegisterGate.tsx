@@ -57,7 +57,7 @@ export function useRegisterGate(store: Store | undefined, cashierId: Id): Regist
       <div className="flex items-center gap-2 border-b border-warn-200 bg-warn-50 py-1 pl-3 pr-1 text-[13px] text-warn-700 md:pl-5">
         <LockOpen aria-hidden size={17} className="shrink-0" />
         <span className="min-w-0 flex-1 truncate py-2 font-semibold">{t('Kasir belum dibuka hari ini')}</span>
-        <button type="button" onClick={() => setIsAsking(true)} className="h-10 shrink-0 rounded-lg px-3 font-semibold underline hover:bg-warn-200">
+        <button type="button" data-tour="open-register" onClick={() => setIsAsking(true)} className="h-10 shrink-0 rounded-lg px-3 font-semibold underline hover:bg-warn-200">
           {t('Buka kasir')}
         </button>
       </div>

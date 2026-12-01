@@ -79,8 +79,6 @@ def run(browser, name, viewport, is_mobile, a, b, c):
     pa.get_by_role('heading', name='Daftar akun Pikul').wait_for()
     assert pa.get_by_text(warning).count() == 0, 'no private-window warning in a normal window'
     sign_up(pa, email, store='Warung Perangkat')
-    pa.get_by_role('button', name='Lewati', exact=True).click()
-    pa.get_by_role('navigation').first.wait_for()
     sync_now(pa)
 
     pb = new_page(browser, f'{name} B', viewport, is_mobile, b[0], private=True)

@@ -14,6 +14,7 @@ import { RailGroupLink, SubNavList, SubNavTabs, TabBarLink } from './GroupNav';
 import { groupOf, NAV_GROUPS, NAV_ITEMS, PHONE_GROUP_IDS, type NavGroup, type NavItem } from './navItems';
 import { SyncBadge } from './SyncBadge';
 import { ErrorBoundary } from '../System/ErrorBoundary';
+import { GuideHost } from '../Guide/GuideHost';
 import { t } from '../../i18n';
 
 /**
@@ -116,6 +117,7 @@ export function AppShell() {
       </nav>
 
       {isAccountOpen && <AccountSheet onClose={() => setIsAccountOpen(false)} />}
+      <GuideHost />
     </div>
   );
 }

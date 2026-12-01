@@ -41,9 +41,10 @@ async (menu) => {
 
 
 def add_sample_menu(page, menu='bakso'):
-    """Call once the app shell is up (the store exists). Reloads the page so the app reads the new menu."""
+    """Call once the app shell is up (the store exists). Reopens the register so the app reads the new menu; that also
+    leaves the first-run tutorial, which a store with products never restarts (ADR-034)."""
     page.evaluate(_SEED_JS, MENUS[menu])
-    page.reload()
+    page.goto(page.url.split('/app')[0] + '/app/')
     page.get_by_role('navigation').first.wait_for()
 
 

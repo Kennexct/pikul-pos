@@ -1,7 +1,6 @@
 import { PackageX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ChecklistBanner } from '../../components/Checklist/ChecklistBanner';
 import { ReceiptSheet } from '../../components/Receipt/ReceiptSheet';
 import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import { Sheet } from '../../components/ui/Sheet';
@@ -10,7 +9,6 @@ import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { btnIcon } from '../../components/ui/styles';
 import { Tabs } from '../../components/ui/Tabs';
 import { useAppData } from '../../hooks/useAppData';
-import { useChecklist } from '../../hooks/useChecklist';
 import { useCustomer } from '../../hooks/useCustomers';
 import { calculateTotals, resolveModePrice, unitPriceWithOptions } from '../../lib/pricing';
 import { uuidv7 } from '../../lib/id';
@@ -104,7 +102,6 @@ export function POSPage() {
     () => (catalog?.products ?? []).filter((p) => p.isActive && (categoryId === ALL_CATEGORIES || p.categoryId === categoryId) && matches.has(p.id)),
     [catalog, categoryId, matches],
   );
-  const checklist = useChecklist(store?.id ?? null);
   const sellableProducts = useMemo(() => catalog?.products.filter((p) => p.isActive) ?? [], [catalog]);
   const soldOutCount = sellableProducts.filter(isProductSoldOut).length;
   const qtyByProduct = useMemo(() => {
@@ -252,7 +249,6 @@ export function POSPage() {
     <div className="flex min-h-0 flex-1">
       <section aria-label={t('Produk')} className="flex min-w-0 flex-1 flex-col">
         {gate.banner}
-        {checklist && <ChecklistBanner checklist={checklist} />}
         <div className="flex flex-col gap-3 border-b border-line bg-surface px-3 pt-3 md:px-5 md:pt-4">
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
             <div className="flex min-w-0 flex-1 gap-2">

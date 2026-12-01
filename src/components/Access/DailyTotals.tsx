@@ -1,6 +1,6 @@
 import { BarChart3 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { APP_EVENTS } from '../../lib/appEvents';
+import { APP_EVENTS, emitAppEvent } from '../../lib/appEvents';
 import { BILLING_ENABLED } from '../../services/account';
 import { sendDailyTotals } from '../../services/dailyTotals';
 import { useAccessStore } from '../../store/useAccessStore';
@@ -21,6 +21,9 @@ const noticeSeen = () => {
     return true; // storage blocked: do not nag on every open
   }
 };
+
+/** The once-only notice is still to come on this device (the setup guide waits for it, ADR-034). */
+export const isDailyNoticePending = (hasAccount: boolean): boolean => BILLING_ENABLED && hasAccount && !noticeSeen();
 
 /**
  * ADR-020: sends the store's daily totals to Pikul in the background (5 s after open, every 30 min, when back online,
@@ -55,6 +58,7 @@ export function DailyTotals() {
       /* private mode */
     }
     setShowNotice(false);
+    emitAppEvent(APP_EVENTS.dailyNoticeClosed);
   };
   return (
     <Sheet

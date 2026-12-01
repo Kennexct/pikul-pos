@@ -8,6 +8,7 @@ export function CartBar({ itemCount, total, onOpen }: { itemCount: number; total
     <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 px-3 pb-2 md:hidden">
       <button
         type="button"
+        data-tour="pay"
         onClick={onOpen}
         className="animate-sheet flex h-14 w-full items-center gap-3 rounded-xl bg-ink px-4 text-white shadow-pop active:translate-y-px"
       >

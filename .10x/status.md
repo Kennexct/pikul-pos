@@ -1,5 +1,13 @@
 # Status
 
+## Sign-up → register, first-run tutorial (v0.26.0) — Merging (2026-12-01)
+Branch `claude/project-thread-jvboa8` from `main` `5bd6a12`. Kenny: "flow after merchant done sign up and fill details of store profile, make sure redirect to register page … then give wizard setup and tutorial (give preview first …, SaaS industry grade)". Preview in project files `setup-wizard/`, Kenny: "Build it" (practice sale option A). ADR-033, ADR-034. Next ADR: 035.
+- [x] Part 1 (v0.24.1, PR #25): after sign-up the store is made from the sign-up details and the register opens (`services/signupSetup.ts`)
+- [x] First-run coach-mark tutorial (revised 2026-12-01, Kenny: "no need kind of setup mission"): starts by itself after sign-up and chains 4 tours (product, payments/QRIS, open register, practice sale); no checklist/strip/panel; Bantuan → Tutorial replays
+- [x] Coach-mark tours for each step (spotlight on real controls, moves on when the merchant acts); practice sale ends with "Batalkan transaksi latihan" (void, reason "Latihan")
+- [x] Checks: typecheck, i18n, tests, build:vercel; e2e v30 (new) on phone + tablet; v10, v18, v19, v21, v23, v25, v26, v27, v28 updated/pass
+- [x] Kenny: "okay good, push to live" → merged with main (v0.25.1), ADRs renumbered 033/034
+
 ## Notification check for scoped Midtrans keys (v0.25.1) — In review (2026-12-01)
 Kenny's dashboard "Test notification URL" kept failing after v0.25.0 went live (history "In progress"). Unknown orders now answer 200 before the signature check; a known order whose signature does not match is confirmed with the status API instead of refused; `GET /api/billing/midtrans/notify` shows `off/sandbox/production`. 342 tests.
 

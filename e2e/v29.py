@@ -10,7 +10,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from account import sign_up  # noqa: E402
+from account import sign_up, wait_register  # noqa: E402
 
 BASE, OUT = sys.argv[1:3]
 errors = []
@@ -42,11 +42,10 @@ def run(browser, name, viewport, is_mobile):
         assert grid.get_by_text(unit, exact=True).count() == 1, unit
     grid.screenshot(path=f'{OUT}/{name}-p1-landing-prices.png')
 
-    # Sign up, skip the first-time setup, open Langganan.
+    # Sign up, skip the tutorial, open Langganan.
     page.goto(BASE + '/app/#daftar')
     sign_up(page, f'bayar-{name}-{int(time.time())}@warung.id', store=f'Warung Bayar {name}')
-    page.get_by_role('button', name='Lewati', exact=True).click()
-    page.get_by_role('navigation').first.wait_for()
+    wait_register(page)  # the register opens and the first-run tutorial is skipped (ADR-033, ADR-034)
     page.goto(BASE + '/app/pengaturan?tab=subscription')
     got_it = page.get_by_role('button', name='Mengerti')
     try:

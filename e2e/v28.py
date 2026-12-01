@@ -1,7 +1,7 @@
 """v0.24 (ADR-030) sign-up in steps, against the Vercel output served by scripts/vercel-local.mjs with
 DEV_MODE=1 DEV_EMAIL_CODES=1 ADMIN_PASSWORD=… (codes are printed to the API log):
 1 name + email → 2 code (checks itself at the 6th digit) → tab closed and reopened: back on 3 → shop, WhatsApp,
-address, password → first-time setup → Settings → Profil toko shows the sign-up phone and address.
+address, password → the register (ADR-033) → Settings → Profil toko shows the sign-up phone and address.
 Admin: trial length 7 days (sign-up page follows), edit email + WhatsApp, set one merchant's trial end. Phone and tablet.
 Usage: python3 e2e/v28.py http://localhost:4173 OUT /tmp/api.log ADMIN_PASSWORD"""
 import os
@@ -12,7 +12,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from account import PASSWORD, sign_in, sign_up_details  # noqa: E402
+from account import PASSWORD, sign_in, sign_up_details, wait_register  # noqa: E402
 
 BASE, OUT, LOG, ADMIN_PASSWORD = sys.argv[1:5]
 errors = []
@@ -99,9 +99,7 @@ def merchant(browser, name, viewport, is_mobile, email):
     page.get_by_role('button', name='Buat akun, mulai 7 hari gratis').scroll_into_view_if_needed()
     shot(page, f'{name}-s3-details')
     sign_up_details(page, store='Warung Siti', phone='0813 1111 2222', address=ADDRESS)
-    page.get_by_text('Bahasa / Language').wait_for()
-    page.get_by_role('button', name='Lewati', exact=True).click()
-    page.get_by_role('navigation').first.wait_for()
+    wait_register(page)
     page.goto(BASE + '/app/pengaturan?tab=store')
     got_it = page.get_by_role('button', name='Mengerti')
     try:

@@ -169,7 +169,7 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
         <button type="button" disabled={isEmpty} onClick={onSave} className={btnSecondary}>
           {t('Simpan')}
         </button>
-        <button type="button" disabled={isEmpty} onClick={onPay} className={`${btnPrimary} h-12 flex-1 justify-between!`}>
+        <button type="button" data-tour="pay" disabled={isEmpty} onClick={onPay} className={`${btnPrimary} h-12 flex-1 justify-between!`}>
           <span>{t('Bayar')}</span>
           <span className="num text-[16px]">{formatRupiah(totals.grandTotal)}</span>
         </button>

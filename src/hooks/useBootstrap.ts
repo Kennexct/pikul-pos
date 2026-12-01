@@ -6,6 +6,8 @@ import { DEFAULT_SETUP, type StoreSetup } from '../services/storeSetup';
 import { removeLegacySampleMenu } from '../services/legacySampleMenu';
 import { backUpAndWipeLocal, downloadStore, StoreNotReadyError, adoptAccountStore, keepDeviceStore } from '../services/storeSwitch';
 import { signupProfile } from '../services/account';
+import { signupSetup } from '../services/signupSetup';
+import { APP_BASE } from '../constants';
 import { decideBoot, type SetupProfile, type StoreFacts } from '../services/syncBinding';
 import { syncTick } from '../services/syncBinding';
 import { useAccessStore } from '../store/useAccessStore';
@@ -53,13 +55,20 @@ async function startSession({ store, owner }: BootstrapResult): Promise<void> {
   else session.signOutCashier();
 }
 
+/** After sign-up the merchant lands on the register (Kasir), whatever address the sign-up ran on (ADR-033). */
+function goToRegister(): void {
+  const register = `${APP_BASE}/`;
+  if (typeof window !== 'undefined' && window.location.pathname + window.location.hash !== register) window.history.replaceState(null, '', register);
+}
+
 const message = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
 
 /**
  * Loads the store for this device and account (ADR-009, ADR-025):
  *  - store here and tied to this account (or offline) → sell
  *  - no store here, the account has one → download it, then the PIN / cashier screen
- *  - no store anywhere → the first-time journey, store name from sign-up
+ *  - no store anywhere, signed up → make the store from the sign-up details and open the register (ADR-033)
+ *  - no store and no sign-up details → the first-time journey
  *  - a different store here → the merchant chooses which one to keep
  */
 export function useBootstrap(): BootState {
@@ -105,7 +114,19 @@ export function useBootstrap(): BootState {
       if (decision.kind === 'ready' && found) {
         await startSession(found);
         if (isActive) setState({ status: 'ready' });
-      } else if (decision.kind === 'setup') setState({ status: 'onboarding', profile: decision.profile });
+      } else if (decision.kind === 'setup') {
+        // Sign-up already asked for the shop's name and contact (ADR-033): make the store and open the register.
+        const fromSignup = signupSetup(decision.profile, signupProfile());
+        if (!fromSignup) setState({ status: 'onboarding', profile: decision.profile });
+        else {
+          const created = await createLocalStore(fromSignup);
+          if (!isActive) return;
+          await startSession(created);
+          goToRegister();
+          setState({ status: 'ready' });
+          void syncTick().then((outcome) => useSessionStore.getState().setSyncStatus(outcome));
+        }
+      }
       else if (decision.kind === 'download') await download(decision.storeId);
       else if (decision.kind === 'needOnline') setState({ status: 'needOnline' });
       else if (decision.kind === 'otherAccount') setState({ status: 'otherAccount', local: decision.local });
@@ -129,12 +150,10 @@ export function useBootstrap(): BootState {
     async (setup?: StoreSetup) => {
       // Sign-up details: from the account on any device, else what was typed on this one (ADR-030).
       const fromAccount = state.status === 'onboarding' ? state.profile : EMPTY_PROFILE;
-      const typed = signupProfile();
-      const sameSignup = !fromAccount.storeName || fromAccount.storeName === typed.storeName;
-      const contact = fromAccount.phone || fromAccount.address || !sameSignup ? fromAccount : typed;
-      const name = fromAccount.storeName || typed.storeName;
-      const base = setup ?? { ...DEFAULT_SETUP, storeName: name || DEFAULT_SETUP.storeName };
-      await startSession(await createLocalStore({ ...base, phone: contact.phone, address: contact.address }));
+      const fromSignup = signupSetup(fromAccount, signupProfile());
+      const base = setup ?? fromSignup ?? DEFAULT_SETUP;
+      const contact = { phone: fromSignup?.phone ?? '', address: fromSignup?.address ?? '' };
+      await startSession(await createLocalStore({ ...base, ...contact }));
       setState({ status: 'ready' });
       void syncTick().then((outcome) => useSessionStore.getState().setSyncStatus(outcome));
     },

@@ -50,6 +50,7 @@ export function ProductGrid({ products, salesMode, qtyByProduct, matchedVariants
           <li key={product.id}>
             <button
               type="button"
+              data-tour="product-tile"
               onClick={() => onSelect(product)}
               aria-label={isSoldOut ? t('{0}, habis', product.name) : undefined}
               className={`relative flex h-full w-full flex-col overflow-hidden rounded-lg border bg-surface text-left shadow-xs transition-[border-color,box-shadow,transform] duration-150 active:scale-[0.985] ${

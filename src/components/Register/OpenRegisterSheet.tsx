@@ -65,7 +65,7 @@ export function OpenRegisterSheet(props: OpenRegisterSheetProps) {
       footer={
         <div className="flex gap-2">
           {isOpening && <button type="button" onClick={onClose} className={btnSecondary}>{t('Nanti saja')}</button>}
-          <button type="button" disabled={isSaving} onClick={() => void submit()} className={`${btnPrimary} flex-1`}>
+          <button type="button" data-tour="open-register-submit" disabled={isSaving} onClick={() => void submit()} className={`${btnPrimary} flex-1`}>
             {isNewShift ? t('Buka shift {0}', shiftNo) : isOpening ? t('Buka kasir') : t('Simpan modal awal')}
           </button>
         </div>

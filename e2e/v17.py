@@ -10,7 +10,7 @@ import time
 from playwright.sync_api import sync_playwright
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sample_menu import skip_with_sample_menu  # noqa: E402
+from sample_menu import add_sample_menu, skip_with_sample_menu  # noqa: E402
 from account import sign_up  # noqa: E402
 
 BASE, OUT, LOG, PASSWORD = sys.argv[1:5]
@@ -145,7 +145,7 @@ def merchant_day(p, name, viewport, is_mobile, email, title):
     watch(page, f'{name} merchant')
     page.goto(BASE + '/app/#daftar')
     sign_up(page, email, store=f'Toko {name}')
-    skip_with_sample_menu(page)
+    add_sample_menu(page)
     page.get_by_role('button', name='Kerupuk').first.wait_for()
     # One-time notice about daily totals.
     page.get_by_text('Ringkasan penjualan harian').wait_for()

@@ -135,7 +135,7 @@ export function ProductForm({ product, catalog, storeId, onClose, isWeightSaleEn
       onClose={onClose}
       footer={
         product ? (
-          <button type="button" disabled={isSaving} onClick={() => void handleSave(false)} className={`${btnPrimary} w-full`}>
+          <button type="button" data-tour="product-save" disabled={isSaving} onClick={() => void handleSave(false)} className={`${btnPrimary} w-full`}>
             {isSaving ? t('Menyimpan…') : t('Simpan produk')}
           </button>
         ) : (
@@ -143,7 +143,7 @@ export function ProductForm({ product, catalog, storeId, onClose, isWeightSaleEn
             <button type="button" disabled={isSaving} onClick={() => void handleSave(true)} className={`${btnSecondary} px-2! whitespace-nowrap text-[14px] sm:text-[15px]`}>
               {t('Simpan & tambah lagi')}
             </button>
-            <button type="button" disabled={isSaving} onClick={() => void handleSave(false)} className={`${btnPrimary} px-2! whitespace-nowrap text-[14px] sm:text-[15px]`}>
+            <button type="button" data-tour="product-save" disabled={isSaving} onClick={() => void handleSave(false)} className={`${btnPrimary} px-2! whitespace-nowrap text-[14px] sm:text-[15px]`}>
               {isSaving ? t('Menyimpan…') : t('Simpan produk')}
             </button>
           </div>
