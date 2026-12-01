@@ -2,7 +2,7 @@
 
 ## Feedback round 2 on promos, receipts, settings, products (v0.29.0) — In review (2026-12-02)
 Branch `claude/project-thread-rfgetu` from `main` `c7b5707`. Kenny's 10 notes after v0.27.0, then "build it". ADR-035 revised.
-- [x] Ubah harga: each variant's promo price right under its price (`PromoSwitch`, `PromoPriceField`, `PromoDates`)
+- [x] Ubah harga: variants show as before; "Atur harga promo" under a variant opens its promo field right there, "Hapus promo" closes it (`PromoPriceField`, `PromoDates`)
 - [x] Receipt actions (Pembayaran berhasil + Riwayat): one row of small icon tiles (`btnTile`); Refund/Void 44px
 - [x] Item discount sheet: no quick % buttons
 - [x] Saved promo "Pesanan" → "Total transaksi"
