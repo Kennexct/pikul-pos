@@ -7,7 +7,7 @@ import { receiptFileName, receiptPng } from '../../lib/receiptImage';
 import { buildReceiptMessage, buildReceiptText, whatsAppShareUrl } from '../../lib/receiptText';
 import { markShared, receiptUrl } from '../../services/receiptShare';
 import type { Customer, Order, Refund, Store } from '../../types';
-import { btnSecondary } from '../ui/styles';
+import { btnTile } from '../ui/styles';
 import { EmailReceiptSheet } from './EmailReceiptSheet';
 import { useReceiptShare } from './useReceiptShare';
 import { t } from '../../i18n';
@@ -67,9 +67,9 @@ export function ReceiptShareActions({ order, store, cashierName, refunds = [], c
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => window.print()} className={btnSecondary}>
-          <Printer aria-hidden size={18} /> {printLabel}
+      <div className={`grid gap-2 ${hasEmail ? 'grid-cols-4' : 'grid-cols-3'}`}>
+        <button type="button" onClick={() => window.print()} className={btnTile}>
+          <Printer aria-hidden size={18} /> <span className="max-w-full truncate">{printLabel}</span>
         </button>
         <a
           href={whatsAppShareUrl(message, phone)}
@@ -79,13 +79,13 @@ export function ReceiptShareActions({ order, store, cashierName, refunds = [], c
           onClick={() => {
             if (share.isLinkable) void markShared(order.id, share.token, cashierName);
           }}
-          className={btnSecondary}
+          className={btnTile}
         >
-          <MessageCircle aria-hidden size={18} /> {t('WhatsApp')}
+          <MessageCircle aria-hidden size={18} /> <span className="max-w-full truncate">{t('WhatsApp')}</span>
         </a>
         {hasEmail && (
-          <button type="button" onClick={() => setIsEmailOpen(true)} className={btnSecondary}>
-            <Mail aria-hidden size={18} /> {t('Email')}
+          <button type="button" onClick={() => setIsEmailOpen(true)} className={btnTile}>
+            <Mail aria-hidden size={18} /> <span className="max-w-full truncate">{t('Email')}</span>
           </button>
         )}
         <button
@@ -93,12 +93,11 @@ export function ReceiptShareActions({ order, store, cashierName, refunds = [], c
           disabled={isImageBusy}
           aria-label={imageLabel}
           onClick={() => void sendImage()}
-          className={`${btnSecondary} whitespace-nowrap ${hasEmail ? '' : 'col-span-2'}`}
+          className={btnTile}
         >
           <ImageIcon aria-hidden size={18} />
-          {/* A phone-width half button fits one word. */}
-          <span aria-hidden className={hasEmail ? 'sm:hidden' : 'hidden'}>{t('Gambar')}</span>
-          <span aria-hidden className={hasEmail ? 'hidden sm:inline' : ''}>{imageLabel}</span>
+          {/* A quarter-width tile fits one word; the full label is the accessible name. */}
+          <span aria-hidden className="max-w-full truncate">{t('Gambar')}</span>
         </button>
       </div>
       {isEmailOpen && (

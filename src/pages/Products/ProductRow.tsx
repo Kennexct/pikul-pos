@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, Pencil } from 'lucide-react';
 import { ProductThumb } from '../../components/ui/ProductThumb';
 import { badgeBrand, badgeNeutral, badgeWarn } from '../../components/ui/styles';
 import { formatRupiah } from '../../lib/money';
@@ -8,7 +8,7 @@ import type { Id, Product } from '../../types';
 import { t } from '../../i18n';
 
 /** Desktop columns shared by the header, product rows and variant lines. */
-export const PRODUCT_COLUMNS = '@4xl/page:grid-cols-[1fr_160px_120px_120px_96px_24px]';
+export const PRODUCT_COLUMNS = '@4xl/page:grid-cols-[1fr_160px_120px_120px_96px_36px]';
 
 interface ProductRowProps {
   product: Product;
@@ -59,7 +59,7 @@ export function ProductRow({ product: p, categoryName, summary, addOnCount, take
         <button
           type="button"
           onClick={onOpen}
-          className={`grid min-w-0 flex-1 grid-cols-[1fr_auto_20px] items-center gap-3 py-3 pr-4 text-left hover:bg-subtle ${PRODUCT_COLUMNS} @4xl/page:gap-4 ${hasToggleColumn ? 'pl-1' : 'pl-4'}`}
+          className={`grid min-w-0 flex-1 grid-cols-[1fr_auto_36px] items-center gap-3 py-3 pr-4 text-left hover:bg-subtle ${PRODUCT_COLUMNS} @4xl/page:gap-4 ${hasToggleColumn ? 'pl-1' : 'pl-4'}`}
         >
           <span className="flex min-w-0 items-center gap-3">
             <ProductThumb name={p.name} photoUrl={p.photoUrl} className="h-11 w-11 shrink-0 rounded-md border border-line" />
@@ -79,7 +79,7 @@ export function ProductRow({ product: p, categoryName, summary, addOnCount, take
           <span className="num text-right text-[15px] font-semibold">{formatRupiah(p.basePrice)}{perUnit(p.unit)}</span>
           <span className="num hidden text-right text-[14px] text-ink-soft @4xl/page:block">{takeaway(p.modePrices)}</span>
           <span className="hidden @4xl/page:block">{statusBadge(p.isActive, p.isSoldOut === true)}</span>
-          <ChevronRight aria-hidden size={18} className="text-faint" />
+          <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-soft"><Pencil size={16} /></span>
         </button>
       </div>
 
@@ -91,7 +91,7 @@ export function ProductRow({ product: p, categoryName, summary, addOnCount, take
                 type="button"
                 onClick={onOpen}
                 aria-current={matchedVariants.includes(v.name) ? 'true' : undefined}
-                className={`grid w-full grid-cols-[1fr_auto_20px] items-center gap-3 py-2 pl-[108px] pr-4 text-left hover:bg-subtle ${PRODUCT_COLUMNS} @4xl/page:gap-4 ${matchedVariants.includes(v.name) ? 'bg-brand-50' : ''}`}
+                className={`grid w-full grid-cols-[1fr_auto_36px] items-center gap-3 py-2 pl-[108px] pr-4 text-left hover:bg-subtle ${PRODUCT_COLUMNS} @4xl/page:gap-4 ${matchedVariants.includes(v.name) ? 'bg-brand-50' : ''}`}
               >
                 <span className="min-w-0">
                   <span className={`block truncate text-[14px] font-medium ${matchedVariants.includes(v.name) ? 'text-brand-700' : ''}`}>{v.name}</span>

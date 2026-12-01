@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronRight, Tags } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pencil, Tags } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { card } from '../../components/ui/styles';
@@ -32,7 +32,7 @@ export function CategoriesPanel({ storeId, categories, productCount, onEdit }: C
                 <span className="block truncate text-[15px] font-semibold">{c.name}</span>
                 <span className="num block text-[13px] text-muted">{t('{0} produk', productCount.get(c.id) ?? 0)}</span>
               </span>
-              <ChevronRight aria-hidden size={18} className="shrink-0 text-faint" />
+              <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-soft"><Pencil size={16} /></span>
             </button>
             <button type="button" aria-label={t('Naikkan {0}', c.name)} disabled={index === 0} onClick={() => move(c.id, -1)} className={moveBtn}>
               <ArrowUp aria-hidden size={18} />

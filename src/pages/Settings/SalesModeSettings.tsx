@@ -9,6 +9,7 @@ import { MAX_SALES_MODES } from '../../constants';
 import type { Id, SalesMode } from '../../types';
 import { AddModeSheet } from './AddModeSheet';
 import { ConfigItemSheet } from './ConfigItemSheet';
+import { EditButton, LockedFields } from './EditLock';
 import { PRICE_RULE_HELP, PRICE_RULE_OPTIONS } from './priceRules';
 import { t } from '../../i18n';
 import { NumberInput } from '../../components/ui/NumberInput';
@@ -69,29 +70,7 @@ export function SalesModeSettings({ storeId, modes }: { storeId: Id; modes: Sale
               <MoreHorizontal aria-hidden size={20} />
             </button>
           </div>
-          {mode.isActive && (
-            <div className="@container/card border-t border-line px-5 py-4">
-              <p className={labelBase}>{t('Aturan harga')}</p>
-              <SegmentedControl label={t('Aturan harga {0}', mode.name)} options={PRICE_RULE_OPTIONS} value={mode.priceRule} onChange={(priceRule) => void persist({ ...mode, priceRule })} />
-              <p className={helperText}>{PRICE_RULE_HELP[mode.priceRule]}</p>
-              {mode.priceRule === 'markup' && (
-                <div className={`mt-3 ${fieldGrid}`}>
-                  <div>
-                    <label htmlFor={`markup-${mode.id}`} className={labelBase}>{t('Markup (%)')}</label>
-                    <NumberInput
-                      id={`markup-${mode.id}`}
-                      max={100}
-                      value={mode.markupPct}
-                      onChange={() => undefined}
-                      onCommit={(markupPct) => {
-                        if (markupPct !== mode.markupPct) void persist({ ...mode, markupPct });
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+          {mode.isActive && <ModePriceRule mode={mode} />}
         </section>
       ))}
 
@@ -108,6 +87,39 @@ export function SalesModeSettings({ storeId, modes }: { storeId: Id; modes: Sale
           onClose={() => setManagingId(null)}
         />
       )}
+    </div>
+  );
+}
+
+/** How one mode is priced. Locked until "Ubah" so a stray tap does not change prices (Kenny, 2026-12-02). */
+function ModePriceRule({ mode }: { mode: SalesMode }) {
+  const [isEditing, setIsEditing] = useState(false);
+  return (
+    <div className="@container/card border-t border-line px-5 py-4">
+      <div className="mb-1.5 flex items-center gap-3">
+        <p className={`${labelBase} mb-0! flex-1`}>{t('Aturan harga')}</p>
+        <EditButton isEditing={isEditing} onEdit={() => setIsEditing(true)} onDone={() => setIsEditing(false)} name={t('Aturan harga {0}', mode.name)} />
+      </div>
+      <LockedFields isEditing={isEditing}>
+        <SegmentedControl label={t('Aturan harga {0}', mode.name)} options={PRICE_RULE_OPTIONS} value={mode.priceRule} onChange={(priceRule) => void persist({ ...mode, priceRule })} />
+        <p className={helperText}>{PRICE_RULE_HELP[mode.priceRule]}</p>
+        {mode.priceRule === 'markup' && (
+          <div className={`mt-3 ${fieldGrid}`}>
+            <div>
+              <label htmlFor={`markup-${mode.id}`} className={labelBase}>{t('Markup (%)')}</label>
+              <NumberInput
+                id={`markup-${mode.id}`}
+                max={100}
+                value={mode.markupPct}
+                onChange={() => undefined}
+                onCommit={(markupPct) => {
+                  if (markupPct !== mode.markupPct) void persist({ ...mode, markupPct });
+                }}
+              />
+            </div>
+          </div>
+        )}
+      </LockedFields>
     </div>
   );
 }

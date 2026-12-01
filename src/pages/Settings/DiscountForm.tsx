@@ -18,7 +18,7 @@ interface DiscountFormProps {
 
 const SCOPE_OPTIONS = [
   { value: 'item', label: t('Item::satu') },
-  { value: 'order', label: t('Pesanan::satu') },
+  { value: 'order', label: t('Total transaksi') },
 ] as const;
 const TYPE_OPTIONS = [
   { value: 'percent', label: t('Persen (%)') },

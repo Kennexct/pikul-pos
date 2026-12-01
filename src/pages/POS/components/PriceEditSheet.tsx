@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { PromoFields } from '../../../components/Promo/PromoFields';
+import { PromoDates, PromoFields, PromoPriceField, PromoSwitch } from '../../../components/Promo/PromoFields';
 import { RupiahInput } from '../../../components/ui/RupiahInput';
 import { Sheet } from '../../../components/ui/Sheet';
 import { btnPrimary, helperText, labelBase, sectionTitle } from '../../../components/ui/styles';
@@ -75,17 +75,30 @@ export function PriceEditSheet({ product, store, salesModes, access, onClose }: 
       <div className="flex flex-col gap-4">
         {hasVariants(draft) ? (
           <section className="flex flex-col gap-3">
-            <h3 className={sectionTitle}>{t('Harga varian')}</h3>
+            <PromoSwitch draft={draft} update={update} />
+            <h3 className={`${sectionTitle} border-t border-line pt-3`}>{t('Harga varian')}</h3>
             {variants.map((variant) => {
               const before = product.variants?.find((v) => v.id === variant.id)?.price ?? variant.price;
               return (
-                <div key={variant.id}>
-                  <label htmlFor={`edit-variant-${variant.id}`} className={labelBase}>{variant.name}</label>
-                  <RupiahInput id={`edit-variant-${variant.id}`} value={variant.price || null} onChange={(v) => setVariantPrice(variant.id, v ?? 0)} />
-                  {now(before)}
+                <div key={variant.id} className="flex flex-col gap-2">
+                  <div>
+                    <label htmlFor={`edit-variant-${variant.id}`} className={labelBase}>{variant.name}</label>
+                    <RupiahInput id={`edit-variant-${variant.id}`} value={variant.price || null} onChange={(v) => setVariantPrice(variant.id, v ?? 0)} />
+                    {now(before)}
+                  </div>
+                  {draft.promo && (
+                    <div className="border-l-2 border-danger-200 pl-3">
+                      <PromoPriceField draft={draft} update={update} variant={variant} />
+                    </div>
+                  )}
                 </div>
               );
             })}
+            {draft.promo && (
+              <div className="flex flex-col gap-3 border-t border-line pt-3">
+                <PromoDates draft={draft} update={update} />
+              </div>
+            )}
           </section>
         ) : (
           <>
@@ -102,11 +115,11 @@ export function PriceEditSheet({ product, store, salesModes, access, onClose }: 
                 <RupiahInput id={`edit-price-${mode.id}`} value={draft.modePrices[mode.id] ?? null} onChange={(v) => setModePrice(mode.id, v)} placeholder={t('Ikut harga dasar')} />
               </div>
             ))}
+            <div className="border-t border-line pt-3">
+              <PromoFields draft={draft} update={update} />
+            </div>
           </>
         )}
-        <div className="border-t border-line pt-3">
-          <PromoFields draft={draft} update={update} />
-        </div>
       </div>
     </Sheet>
   );

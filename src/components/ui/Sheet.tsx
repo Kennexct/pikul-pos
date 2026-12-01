@@ -12,6 +12,8 @@ interface SheetProps {
   footer?: ReactNode;
   /** Wider panel on tablet (forms with two columns). */
   isWide?: boolean;
+  /** Big forms (product): almost the whole screen on tablet and laptop, so short screens still fit a lot. */
+  isLarge?: boolean;
   /** Content manages its own padding and scrolling (e.g. the cart). */
   isFlush?: boolean;
 }
@@ -45,7 +47,7 @@ interface Drag {
  * Bottom sheet on phone (slides up from the edge, drag the header down to dismiss), centred dialog on tablet
  * (rises and scales in). Every close — X, backdrop, Escape, swipe — plays the exit before `onClose` runs.
  */
-export function Sheet({ title, subtitle, isOpen, onClose, children, footer, isWide = false, isFlush = false }: SheetProps) {
+export function Sheet({ title, subtitle, isOpen, onClose, children, footer, isWide = false, isLarge = false, isFlush = false }: SheetProps) {
   const [isRendered, setIsRendered] = useState(isOpen);
   const [isClosing, setIsClosing] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -165,7 +167,7 @@ export function Sheet({ title, subtitle, isOpen, onClose, children, footer, isWi
   if (!isRendered) return null;
 
   return (
-    <div role="presentation" className={`fixed inset-0 z-40 flex items-end justify-center md:items-center md:p-6 ${isClosing ? 'pointer-events-none' : ''}`}>
+    <div role="presentation" className={`fixed inset-0 z-40 flex items-end justify-center md:items-center ${isLarge ? 'md:p-4' : 'md:p-6'} ${isClosing ? 'pointer-events-none' : ''}`}>
       {/* Translucent scrim: the sale behind stays visible, just quieter. Fades on its own so the panel never ghosts. */}
       <div
         aria-hidden
@@ -183,7 +185,7 @@ export function Sheet({ title, subtitle, isOpen, onClose, children, footer, isWi
         }}
         className={`relative flex max-h-[92dvh] w-full flex-col rounded-t-xl bg-surface shadow-pop outline-none md:rounded-xl ${
           isClosing ? 'animate-sheet-out md:animate-dialog-out' : 'animate-sheet-in md:animate-dialog-in'
-        } ${isWide ? 'md:max-w-2xl' : 'md:max-w-[440px]'}`}
+        } ${isLarge ? 'md:h-full md:max-h-full md:max-w-5xl' : isWide ? 'md:max-w-2xl' : 'md:max-w-[440px]'}`}
       >
         <div onPointerDown={onDragStart} onPointerMove={onDragMove} onPointerUp={onDragEnd} onPointerCancel={onDragEnd} className="touch-none md:touch-auto">
           <div aria-hidden className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-strong md:hidden" />

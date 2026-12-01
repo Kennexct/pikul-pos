@@ -109,6 +109,7 @@ def device_b(browser, name, viewport, is_mobile, email):
     card.scroll_into_view_if_needed()
     shot(page, f'{name}-s3-b-all-devices')
     page.goto(APP + '/pengaturan?tab=store')
+    page.get_by_role('button', name='Ubah Profil toko').click()  # fields are locked until Ubah
     field = page.get_by_label('Nama toko')
     field.fill('Warung Sinkron Baru')
     page.get_by_role('button', name='Simpan perubahan').click()
