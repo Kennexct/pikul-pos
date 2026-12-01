@@ -589,6 +589,8 @@ export const EN = {
   'Produk tidak ditemukan.': 'Product not found.',
   'Profil toko': 'Shop profile',
   'Promo tersimpan': 'Saved promos',
+  'Belum ada promo tersimpan.': 'No saved promos yet.',
+  '{0} dari {1} promo aktif.': '{0} of {1} promos active.',
   'Pulihkan cadangan ini?': 'Restore this backup?',
   'Pulihkan dari cadangan': 'Restore from a backup',
   'QRIS': 'QRIS',

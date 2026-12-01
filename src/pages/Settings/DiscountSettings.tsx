@@ -66,8 +66,11 @@ export function DiscountSettings({ store, discounts, products }: { store: Store;
     <>
       <SettingsSection title={t('Promo tersimpan')} description={t('Muncul di sheet diskon kasir. Promo dari pemilik tidak perlu PIN, berapa pun besarnya.')}>
         <div className="flex flex-col gap-4">
-          <div className="flex justify-end">
-            <button type="button" onClick={() => setEditing('new')} className={`${btnSecondary} h-11 text-[14px]`}>
+          <div className="flex items-center gap-3">
+            <p className="min-w-0 flex-1 text-[14px] text-muted">
+              {live.length === 0 ? t('Belum ada promo tersimpan.') : t('{0} dari {1} promo aktif.', live.filter((d) => d.isActive).length, live.length)}
+            </p>
+            <button type="button" onClick={() => setEditing('new')} className={`${btnSecondary} h-11 shrink-0 text-[14px]`}>
               <Plus aria-hidden size={17} /> {t('Tambah promo')}
             </button>
           </div>
