@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HELP_TOPIC_IDS, HELP_TOPICS, INTRO_CARDS, searchHelp } from '../content/help';
 import { pendingTours, shouldAutoStart, TUTORIAL, type GuideFacts } from './setupGuide';
 import { TOURS } from './tours';
+import { reopenStep } from '../components/Guide/CoachMark';
 
 const fresh: GuideFacts = { productCount: 0, usesQris: true, hasQrisImage: false, hasOpenedRegister: false, hasSale: false, isMadeHere: true };
 const ready: GuideFacts = { ...fresh, productCount: 3, hasQrisImage: true, hasOpenedRegister: true, hasSale: true };
@@ -26,6 +27,14 @@ describe('first-run tutorial (ADR-034)', () => {
   it('gives every tour at least two steps and ends the practice sale with its closing card', () => {
     for (const id of TUTORIAL) expect(TOURS[id].steps.length).toBeGreaterThanOrEqual(2);
     expect(TOURS.sale.steps.at(-1)?.isPracticeEnd).toBe(true);
+  });
+
+  it('goes back to the step that opens a closed pop-up', () => {
+    expect(reopenStep(TOURS.register.steps, 1)).toBe(0);
+    expect(reopenStep(TOURS.register.steps, 2)).toBe(0);
+    expect(reopenStep(TOURS.product.steps, 3)).toBe(0);
+    expect(reopenStep(TOURS.sale.steps, 2)).toBe(1);
+    expect(reopenStep(TOURS.register.steps, 0)).toBeNull();
   });
 });
 

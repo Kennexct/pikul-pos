@@ -1,5 +1,5 @@
 import { PackageX } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ReceiptSheet } from '../../components/Receipt/ReceiptSheet';
 import { LoadingScreen } from '../../components/ui/LoadingScreen';
@@ -16,6 +16,7 @@ import { salePrice } from '../../lib/promo';
 import { completeOrder, saveOpenOrder, type PaymentInput } from '../../services/orders';
 import { useCartStore, type LinePrice } from '../../store/useCartStore';
 import { hasVariants, isProductSoldOut, lineName, priceTarget } from '../../lib/productVariants';
+import { usePracticeEnded } from '../../hooks/usePracticeCart';
 import { countUnits, isMeasured } from '../../lib/quantity';
 import type { Id, Order, OrderItem, Product, ProductVariant, SalesMode, SaleUnit, SelectedOption } from '../../types';
 import { CartBar } from './components/CartBar';
@@ -128,6 +129,7 @@ export function POSPage() {
     hasOwnerPowers,
     onClose: () => setPanel(isFromCart ? 'cart' : 'none'),
   });
+  usePracticeEnded(useCallback(() => setPanel('none'), []));
 
   if (!store || !catalog) return <LoadingScreen />;
   if (!mode) return <LoadingScreen message={t('Aktifkan minimal satu mode penjualan di Pengaturan.')} />;

@@ -1,11 +1,8 @@
 import { ONBOARDED_AT_KEY } from './bootstrap';
 import { localDb } from '../db/localDb';
 import type { GuideFacts, GuideMemory } from '../lib/setupGuide';
-import type { OwnerAccess } from '../lib/permissions';
-import type { Id, Order, Store } from '../types';
-import { voidOrder } from './refunds';
+import type { Id, Order } from '../types';
 import { nowIso } from '../lib/id';
-import { t } from '../i18n';
 
 /** Per store, on this device only (ADR-034). */
 export const guideKey = (storeId: Id) => `setupGuide:${storeId}`;
@@ -46,18 +43,4 @@ export async function loadGuideFacts(storeId: Id): Promise<GuideFacts> {
     hasSale: sale !== undefined,
     isMadeHere: (await localDb.meta.get(ONBOARDED_AT_KEY)) !== undefined,
   };
-}
-
-/** The newest paid sale made since `since` (ISO): the practice sale of the tour. */
-export async function findPracticeSale(storeId: Id, since: string): Promise<Order | undefined> {
-  const orders = await localDb.orders.where('[storeId+status]').equals([storeId, 'paid']).filter((o) => o.createdAt >= since).toArray();
-  return orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-}
-
-/** Voids the practice sale through the normal void path (linked record + audit, ADR-002); reason "Latihan". */
-export async function voidPracticeSale(store: Store, since: string, actorId: Id, access: OwnerAccess): Promise<string> {
-  const order = await findPracticeSale(store.id, since);
-  if (!order) throw new Error(t('Transaksi latihan tidak ditemukan.'));
-  await voidOrder(order.id, { code: 'other', note: t('Latihan') }, { store, actorId, access });
-  return order.receiptNo;
 }
