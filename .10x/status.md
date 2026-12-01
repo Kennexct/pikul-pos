@@ -1,6 +1,9 @@
 # Status
 
-## Midtrans online payment and launch prices (v0.25.0) — In review (2026-12-01)
+## Notification check for scoped Midtrans keys (v0.25.1) — In review (2026-12-01)
+Kenny's dashboard "Test notification URL" kept failing after v0.25.0 went live (history "In progress"). Unknown orders now answer 200 before the signature check; a known order whose signature does not match is confirmed with the status API instead of refused; `GET /api/billing/midtrans/notify` shows `off/sandbox/production`. 342 tests.
+
+## Midtrans online payment and launch prices (v0.25.0) — Merged (PR #27, 2026-12-01)
 Branch `claude/project-thread-72zy6k` from `main` `5bd6a12`. Kenny registered with Midtrans; prices "a year 650k, 6 months 390k, 1 month 75k". ADR-031 (supersedes ADR-015). Next ADR: 032.
 - [x] `POST /api/billing/checkout` (server price incl. promo, 10/h, reuses an open order 12 h) → Snap redirect; `checkouts` table (migration 009)
 - [x] `POST /api/billing/midtrans/notify`: signature, amount check, paid/failed/expired, unknown order = 200 (dashboard test)

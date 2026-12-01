@@ -129,6 +129,16 @@ describe('Midtrans checkout (ADR-031)', () => {
     expect((await notify(orderId, 1_000, 'settlement')).status).toBe(400);
     expect((await accountOf()).paidUntil).toBeNull();
     expect((await notify('payment_notif_test_G123', 10_000, 'settlement')).body).toMatchObject({ ignored: 'unknown_order' });
+    expect((await notify('payment_notif_test_G124', 10_000, 'settlement', { signature_key: 'x' })).status).toBe(200); // dashboard test, any key
+  });
+
+  it('a notification with an unexpected signature is confirmed with the status API instead', async () => {
+    const s = await signIn();
+    const { orderId } = (await start(s.refreshToken)).body;
+    remote.set(orderId, { transactionStatus: 'settlement', fraudStatus: null, grossAmount: 75_000, paymentType: 'qris' });
+    const r = await notify(orderId, 75_000, 'settlement', { signature_key: 'cd'.repeat(64) });
+    expect(r).toMatchObject({ status: 200, body: { verified: 'status_api' } });
+    expect((await accountOf()).paidUntil).toBe(T0 + 44 * DAY_MS);
   });
 
   it('marks failed and expired orders without touching the account', async () => {
@@ -174,6 +184,12 @@ describe('Midtrans checkout (ADR-031)', () => {
       await notify(last.orderId, last.amount, 'cancel');
     }
     expect((await start(s.refreshToken)).status).toBe(429);
+  });
+
+  it('GET on the notification URL says whether a key is loaded', async () => {
+    expect((await call('GET', '/api/billing/midtrans/notify')).body).toEqual({ notificationUrl: true, midtrans: 'sandbox' });
+    deps.midtrans = null;
+    expect((await call('GET', '/api/billing/midtrans/notify')).body).toEqual({ notificationUrl: true, midtrans: 'off' });
   });
 
   it('maps payment types and detects sandbox keys', () => {

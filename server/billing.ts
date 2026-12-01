@@ -115,20 +115,34 @@ async function applyStatus(deps: Deps, c: Checkout, s: { transactionStatus: stri
   else if (s.transactionStatus === 'expire') await deps.repo.setCheckoutStatus(c.orderId, 'expired', s.paymentType, deps.now());
 }
 
-/** Midtrans HTTP notification (Settings → Payment → Notification URL). Answers 200 to every verified notification. */
+/**
+ * Midtrans HTTP notification (Settings → Payment → Notification URL). Unknown orders (the dashboard's test) get 200.
+ * A notification is trusted when its signature and amount match; otherwise the order is confirmed with Midtrans'
+ * status API using our key (covers keys whose notifications are signed differently). Anything else is refused so
+ * Midtrans retries.
+ */
 export async function notification(deps: Deps, body: unknown): Promise<ApiResponse> {
   if (!deps.midtrans) return bad('payments_off', 503);
   const n = (body ?? {}) as Record<string, unknown>;
-  if (!(await validSignature(n, deps.midtrans.serverKey))) return bad('bad_signature', 403);
-  const c = await deps.repo.findCheckout(n.order_id as string);
-  if (!c) return { status: 200, body: { ok: true, ignored: 'unknown_order' } }; // also the dashboard's test notification
-  if (Math.round(Number(n.gross_amount)) !== c.amount) return bad('amount_mismatch');
-  await applyStatus(deps, c, {
-    transactionStatus: String(n.transaction_status ?? ''),
-    fraudStatus: typeof n.fraud_status === 'string' ? n.fraud_status : null,
-    paymentType: typeof n.payment_type === 'string' ? n.payment_type : null,
-  });
-  return { status: 200, body: { ok: true } };
+  if (typeof n.order_id !== 'string' || !n.order_id) return bad('invalid_notification');
+  const c = await deps.repo.findCheckout(n.order_id);
+  if (!c) return { status: 200, body: { ok: true, ignored: 'unknown_order' } };
+  const signed = await validSignature(n, deps.midtrans.serverKey);
+  if (signed && Math.round(Number(n.gross_amount)) === c.amount) {
+    await applyStatus(deps, c, {
+      transactionStatus: String(n.transaction_status ?? ''),
+      fraudStatus: typeof n.fraud_status === 'string' ? n.fraud_status : null,
+      paymentType: typeof n.payment_type === 'string' ? n.payment_type : null,
+    });
+    return { status: 200, body: { ok: true } };
+  }
+  const s = await deps.midtrans.getStatus(c.orderId).catch(() => null);
+  if (s && s.grossAmount === c.amount) {
+    await applyStatus(deps, c, s);
+    return { status: 200, body: { ok: true, verified: 'status_api' } };
+  }
+  console.error('midtrans_notify_refused', c.orderId, signed ? 'amount_mismatch' : 'bad_signature');
+  return signed ? bad('amount_mismatch') : bad('bad_signature', 403);
 }
 
 /** The app asks after returning from Snap; a pending order is checked with Midtrans directly in case the notification is late. */
