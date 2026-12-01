@@ -17,6 +17,7 @@ python3    e2e/reports.py http://localhost:4173 ./shots              # sales + r
 python3    e2e/v16.py     http://localhost:4173/app ./shots          # register: open with count before first sale, close with count, closed-day warning; Kategori tab; variant expand
 python3    e2e/v24.py     http://localhost:4173/app ./shots          # a new shift after closing: banner, prefilled float, per-shift drawer, day total, history
 python3    e2e/v22.py     http://localhost:4173/app ./shots          # search finds variants (Kasir, sold-out sheet, Produk); Transaksi sub-menu Riwayat · Kas · Pesanan
+python3    e2e/v31.py     http://localhost:4173/app ./shots phone    # promo price on tile/cart/receipt, item discount (Gratis needs owner PIN), staff price change with PIN, saved promos, report card (also: tablet)
 ```
 Both print `ERRORS: none` when no page errors, console errors or failed requests occurred. Screenshots land in `./shots`.
 Since v0.10 a fresh browser profile opens the first-time journey; every older flow presses "Lewati, pakai contoh toko" first.

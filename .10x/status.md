@@ -1,6 +1,17 @@
 # Status
 
-## Tutorial over pop-ups, practice saves nothing (v0.26.1) — In review (2026-12-01)
+## Item discounts, price changes from Kasir, promo prices (v0.27.0) — Merged (PR #30, 2026-12-01)
+Branch `claude/project-thread-rfgetu`. Kenny: "discount per item (register page > new order section)", "sold out button > … change product price (… owner only) > staff (pin required)", "product if has promo price (… normal price strikethrough … red text promo price)". Plan doc + mockups in project files `item-discount-promo/`; receipt prints "Promo 15.000", never the normal price; Kenny: "build". ADR-035, ADR-036. Next ADR: 037.
+- [x] % button per cart line → item discount sheet (10/20/50%/Gratis, saved item promos, cashier limit + owner PIN, audit)
+- [x] Promo price per product/variant with optional dates; tile + cart show struck normal price and red promo; "Hemat promo" / "Diskon item" in the cart
+- [x] Receipt (screen, PNG/web copy, WhatsApp): "1 × Promo Rp10.000", item discount sub line, "Anda hemat"
+- [x] Sold-out sheet → "Stok & harga" with "Ubah harga"; owner direct, staff with owner PIN (5 min); rule in Staf → Aturan; `product/price_change` audit
+- [x] Pengaturan → "Diskon & promo": saved promos (item/order) + menu items on promo
+- [x] Laporan: "Promo & diskon" card
+- [x] Checks: typecheck, i18n, tests, build; e2e v31 (new) on phone + tablet
+- [x] Kenny: "merge together PR30, 31 and 32" → merged after #31 (v0.26.1)
+
+## Tutorial over pop-ups, practice saves nothing (v0.26.1) — Merged (PR #31, 2026-12-01)
 Kenny: "for pop up modal, its look like not highlighted during tutorial" (screenshot: Opening cash step with the pop-up gone). The coach-mark now lights the whole pop-up with a ring on the field and sits beside it; a closed pop-up sends the tour back to the step that opens it. Kenny: "make sure there is not tutorial data is been saved to the record sales": the practice sale's confirm tap is intercepted, its cart set aside and restored; no order is ever written (e2e v30 counts orders = 0). ADR-034 notes. Next ADR: 035.
 
 ## Sign-up → register, first-run tutorial (v0.26.0) — Merged (PR #25, 2026-12-01)

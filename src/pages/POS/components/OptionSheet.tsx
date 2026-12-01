@@ -5,32 +5,39 @@ import { btnPrimary, option as optionClass } from '../../../components/ui/styles
 import { t } from '../../../i18n';
 import { formatRupiah } from '../../../lib/money';
 import { unitPriceWithOptions } from '../../../lib/pricing';
-import { activeVariants, fromPrice, variantPrice } from '../../../lib/productVariants';
+import { activeVariants } from '../../../lib/productVariants';
+import { fromSalePrice, salePrice } from '../../../lib/promo';
+import { PromoPrice } from '../../../components/ui/PromoPrice';
 import { perUnit } from '../../../lib/quantity';
 import { defaultSelection, toSelectedOptions, toggleOption, validateSelection, type VariantSelection } from '../../../lib/variants';
-import type { Product, ProductVariant, SalesMode, SelectedOption, VariantGroup } from '../../../types';
+import type { BusinessDate, Product, ProductVariant, SalesMode, SelectedOption, VariantGroup } from '../../../types';
 
 interface OptionSheetProps {
   product: Product;
   /** The product's add-on groups. */
   groups: VariantGroup[];
   mode: SalesMode;
+  /** Business date, for promo prices (ADR-035). */
+  today: BusinessDate;
   onClose: () => void;
-  onConfirm: (choice: { variant: ProductVariant | undefined; options: SelectedOption[]; unitPrice: number }) => void;
+  /** `unitPrice` and `promoFrom` include the add-ons. */
+  onConfirm: (choice: { variant: ProductVariant | undefined; options: SelectedOption[]; unitPrice: number; promoFrom?: number }) => void;
 }
 
 const priceDelta = (delta: number) => `${delta > 0 ? '+' : '−'}${formatRupiah(Math.abs(delta)).replace('Rp', '')}`;
 
 /** Variant first (if the product has variants), then add-ons, with the running price (ADR-012). */
-export function OptionSheet({ product, groups, mode, onClose, onConfirm }: OptionSheetProps) {
+export function OptionSheet({ product, groups, mode, today, onClose, onConfirm }: OptionSheetProps) {
   const variants = activeVariants(product);
   const [variantId, setVariantId] = useState<string | null>(() => (variants.length === 1 && !variants[0]?.isSoldOut ? (variants[0]?.id ?? null) : null));
   const [selection, setSelection] = useState<VariantSelection>(() => defaultSelection(groups));
   const options = useMemo(() => toSelectedOptions(groups, selection), [groups, selection]);
 
   const variant = variants.find((v) => v.id === variantId);
-  const basePrice = variants.length > 0 ? (variant ? variantPrice(product, variant, mode) : null) : fromPrice(product, mode);
-  const unitPrice = basePrice === null ? null : unitPriceWithOptions(basePrice, options);
+  const base = variants.length > 0 ? (variant ? salePrice(product, variant, mode, today) : null) : salePrice(product, undefined, mode, today);
+  const unitPrice = base === null ? null : unitPriceWithOptions(base.price, options);
+  const promoFrom = base?.promoFrom === undefined ? undefined : unitPriceWithOptions(base.promoFrom, options);
+  const from = fromSalePrice(product, mode, today);
   const error = variants.length > 0 && !variant ? t('Pilih varian') : validateSelection(groups, selection);
 
   const handleToggle = (group: VariantGroup, optionId: string) =>
@@ -45,14 +52,14 @@ export function OptionSheet({ product, groups, mode, onClose, onConfirm }: Optio
   return (
     <Sheet
       title={product.name}
-      subtitle={t('Mulai {0}', `${formatRupiah(fromPrice(product, mode))}${perUnit(product.unit)}`)}
+      subtitle={t('Mulai {0}', `${formatRupiah(from.price)}${perUnit(product.unit)}`)}
       isOpen
       onClose={onClose}
       footer={
         <button
           type="button"
           disabled={error !== null || unitPrice === null}
-          onClick={() => unitPrice !== null && onConfirm({ variant, options, unitPrice })}
+          onClick={() => unitPrice !== null && onConfirm({ variant, options, unitPrice, ...(promoFrom !== undefined ? { promoFrom } : {}) })}
           className={`${btnPrimary} w-full justify-between!`}
         >
           <span>{error ?? t('Tambah ke pesanan')}</span>
@@ -85,9 +92,11 @@ export function OptionSheet({ product, groups, mode, onClose, onConfirm }: Optio
                       {isSelected && <Check aria-hidden size={16} className="shrink-0" />}
                       {v.name}
                     </span>
-                    <span className="num text-[12px] font-semibold opacity-80">
-                      {isSoldOut ? t('Habis') : `${formatRupiah(variantPrice(product, v, mode))}${perUnit(product.unit)}`}
-                    </span>
+                    {isSoldOut ? (
+                      <span className="text-[12px] font-semibold opacity-80">{t('Habis')}</span>
+                    ) : (
+                      <PromoPrice {...salePrice(product, v, mode, today)} suffix={perUnit(product.unit)} className="text-[12px] font-semibold" />
+                    )}
                   </button>
                 );
               })}

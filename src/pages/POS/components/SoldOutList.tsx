@@ -3,24 +3,21 @@ import { useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { SearchInput } from '../../../components/ui/SearchInput';
-import { Sheet } from '../../../components/ui/Sheet';
 import { Switch } from '../../../components/ui/Switch';
-import { activeVariants, hasVariants, isProductSoldOut } from '../../../lib/productVariants';
+import { activeVariants, hasVariants } from '../../../lib/productVariants';
 import { matchProduct } from '../../../lib/productSearch';
 import { setProductSoldOut, setVariantSoldOut } from '../../../services/catalog';
 import type { Product } from '../../../types';
 import { t } from '../../../i18n';
 
-interface SoldOutSheetProps {
+interface SoldOutListProps {
   /** Products shown at the cashier (active ones). */
   products: readonly Product[];
-  onClose: () => void;
 }
 
-/** Any seller marks what has run out; the tile stays visible but cannot be sold until switched back. */
-export function SoldOutSheet({ products, onClose }: SoldOutSheetProps) {
+/** "Stok habis" tab: any seller marks what has run out; the tile stays visible but cannot be sold until switched back. */
+export function SoldOutList({ products }: SoldOutListProps) {
   const [query, setQuery] = useState('');
-  const soldOutCount = products.filter(isProductSoldOut).length;
 
   /** Items that were sold out when the sheet opened go first; the order then stays put so rows do not jump under the finger. */
   const [pinnedIds] = useState(() => new Set(products.filter((p) => p.isSoldOut || (p.variants ?? []).some((v) => v.isSoldOut)).map((p) => p.id)));
@@ -46,7 +43,7 @@ export function SoldOutSheet({ products, onClose }: SoldOutSheetProps) {
   };
 
   return (
-    <Sheet title={t('Stok habis')} subtitle={soldOutCount > 0 ? t('{0} menu ditandai habis', soldOutCount) : t('Semua menu tersedia')} isOpen onClose={onClose} isFlush>
+    <>
       <div className="border-b border-line px-5 py-3">
         <SearchInput value={query} onChange={setQuery} placeholder={t('Cari menu…')} label={t('Cari menu untuk ditandai habis')} />
       </div>
@@ -86,6 +83,6 @@ export function SoldOutSheet({ products, onClose }: SoldOutSheetProps) {
           </ul>
         )}
       </div>
-    </Sheet>
+    </>
   );
 }

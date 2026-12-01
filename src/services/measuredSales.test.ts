@@ -96,7 +96,7 @@ describe('cart rules for measured and flexible-price lines', () => {
     add({ productId: 'p-jasa', name: 'Jasa', unitPrice: 15_000, options: [], listPrice: 10_000 }); // changed by the seller
     add({ productId: 'p-ikan', name: 'Ikan', unitPrice: 50_000, options: [], listPrice: 50_000, unit: 'kg', qty: 1.2 }); // normal price
     add({ productId: 'p-kerupuk', name: 'Kerupuk', unitPrice: 2_000, options: [] });
-    useCartStore.getState().repriceItems((line) => Math.round((line.listPrice ?? line.unitPrice) * 1.2));
+    useCartStore.getState().repriceItems((line) => ({ unitPrice: Math.round((line.listPrice ?? line.unitPrice) * 1.2) }));
     expect(useCartStore.getState().items.map((i) => [i.unitPrice, i.listPrice])).toEqual([[15_000, 12_000], [60_000, 60_000], [2_400, undefined]]);
 
     const [first] = useCartStore.getState().items;

@@ -51,7 +51,7 @@ const GROUPS = {
   Buttons: ['btnPrimary', 'btnSecondary', 'btnGhost', 'btnDanger', 'btnDangerSolid', 'btnIcon'],
   'Inputs and choices': ['inputBase', 'labelBase', 'helperText', 'option', 'fieldGrid', 'RupiahInput', 'NumberInput', 'SearchInput', 'Select', 'Switch', 'SegmentedControl', 'DateRangeControl'],
   'Pages, cards and pop-ups': ['Sheet', 'card', 'sectionTitle', 'PageHeader', 'Tabs', 'EmptyState', 'LoadingScreen', 'SidePanel', 'SettingsSection'],
-  'Status and money': ['badgeNeutral', 'badgeWarn', 'badgeBrand', 'StatusBadge', 'StatTile', 'receiptRule', 'ProductThumb'],
+  'Status and money': ['badgeNeutral', 'badgeWarn', 'badgeBrand', 'StatusBadge', 'StatTile', 'receiptRule', 'ProductThumb', 'PromoPrice'],
   Brand: ['Logo', 'LogoMark'],
 };
 /** Colour token families as Tailwind uses them: bg-brand-600, text-muted, border-line-strong ... */

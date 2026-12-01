@@ -6,6 +6,7 @@ import { formatRupiah } from '../../lib/money';
 import { isMeasured, perUnit, SALE_UNITS, UNIT_INFO } from '../../lib/quantity';
 import type { Id, Product, SalesMode } from '../../types';
 import { ProductVariantsEditor } from './ProductVariantsEditor';
+import { PromoFields } from '../../components/Promo/PromoFields';
 
 /** "Ons (100 g)" → name "Ons", hint "100 g": two short lines instead of one wrapped label. */
 const splitUnitLabel = (label: string): { name: string; hint: string } => {
@@ -117,6 +118,9 @@ export function ProductPricing({ draft, update, priceKind, onPriceKind, salesMod
           <p className={`${helperText} mt-0!`}>{profit ?? t('Harga modal dipakai untuk menghitung laba di Laporan.')}</p>
         </div>
       )}
+      <div className="mt-4 border-t border-line pt-3">
+        <PromoFields draft={draft} update={update} />
+      </div>
     </section>
   );
 }

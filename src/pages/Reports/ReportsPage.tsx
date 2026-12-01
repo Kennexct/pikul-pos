@@ -22,6 +22,7 @@ import { BreakdownTable } from './BreakdownTable';
 import { ExportSheet } from './ExportSheet';
 import { ProfitCard } from './ProfitCard';
 import { TopProducts } from './TopProducts';
+import { PromoCard } from './PromoCard';
 import { DATE_LOCALE, t } from '../../i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -144,6 +145,7 @@ export default function ReportsPage() {
             <div className="grid gap-4 xl:grid-cols-2">
               <BreakdownTable title={t('Per metode pembayaran')} description={t('Cocokkan QRIS & transfer dengan mutasi bank')} rows={report.byPaymentMethod} />
               <TopProducts products={report.products} />
+              {(s.discounts > 0 || report.promos.length > 0) && <PromoCard summary={s} promos={report.promos} />}
               <BreakdownTable title={t('Per mode penjualan')} rows={report.bySalesMode} />
               <BreakdownTable title={t('Per kasir')} rows={report.byCashier} />
             </div>
