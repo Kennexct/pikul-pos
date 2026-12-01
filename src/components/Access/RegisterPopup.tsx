@@ -47,5 +47,5 @@ export function RegisterPopup() {
     };
   }, []);
 
-  return popup ? <CampaignSheet popup={popup} onClose={() => setPopup(null)} /> : null;
+  return popup ? <CampaignSheet popup={popup} surface="register" onClose={() => setPopup(null)} /> : null;
 }

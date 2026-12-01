@@ -209,3 +209,6 @@ export const checkoutStatus = (orderId: string) => api<CheckoutResult>('GET', `/
 export const appCampaign = () => api<{ popup: CampaignPopup | null; registerPopup?: CampaignPopup | null }>('GET', '/api/public/app');
 /** Daily sales totals for this account (ADR-020). Bearer = refresh token; never rotates it. */
 export const postDailyTotals = (body: { appVersion: string; rows: unknown[] }) => api<{ ok: true; saved: number }>('POST', '/api/merchant/daily', body, true);
+/** Campaign pop-up events (ADR-035): queued on the device, sent in the background with the refresh token. */
+export const postCampaignEvents = (body: { appVersion: string; device: string; visitorId: string | null; events: unknown[] }) =>
+  api<{ ok: true; saved: number; dropped: number }>('POST', '/api/campaign-events', body, true);

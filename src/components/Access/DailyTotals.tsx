@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { APP_EVENTS, emitAppEvent } from '../../lib/appEvents';
 import { BILLING_ENABLED } from '../../services/account';
 import { sendDailyTotals } from '../../services/dailyTotals';
+import { sendCampaignEvents } from '../../services/campaignEvents';
 import { useAccessStore } from '../../store/useAccessStore';
 import { useSessionStore } from '../../store/useSessionStore';
 import { t } from '../../i18n';
@@ -36,7 +37,11 @@ export function DailyTotals() {
 
   useEffect(() => {
     if (!BILLING_ENABLED || !account || !storeId) return undefined;
-    const send = () => void sendDailyTotals(storeId);
+    // Campaign pop-up events (ADR-035) ride on the same background triggers.
+    const send = () => {
+      void sendDailyTotals(storeId);
+      void sendCampaignEvents();
+    };
     const first = window.setTimeout(send, FIRST_DELAY_MS);
     const every = window.setInterval(send, EVERY_MS);
     window.addEventListener('online', send);

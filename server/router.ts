@@ -4,6 +4,8 @@ import { adminArchiveCampaign, adminCatalog, adminMe, adminSaveCampaign, adminSa
 import { adminLogin, adminLogout } from './adminAuth';
 import { adminMerchantSummary, adminReport } from './analytics';
 import { DAILY_BODY_LIMIT, postDaily } from './daily';
+import { EVENTS_BODY_LIMIT, postCampaignEvents } from './campaignEvents';
+import { adminCampaignOverview, adminCampaignStats } from './campaignStats';
 import { syncClaim, syncDevices, syncPull, syncPush, syncRemoveDevice, syncRenameDevice, syncReplace, syncStore } from './sync';
 import { PUSH_BODY_LIMIT } from './syncCheck';
 import { RECEIPT_BODY_LIMIT } from './receiptCheck';
@@ -25,6 +27,7 @@ function bodyLimit(method: string, path: string): number {
   if (method !== 'POST') return MAX_BODY;
   if (path === '/api/admin/images') return Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 1_024;
   if (path === '/api/merchant/daily') return DAILY_BODY_LIMIT;
+  if (path === '/api/campaign-events') return EVENTS_BODY_LIMIT;
   if (path === '/api/sync/push') return PUSH_BODY_LIMIT;
   if (path === '/api/receipts/share') return RECEIPT_BODY_LIMIT;
   return MAX_BODY;
@@ -90,6 +93,10 @@ export async function route(deps: Deps, method: string, path: string, auth: stri
       return adminOverview(deps, auth);
     case 'GET /api/admin/merchants':
       return adminMerchants(deps, auth, ctx);
+    case 'POST /api/campaign-events':
+      return postCampaignEvents(deps, auth, body, ctx);
+    case 'GET /api/admin/campaigns/stats':
+      return adminCampaignOverview(deps, auth, ctx);
     case 'POST /api/merchant/daily':
       return postDaily(deps, auth, body);
     case 'GET /api/sync/store':
@@ -160,5 +167,7 @@ export async function route(deps: Deps, method: string, path: string, auth: stri
     if (c[2] === '/archive') return adminArchiveCampaign(deps, auth, id);
     return adminSaveCampaign(deps, auth, id, body);
   }
+  const cs = new RegExp(`^GET /api/admin/campaigns/${UUID}/stats$`).exec(key);
+  if (cs?.[1]) return adminCampaignStats(deps, auth, cs[1], ctx);
   return { status: 404, body: { error: 'not_found' } };
 }

@@ -3,6 +3,8 @@
  * the live campaign pop-up. Everything is built with DOM nodes and textContent — campaign text is never HTML.
  * If the API is unreachable the static cards stay as they are.
  */
+import { trackPopup } from './track';
+
 interface Offer {
   id: string;
   name: string;
@@ -141,10 +143,12 @@ function showPopup(p: Popup) {
   });
   const scrollY = document.documentElement.style.overflow;
   document.documentElement.style.overflow = 'hidden';
+  const track = trackPopup(p.id);
   let isClosing = false;
   const close = () => {
     if (isClosing) return;
     isClosing = true;
+    track.closed();
     document.removeEventListener('keydown', onKey);
     const done = () => {
       backdrop.remove();
@@ -191,7 +195,10 @@ function showPopup(p: Popup) {
     img.addEventListener('error', close);
     if (link) {
       const a = el('a', 'display: block', undefined, linkAttrs());
-      a.addEventListener('click', close);
+      a.addEventListener('click', () => {
+        track.clicked();
+        close();
+      });
       a.append(img);
       box.append(a);
     } else box.append(img);
@@ -202,7 +209,10 @@ function showPopup(p: Popup) {
     if (p.body) content.append(el('p', `margin: 0; font-size: 16px; line-height: 1.6; color: ${SOFT}; white-space: pre-line`, p.body));
     if (link) {
       const cta = el('a', `display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 8px; padding: 0 22px; border-radius: 10px; font-size: 16px; font-weight: 700; text-decoration: none; background: ${G}; color: #fff`, p.ctaLabel || 'Lihat promo', linkAttrs());
-      cta.addEventListener('click', close);
+      cta.addEventListener('click', () => {
+        track.clicked();
+        close();
+      });
       content.append(cta);
     }
     box.append(x, content);
