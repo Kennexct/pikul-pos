@@ -1,3 +1,4 @@
+import type { CampaignEventRepo } from './campaignEventTypes';
 import type { AdminRepo } from './adminTypes';
 import type { CheckoutRepo } from './checkoutTypes';
 import type { Midtrans } from './midtrans';
@@ -101,7 +102,7 @@ export interface RefreshToken {
   expiresAt: number;
 }
 
-export interface Repo extends AdminRepo, SyncRepo, ReceiptRepo, CheckoutRepo {
+export interface Repo extends AdminRepo, SyncRepo, ReceiptRepo, CheckoutRepo, CampaignEventRepo {
   findAccountByEmail(email: string): Promise<Account | null>;
   findAccountById(id: string): Promise<Account | null>;
   /** Inserts; returns false when the email is taken. */

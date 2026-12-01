@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from 'dexie';
 import { uuidv7 } from '../lib/id';
 import type {
   AuditEvent,
+  CampaignEventRow,
   Category,
   Customer,
   DayClosing,
@@ -43,6 +44,7 @@ export class LocalDb extends Dexie {
   dayClosings!: EntityTable<DayClosing, 'id'>;
   receiptShares!: EntityTable<ReceiptShareRow, 'orderId'>;
   receiptEmails!: EntityTable<ReceiptEmailRow, 'seq'>;
+  campaignEvents!: EntityTable<CampaignEventRow, 'id'>;
 
   constructor() {
     // Legacy database name, frozen (ADR-016): renaming it would orphan every sale on the device.
@@ -105,6 +107,8 @@ export class LocalDb extends Dexie {
       receiptShares: 'orderId, &token',
       receiptEmails: '++seq, orderId',
     });
+    // ADR-037: campaign pop-up views, clicks and closes waiting to be sent (device-only, not backed up).
+    this.version(7).stores({ campaignEvents: 'id, at' });
   }
 }
 

@@ -1,11 +1,14 @@
 import { ExternalLink } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { appCampaign, BILLING_ENABLED, type CampaignPopup as Popup } from '../../services/account';
 import { useAccessStore } from '../../store/useAccessStore';
 import { cacheRegisterPopup } from '../../services/registerPopup';
+import { recordCampaignEvent } from '../../services/campaignEvents';
+import type { CampaignEventRow } from '../../types';
 import { t } from '../../i18n';
 import { btnPrimary } from '../ui/styles';
 import { Sheet } from '../ui/Sheet';
+import { BannerDialog } from './BannerDialog';
 
 const SEEN_KEY = 'kk.campaignsSeen';
 
@@ -29,7 +32,7 @@ function markSeen(account: string, id: string) {
 }
 
 /** Opens a campaign link: app paths stay in the tab, everything else opens a new one. */
-function openLink(url: string) {
+function openUrl(url: string) {
   if (url.startsWith('/')) window.location.assign(url);
   else window.open(url, '_blank', 'noopener,noreferrer');
 }
@@ -61,17 +64,76 @@ export function CampaignPopup() {
     };
   }, [account]);
 
-  return popup ? <CampaignSheet popup={popup} onClose={() => setPopup(null)} /> : null;
+  return popup ? <CampaignSheet popup={popup} surface="app" onClose={() => setPopup(null)} /> : null;
 }
 
-/** The banner sheet shared by the account pop-up and the register pop-up. Clickable only when it has a link. */
-export function CampaignSheet({ popup, onClose }: { popup: Popup; onClose: () => void }) {
-  const close = onClose;
+/** Pop-up is on screen this long before it counts as a view (ADR-037). */
+export const VIEW_AFTER_MS = 1_000;
+
+/**
+ * Counts one view (after a second on screen, or at once on a click), the click, and a close without a click.
+ * Only queues to IndexedDB; sending happens in the background.
+ */
+function useCampaignTracking(campaignId: string, surface: CampaignEventRow['surface']) {
+  const state = useRef({ viewed: false, clicked: false, closed: false });
+  const view = () => {
+    if (state.current.viewed) return;
+    state.current.viewed = true;
+    void recordCampaignEvent(campaignId, surface, 'impression');
+  };
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState !== 'hidden') view();
+    }, VIEW_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return {
+    clicked() {
+      if (state.current.clicked) return;
+      view();
+      state.current.clicked = true;
+      void recordCampaignEvent(campaignId, surface, 'click');
+    },
+    closed() {
+      if (state.current.closed || state.current.clicked) return;
+      state.current.closed = true;
+      if (state.current.viewed) void recordCampaignEvent(campaignId, surface, 'dismiss');
+    },
+  };
+}
+
+/**
+ * The pop-up shared by the account pop-up and the register pop-up. With a banner image it shows the banner alone,
+ * large and uncropped (clickable when it has a link); without one it falls back to the title, text and button.
+ */
+export function CampaignSheet({ popup, surface, onClose }: { popup: Popup; surface: CampaignEventRow['surface']; onClose: () => void }) {
+  const [isImageBroken, setIsImageBroken] = useState(false);
+  const track = useCampaignTracking(popup.id, surface);
+  const close = () => {
+    track.closed();
+    onClose();
+  };
+  const openLink = (url: string) => {
+    track.clicked();
+    openUrl(url);
+  };
   const go = () => {
     if (popup.linkUrl) openLink(popup.linkUrl);
     close();
   };
-  const image = popup.imageUrl && <img src={popup.imageUrl} alt={popup.title} className="block h-auto w-full rounded-lg" />;
+
+  if (popup.imageUrl && !isImageBroken) {
+    const link = popup.linkUrl;
+    return (
+      <BannerDialog
+        title={popup.title}
+        imageUrl={popup.imageUrl}
+        onOpen={link ? () => openLink(link) : undefined}
+        onClose={close}
+        onError={() => setIsImageBroken(true)}
+      />
+    );
+  }
 
   return (
     <Sheet
@@ -87,15 +149,7 @@ export function CampaignSheet({ popup, onClose }: { popup: Popup; onClose: () =>
         ) : undefined
       }
     >
-      {image &&
-        (popup.linkUrl ? (
-          <button type="button" onClick={go} className="block w-full" aria-label={popup.ctaLabel || popup.title}>
-            {image}
-          </button>
-        ) : (
-          image
-        ))}
-      {popup.body && <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-ink-soft">{popup.body}</p>}
+      {popup.body && <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink-soft">{popup.body}</p>}
     </Sheet>
   );
 }

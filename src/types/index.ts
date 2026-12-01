@@ -385,3 +385,12 @@ export type SyncTable = (typeof SYNC_TABLES)[number];
 export type { ReceiptEmailRow, ReceiptShareRow } from './receiptRows';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+
+/** A campaign pop-up view, click or close waiting to be sent to Pikul (ADR-037). Device-only, never backed up. */
+export interface CampaignEventRow {
+  id: Id; // UUIDv7, so a resent batch never counts twice
+  campaignId: string;
+  surface: 'landing' | 'app' | 'register';
+  kind: 'impression' | 'click' | 'dismiss';
+  at: number;
+}

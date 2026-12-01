@@ -27,6 +27,8 @@ Time needed: about 30 minutes. You need: a GitHub account with the `Kennexct/pik
 >
 > **Upgrading to v0.19 (device sync)?** Run `db/migrations/005_device_sync.sql` (or the whole `neon-setup.sql`) **before** deploying v0.19. It only adds three tables (`account_store`, `sync_records`, `sync_devices`) and one sequence.
 
+> **Upgrading to v0.28 (campaign results)?** Run `db/migrations/010_campaign_events.sql` (or the whole `neon-setup.sql`) **before** deploying v0.28. It adds `campaign_events` and `visitor_accounts`. Without it the app and the landing page get errors when they report pop-up views (selling is not affected) and Admin → Kampanye cannot load results. Raw events can be trimmed any time with `delete from campaign_events where at < now() - interval '13 months';`.
+
 > **Upgrading to v0.25 (Midtrans payment, launch prices)?** Run `db/migrations/009_midtrans_checkout.sql` (or the whole `neon-setup.sql`) **before** deploying v0.25. It adds the `checkouts` table, sets Bulanan to Rp75.000 and Tahunan to Rp650.000 (only where they still hold the old Rp49.000 / Rp490.000 placeholders) and adds the 6 Bulan plan (Rp390.000). Without it every "Bayar" press fails with a server error.
 
 > **Upgrading to v0.24 (sign-up in steps)?** Run `db/migrations/008_signup_steps.sql` (or the whole `neon-setup.sql`) **before** deploying v0.24. It adds `accounts.address`, `accounts.contact_edited_at`, the `app_settings` table, and lets a trial change be negative. Without it new sign-ups fail with a server error.

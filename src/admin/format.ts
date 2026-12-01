@@ -15,6 +15,9 @@ const pctFmt = new Intl.NumberFormat(DATE_LOCALE, { style: 'percent', maximumFra
 export const rp = formatRupiah;
 export const num = (n: number) => numFmt.format(n);
 export const pct = (part: number, whole: number) => (whole > 0 ? pctFmt.format(part / whole) : '–');
+const pct1Fmt = new Intl.NumberFormat(DATE_LOCALE, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** One decimal, for click rates ("4,9%"). */
+export const pct1 = (part: number, whole: number) => (whole > 0 ? pct1Fmt.format(part / whole) : '–');
 export const fmtDate = (ms: number) => dateFmt.format(ms);
 export const fmtDateTime = (ms: number) => dateTimeFmt.format(ms);
 /** YYYY-MM-DD → "21 Nov". */

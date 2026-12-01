@@ -1,5 +1,16 @@
 # Status
 
+## Campaign results: views, clicks, closes, payments (v0.28.0) — Merged (PR #32, 2026-12-01)
+Branch `claude/project-thread-17m80w` from `main` `b728553`. Kenny: "admin > campaign (revamp promo campaign flyer to enable view campaign impressions & analytic)". Plan in project files `campaign-analytics/`; Kenny chose totals only (no per-merchant list), then "go". ADR-035. Next ADR: 036.
+- [x] PR #5 (banner-only pop-up, 1:1 / 16:9 formats) brought onto current main and folded in
+- [x] Migration `010_campaign_events.sql`: `campaign_events`, `visitor_accounts`
+- [x] `POST /api/campaign-events` (app with refresh token, landing anonymous), drops bad events one by one, rate limits
+- [x] App: Dexie `campaignEvents` queue (v7, not in backups), sent on the daily-totals triggers; register pop-up offline counted later
+- [x] Landing: one beacon per visit (`src/landing/track.ts`)
+- [x] Console: period tiles + stats under each campaign; "Lihat hasil" page (tiles, per day, funnel, device, placement, CSV)
+- [x] Checks: typecheck, i18n, 361 tests, build:vercel; e2e v32 (new) on phone + tablet; SQL checked on Postgres 16
+- [x] Migration 010 confirmed on Neon (tables present) → merged after #31 and #30; version bumped to v0.28.0, ADR-035 → ADR-037, e2e v31 → v32. Next ADR: 038.
+
 ## Item discounts, price changes from Kasir, promo prices (v0.27.0) — Merged (PR #30, 2026-12-01)
 Branch `claude/project-thread-rfgetu`. Kenny: "discount per item (register page > new order section)", "sold out button > … change product price (… owner only) > staff (pin required)", "product if has promo price (… normal price strikethrough … red text promo price)". Plan doc + mockups in project files `item-discount-promo/`; receipt prints "Promo 15.000", never the normal price; Kenny: "build". ADR-035, ADR-036. Next ADR: 037.
 - [x] % button per cart line → item discount sheet (10/20/50%/Gratis, saved item promos, cashier limit + owner PIN, audit)

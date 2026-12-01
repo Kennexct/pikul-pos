@@ -90,3 +90,9 @@ Against the Vercel output with the fake Snap (`DEV_MODE=1 MIDTRANS_SERVER_KEY=de
 ```bash
 python3 e2e/v29.py http://localhost:4173 ./shots   # landing 3 paid plans + prices → sign up → Langganan "Bayar Rp390.000" → paid card, Aktif sampai, Riwayat pembayaran
 ```
+
+## v0.28: campaign results (ADR-037)
+Against the Vercel output (`DEV_MODE=1`, `ADMIN_PASSWORD` set):
+```bash
+python3 e2e/v32.py http://localhost:4173 ./shots admin-kata-sandi-panjang   # live campaign → landing click + close (beacons) → register banner offline, queued, sent once online → console card + "Lihat hasil" + CSV
+```
