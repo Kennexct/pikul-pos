@@ -1,5 +1,7 @@
 # Handoff — campaign results (2026-12-01)
 
+**Latest:** v0.29.0 on `claude/project-thread-rfgetu` (ADR-035 revised). Receipt items: `lib/receiptParts.ts` `normalUnitPrice`, `normalLineGross`, `itemDeductions` (promo saving + item discount), `savedAmount(order)` counts promo savings. Settings lock: `pages/Settings/EditLock.tsx` + `SettingsSection action`; e2e must press "Ubah <section>" before typing. Receipt action tiles: `btnTile` in `ReceiptShareActions`. Product form: `Sheet isLarge`. Next ADR: 038.
+
 **Latest:** v0.28.0 on `claude/project-thread-17m80w` (ADR-037). Server: `server/campaignEventTypes.ts`, `campaignEventRepos.ts` (Neon SQL + memory), `campaignEvents.ts` (intake), `campaignStats.ts` (`buildCampaignStats`, `buildOverview`, admin routes). App: `services/campaignEvents.ts` (queue + sender), `lib/campaignDevice.ts` (device class, `kk.visitorId`), tracking hook in `components/Access/CampaignPopup.tsx` (`CampaignSheet` now takes `surface`), sends ride on `DailyTotals.tsx` (online send waits 4 s for the token refresh). Landing: `src/landing/track.ts`. Console: `admin/CampaignsPanel.tsx` (Summary + `CampaignStatsStrip`), `admin/CampaignResults.tsx`. e2e `v32.py`. Note: `v17.py` still waits for the daily-totals notice that `wait_register` now closes (stale since v0.26). Next ADR: 038.
 
 # Handoff — item discounts, price changes, promo prices (2026-12-01)

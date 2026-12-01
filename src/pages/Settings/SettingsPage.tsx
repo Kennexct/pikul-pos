@@ -80,7 +80,7 @@ export function SettingsPage() {
           {tab === 'store' && (
             <>
               <SettingsSection title={t('Bahasa')} description={t('Bahasa aplikasi di perangkat ini. Nama produk dan data toko tidak diterjemahkan. Aplikasi dimuat ulang saat bahasa diganti.')}>
-                <LanguagePicker />
+                <LanguagePicker isCompact />
               </SettingsSection>
               <StoreSettings store={store} />
             </>

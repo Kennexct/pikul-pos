@@ -19,6 +19,9 @@ The register only had one discount for the whole order. Sellers asked for a disc
 - **Where promos are managed**: Pengaturan → "Diskon & promo" (new tab) has the saved promos (item and order, on/off, edit, soft delete) and a list of menu items with a promo price. The promo price itself is set on the product (Produk → harga) or from the register's "Stok & harga" sheet (ADR-036).
 - **Reports**: `ReportSummary` splits `itemDiscounts` and `orderDiscounts`, and `Report.promos` lists promo items with qty, revenue and saving. The card "Promo & diskon" shows only when there was one.
 
+## Revision (2026-12-02)
+Kenny: "for promo per item, i still want to show the normal price before discount, then the discount price given". So the receipt now prints every item at its normal price (add-ons included), then a "Promo -Rp…" line for a promo price, then the item discount line (a saved percent promo shows its percent: `Promo "Member" 10%`). "Anda hemat" includes promo savings. `receiptParts.itemDeductions`, `normalLineGross`. Where this differs from the receipt rule above, the revision wins. Also: the item discount sheet has no quick % buttons; "Pesanan" for saved promos is called "Total transaksi".
+
 ## Alternatives Considered
 | Alternative | Why not |
 |---|---|

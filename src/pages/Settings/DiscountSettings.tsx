@@ -75,7 +75,7 @@ export function DiscountSettings({ store, discounts, products }: { store: Store;
             </button>
           </div>
           {group('item', t('Untuk item'))}
-          {group('order', t('Untuk pesanan'))}
+          {group('order', t('Untuk total transaksi'))}
         </div>
       </SettingsSection>
 

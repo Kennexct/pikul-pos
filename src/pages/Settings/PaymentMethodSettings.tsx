@@ -10,6 +10,7 @@ import { MAX_PAYMENT_METHODS, PAYMENT_TYPE_LABEL } from '../../constants';
 import type { Id, PaymentMethod, ReferenceMode } from '../../types';
 import { AddMethodSheet } from './AddMethodSheet';
 import { ConfigItemSheet } from './ConfigItemSheet';
+import { EditButton, LockedFields } from './EditLock';
 import { METHOD_ICON } from '../../components/ui/paymentIcon';
 import { t } from '../../i18n';
 
@@ -69,6 +70,7 @@ export function PaymentMethodSettings({ storeId, methods }: { storeId: Id; metho
 
 function PaymentMethodCard({ method, isLastActive, onManage }: { method: PaymentMethod; isLastActive: boolean; onManage: () => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const [isEditing, setIsEditing] = useState(false);
   const Icon = METHOD_ICON[method.type];
   const isCash = method.type === 'cash';
 
@@ -106,24 +108,29 @@ function PaymentMethodCard({ method, isLastActive, onManage }: { method: Payment
       {method.isActive && !isCash && (
         <div className="@container/card flex flex-col gap-4 border-t border-line px-5 py-4">
           <div>
-            <p className={labelBase}>{t('Nomor referensi')}</p>
-            <SegmentedControl label={t('Referensi {0}', method.name)} options={REFERENCE_OPTIONS} value={method.referenceMode} onChange={(referenceMode) => void persist({ ...method, referenceMode })} />
-            <p className={helperText}>{t('Untuk mencocokkan dengan mutasi bank / aplikasi merchant.')}</p>
-          </div>
-          {method.referenceMode !== 'off' && (
-            <div className={fieldGrid}>
-              <div>
-                <label htmlFor={`ref-${method.id}`} className={labelBase}>{t('Label kolom referensi')}</label>
-                <input
-                  id={`ref-${method.id}`}
-                  defaultValue={method.referenceLabel}
-                  placeholder={t('No. Ref / 4 digit terakhir')}
-                  onBlur={(e) => e.target.value !== method.referenceLabel && void persist({ ...method, referenceLabel: e.target.value.trim() })}
-                  className={inputBase}
-                />
-              </div>
+            <div className="mb-1.5 flex items-center gap-3">
+              <p className={`${labelBase} mb-0! flex-1`}>{t('Nomor referensi')}</p>
+              <EditButton isEditing={isEditing} onEdit={() => setIsEditing(true)} onDone={() => setIsEditing(false)} name={t('Referensi {0}', method.name)} />
             </div>
-          )}
+            <LockedFields isEditing={isEditing}>
+              <SegmentedControl label={t('Referensi {0}', method.name)} options={REFERENCE_OPTIONS} value={method.referenceMode} onChange={(referenceMode) => void persist({ ...method, referenceMode })} />
+              <p className={helperText}>{t('Untuk mencocokkan dengan mutasi bank / aplikasi merchant.')}</p>
+              {method.referenceMode !== 'off' && (
+                <div className={`mt-4 ${fieldGrid}`}>
+                  <div>
+                    <label htmlFor={`ref-${method.id}`} className={labelBase}>{t('Label kolom referensi')}</label>
+                    <input
+                      id={`ref-${method.id}`}
+                      defaultValue={method.referenceLabel}
+                      placeholder={t('No. Ref / 4 digit terakhir')}
+                      onBlur={(e) => e.target.value !== method.referenceLabel && void persist({ ...method, referenceLabel: e.target.value.trim() })}
+                      className={inputBase}
+                    />
+                  </div>
+                </div>
+              )}
+            </LockedFields>
+          </div>
 
           {method.type === 'qris' && (
             <div>

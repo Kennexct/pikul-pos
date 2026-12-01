@@ -2,10 +2,9 @@ import { REFUND_REASON_LABEL } from '../constants';
 import { DATE_LOCALE, lang, t } from '../i18n';
 import type { Order, Refund, Store } from '../types';
 import { formatRupiah } from './money';
-import { lineGross } from './pricing';
 import { formatQuantity } from './quantity';
 import { totalRefunded } from './refunds';
-import { discountRows, itemDiscountLine, savedAmount, unitPriceText } from './receiptParts';
+import { discountRows, itemDeductions, normalLineGross, normalUnitPrice, savedAmount } from './receiptParts';
 
 /**
  * The receipt as rows of formatted text (ADR-028). One source for the PNG drawn on the device and for the copy
@@ -53,9 +52,8 @@ export function buildReceiptDoc(order: Order, store: Store, cashierName: string,
     add('item', item.nameSnapshot);
     if (item.options.length > 0) add('sub', `+ ${item.options.map((o) => o.name).join(', ')}`);
     if (item.note) add('sub', `» ${item.note}`);
-    add('sub', `${formatQuantity(item.qty, item.unit)} × ${unitPriceText(item)}`, formatRupiah(lineGross(item)));
-    const discount = itemDiscountLine(item);
-    if (discount) add('sub', discount.label, `-${formatRupiah(discount.amount)}`);
+    add('sub', `${formatQuantity(item.qty, item.unit)} × ${formatRupiah(normalUnitPrice(item))}`, formatRupiah(normalLineGross(item)));
+    for (const row of itemDeductions(item)) add('sub', row.label, `-${formatRupiah(row.amount)}`);
   }
 
   add('rule', '');

@@ -30,7 +30,6 @@ const TYPE_OPTIONS = [
   { value: 'percent', label: t('Persen (%)') },
   { value: 'fixed', label: t('Nominal (Rp)') },
 ] as const;
-const QUICK_PERCENTS = [10, 20, 50, 100] as const;
 
 /** Order or item discount: pick a saved promo (no limit, the owner set it up) or enter an ad-hoc % / Rp amount. */
 export function DiscountSheet({ scope, itemName, presets, current, maxPercent, baseAmount, onRequestOverride, onApply, onClose }: DiscountSheetProps) {
@@ -120,15 +119,6 @@ export function DiscountSheet({ scope, itemName, presets, current, maxPercent, b
             <RupiahInput id="discount-value" value={value} onChange={setValue} />
           )}
         </div>
-        {isItem && type === 'percent' && (
-          <div className="mt-2 grid grid-cols-4 gap-2">
-            {QUICK_PERCENTS.map((p) => (
-              <button key={p} type="button" aria-pressed={value === p} onClick={() => setValue(p)} className={`${option(value === p)} num h-11 justify-center!`}>
-                {p === PERCENT_MAX ? t('Gratis') : `${p}%`}
-              </button>
-            ))}
-          </div>
-        )}
         {preview !== null && (
           <dl className="mt-3 flex flex-col gap-0.5 rounded-lg bg-subtle px-3 py-2.5 text-[14px]">
             <div className="flex justify-between"><dt className="text-muted">{isItem ? t('Harga item') : t('Total sebelum diskon')}</dt><dd className="num">{formatRupiah(baseAmount)}</dd></div>

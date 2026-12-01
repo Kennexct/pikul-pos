@@ -3,7 +3,7 @@ import { ReceiptShareActions } from '../../components/Receipt/ReceiptShareAction
 import { ReceiptView } from '../../components/Receipt/ReceiptView';
 import { Sheet } from '../../components/ui/Sheet';
 import { StatusBadge } from '../../components/ui/StatusBadge';
-import { btnDanger, btnSecondary } from '../../components/ui/styles';
+import { btnDangerSm, btnSecondarySm } from '../../components/ui/styles';
 import { useCustomer } from '../../hooks/useCustomers';
 import { formatRupiah } from '../../lib/money';
 import { totalRefunded } from '../../lib/refunds';
@@ -50,12 +50,12 @@ export function OrderDetailSheet(props: OrderDetailSheetProps) {
           <ReceiptShareActions order={order} store={store} cashierName={cashierName} refunds={refunds} customer={customer} printLabel={t('Cetak ulang')} />
           {isAnyActionable && (
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" disabled={!canAct(refundEligibility)} onClick={onRefund} className={btnSecondary}>
-                <Undo2 aria-hidden size={18} /> {t('Refund')}
+              <button type="button" disabled={!canAct(refundEligibility)} onClick={onRefund} className={btnSecondarySm}>
+                <Undo2 aria-hidden size={16} /> {t('Refund')}
                 {needsPin(refundEligibility) && <Lock aria-label={t('butuh PIN pemilik')} size={14} className="text-faint" />}
               </button>
-              <button type="button" disabled={!canAct(voidEligibility)} onClick={onVoid} className={btnDanger}>
-                <Ban aria-hidden size={18} /> {t('Void')}
+              <button type="button" disabled={!canAct(voidEligibility)} onClick={onVoid} className={btnDangerSm}>
+                <Ban aria-hidden size={16} /> {t('Void')}
                 {needsPin(voidEligibility) && <Lock aria-label={t('butuh PIN pemilik')} size={14} />}
               </button>
             </div>

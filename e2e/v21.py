@@ -39,6 +39,7 @@ def merchant(browser, name, viewport, is_mobile, email, old, new):
     page.get_by_role('heading', name='Daftar akun Pikul').wait_for()
     sign_up(page, email, store=old, phone='0812 3456 7890', city='Bandung')
     page.goto(APP + '/pengaturan?tab=store')
+    page.get_by_role('button', name='Ubah Profil toko').click()  # fields are locked until Ubah
     page.get_by_label('Nama toko').fill(new)
     page.get_by_label('No. HP / WhatsApp').fill(NEW_PHONE)
     page.get_by_label('Alamat').fill(NEW_ADDRESS)

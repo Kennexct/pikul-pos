@@ -1,5 +1,19 @@
 # Status
 
+## Feedback round 2 on promos, receipts, settings, products (v0.29.0) — In review (2026-12-02)
+Branch `claude/project-thread-rfgetu` from `main` `c7b5707`. Kenny's 10 notes after v0.27.0, then "build it". ADR-035 revised.
+- [x] Ubah harga: variants show as before; "Atur harga promo" under a variant opens its promo field right there, "Hapus promo" closes it (`PromoPriceField`, `PromoDates`)
+- [x] Receipt actions (Pembayaran berhasil + Riwayat): one row of small icon tiles (`btnTile`); Refund/Void 44px
+- [x] Item discount sheet: no quick % buttons
+- [x] Saved promo "Pesanan" → "Total transaksi"
+- [x] Settings fields locked until "Ubah" (`EditLock.tsx`): shop profile, receipt, tax & service, cashier rules, payment reference, sales-mode price rule
+- [x] Language switch smaller (compact, 44px)
+- [x] Products / add-ons / categories: pencil edit button instead of ">"
+- [x] Product form almost full screen on tablet/laptop (`Sheet isLarge`)
+- [x] Receipt: normal price, then "Promo -Rp…", then the item discount (`Promo "Member" 10%`); "Anda hemat" includes promo
+- [x] Checks: typecheck, i18n, tests, build; e2e v31 on phone + tablet (now also locked settings, Riwayat receipt, product pencil); v19/v21 updated to press "Ubah" (not run: need the server)
+- [ ] Kenny: review the PR and merge
+
 ## Campaign results: views, clicks, closes, payments (v0.28.0) — Merged (PR #32, 2026-12-01)
 Branch `claude/project-thread-17m80w` from `main` `b728553`. Kenny: "admin > campaign (revamp promo campaign flyer to enable view campaign impressions & analytic)". Plan in project files `campaign-analytics/`; Kenny chose totals only (no per-merchant list), then "go". ADR-035. Next ADR: 036.
 - [x] PR #5 (banner-only pop-up, 1:1 / 16:9 formats) brought onto current main and folded in

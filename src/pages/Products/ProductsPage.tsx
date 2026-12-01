@@ -1,4 +1,4 @@
-import { ChevronRight, ChevronsDownUp, ChevronsUpDown, PackageOpen, Plus } from 'lucide-react';
+import { ChevronsDownUp, ChevronsUpDown, PackageOpen, Pencil, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { PageHeader } from '../../components/Layout/PageHeader';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -158,7 +158,7 @@ export function ProductsPage() {
                       {g.options.map((o) => (o.priceDelta ? `${o.name} +${formatRupiah(o.priceDelta)}` : o.name)).join(' · ')}
                     </span>
                   </span>
-                  <ChevronRight aria-hidden size={18} className="text-faint" />
+                  <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-soft"><Pencil size={16} /></span>
                 </button>
               </li>
             ))}

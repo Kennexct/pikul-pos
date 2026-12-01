@@ -1,9 +1,8 @@
 import type { Order, Store } from '../types';
 import { formatRupiah } from './money';
 import { t } from '../i18n';
-import { lineGross } from './pricing';
 import { formatQuantity, isMeasured } from './quantity';
-import { discountRows, itemDiscountLine, savedAmount, unitPriceText } from './receiptParts';
+import { discountRows, itemDeductions, normalLineGross, savedAmount } from './receiptParts';
 
 const DIVIDER = '--------------------------------';
 
@@ -19,10 +18,8 @@ export function buildReceiptText(order: Order, store: Pick<Store, 'name' | 'addr
 
   for (const item of order.items) {
     const quantity = isMeasured(item.unit) ? formatQuantity(item.qty, item.unit) : `${item.qty}x`;
-    lines.push(`${quantity} ${item.nameSnapshot}  ${formatRupiah(lineGross(item))}`);
-    if (item.promoFrom !== undefined) lines.push(`   ${unitPriceText(item)}`);
-    const discount = itemDiscountLine(item);
-    if (discount) lines.push(`   ${discount.label}  -${formatRupiah(discount.amount)}`);
+    lines.push(`${quantity} ${item.nameSnapshot}  ${formatRupiah(normalLineGross(item))}`);
+    for (const row of itemDeductions(item)) lines.push(`   ${row.label}  -${formatRupiah(row.amount)}`);
     if (item.options.length > 0) lines.push(`   ${item.options.map((o) => o.name).join(', ')}`);
     if (item.note) lines.push(t('   Catatan: {0}', item.note));
   }

@@ -2,7 +2,7 @@
 Owner sets a PIN, adds cashier Dika and a saved item promo "Member 10%" in Pengaturan → Diskon & promo, puts Mie Ayam on
 promo from Kasir → Stok & harga → Ubah harga. As Dika: Ubah harga asks the owner PIN once, then Bakso Urat goes up.
 Sale: Mie Ayam on promo, Bakso Urat with "Member", Kerupuk free (over the cashier limit → owner PIN). The receipt shows
-"Promo Rp10.000" (no normal price), the item discount lines and "Anda hemat"; the audit log holds both approvals.
+the normal price with a "Promo" saving line, the item discount lines and "Anda hemat"; the audit log holds both approvals.
 Usage: python3 e2e/v31.py http://localhost:4173/app OUT   (build without VITE_PASS_PUBLIC_JWK, `npx vite preview`)"""
 import os
 import re
@@ -52,6 +52,16 @@ def enter_pin(page, label, pin):
     for digit in pin:
         pad.get_by_role('button', name=digit, exact=True).click()
     pad.get_by_role('button', name='OK').click()
+
+
+def maybe_pin(page):
+    """Enter the owner PIN when the page shows the PIN gate (a reload re-locks owner mode)."""
+    pad = page.get_by_role('group', name='PIN pemilik')
+    try:
+        pad.wait_for(timeout=2500)
+    except Exception:  # noqa: BLE001 - no gate on this page
+        return
+    enter_pin(page, 'PIN pemilik', '1234')
 
 
 def open_register(page):
@@ -176,7 +186,8 @@ def flow(page, name, is_mobile):
     disc.get_by_role('button', name=re.compile('^Member')).click()
     page.get_by_role('button', name='Diskon Kerupuk').locator('visible=true').click()
     disc = sheet(page, 'Diskon item')
-    disc.get_by_role('button', name='Gratis', exact=True).click()
+    disc.locator('#discount-value').fill('100')
+    assert disc.get_by_role('button', name='50%').count() == 0  # no quick buttons (Kenny, 2026-12-02)
     shot(page, f'{name}-p6-item-discount-sheet')
     disc.get_by_role('button', name='Setujui dengan PIN pemilik').click()
     enter_pin(page, 'PIN pemilik', '1234')
@@ -190,9 +201,9 @@ def flow(page, name, is_mobile):
     page.get_by_role('button', name='Selesaikan pembayaran').click()
     receipt = page.locator('.receipt')
     receipt.wait_for()
-    expect(receipt).to_contain_text(re.compile(r'1 × Promo Rp\s?10\.000'))
-    expect(receipt).not_to_contain_text('13.000')
-    expect(receipt).to_contain_text('Promo "Member"')
+    expect(receipt).to_contain_text(re.compile(r'1 × Rp\s?13\.000'))
+    expect(receipt).to_contain_text(re.compile(r'Promo\s*-Rp\s?3\.000'))
+    expect(receipt).to_contain_text('Promo "Member" 10%')
     expect(receipt).to_contain_text('Gratis')
     expect(receipt).to_contain_text('Diskon item')
     expect(receipt).to_contain_text('Anda hemat')
@@ -221,6 +232,27 @@ def flow(page, name, is_mobile):
     page.get_by_role('heading', name='Promo & diskon').wait_for()
     page.get_by_role('heading', name='Promo & diskon').scroll_into_view_if_needed()
     shot(page, f'{name}-p10-report-promo')
+
+    # 7. Feedback round 2: settings locked until "Ubah", small receipt actions in Riwayat, pencil on product rows.
+    page.goto(BASE + '/pengaturan?tab=store')
+    maybe_pin(page)
+    assert page.get_by_label('Nama toko').is_disabled(), 'shop profile is locked'
+    shot(page, f'{name}-p11-settings-locked')
+    page.get_by_role('button', name='Ubah Profil toko').click()
+    assert page.get_by_label('Nama toko').is_enabled(), 'Ubah unlocks the shop profile'
+    page.get_by_role('button', name='Selesai mengubah Profil toko').click()
+    assert page.get_by_label('Nama toko').is_disabled(), 'Selesai locks it again'
+    page.goto(BASE + '/riwayat')
+    maybe_pin(page)
+    page.get_by_role('button', name=re.compile('INV-')).locator('visible=true').first.click()
+    detail = page.get_by_role('dialog').last
+    detail.get_by_role('button', name='Cetak ulang').wait_for()
+    shot(page, f'{name}-p12-history-receipt')
+    page.keyboard.press('Escape')
+    page.goto(BASE + '/produk')
+    maybe_pin(page)
+    page.get_by_role('button', name=re.compile('Mie Ayam')).first.wait_for()
+    shot(page, f'{name}-p13-products-pencil')
 
 
 with sync_playwright() as p:

@@ -2,9 +2,8 @@ import { formatRupiah } from '../../lib/money';
 import { REFUND_REASON_LABEL } from '../../constants';
 import type { Order, Refund, Store } from '../../types';
 import { DATE_LOCALE, t } from '../../i18n';
-import { lineGross } from '../../lib/pricing';
 import { formatQuantity } from '../../lib/quantity';
-import { discountRows, itemDiscountLine, savedAmount, unitPriceText } from '../../lib/receiptParts';
+import { discountRows, itemDeductions, normalLineGross, normalUnitPrice, savedAmount } from '../../lib/receiptParts';
 
 interface ReceiptViewProps {
   order: Order;
@@ -50,15 +49,15 @@ export function ReceiptView({ order, store, cashierName, refunds = [] }: Receipt
             {item.options.length > 0 && <p className="pl-2 text-muted">+ {item.options.map((o) => o.name).join(', ')}</p>}
             {item.note && <p className="pl-2 text-muted">» {item.note}</p>}
             <p className="flex justify-between pl-2">
-              <span>{formatQuantity(item.qty, item.unit)} × {unitPriceText(item)}</span>
-              <span>{formatRupiah(lineGross(item))}</span>
+              <span>{formatQuantity(item.qty, item.unit)} × {formatRupiah(normalUnitPrice(item))}</span>
+              <span>{formatRupiah(normalLineGross(item))}</span>
             </p>
-            {itemDiscountLine(item) && (
-              <p className="flex justify-between pl-2">
-                <span>{itemDiscountLine(item)?.label}</span>
-                <span>-{formatRupiah(itemDiscountLine(item)?.amount ?? 0)}</span>
+            {itemDeductions(item).map((row) => (
+              <p key={row.label} className="flex justify-between pl-2">
+                <span>{row.label}</span>
+                <span>-{formatRupiah(row.amount)}</span>
               </p>
-            )}
+            ))}
           </li>
         ))}
       </ul>

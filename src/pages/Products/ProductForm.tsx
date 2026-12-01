@@ -131,7 +131,7 @@ export function ProductForm({ product, catalog, storeId, onClose, isWeightSaleEn
       title={product ? t('Ubah produk') : t('Produk baru')}
       subtitle={product ? product.name : added > 0 ? t('{0} produk ditambahkan', added) : t('Tambahkan menu ke kasir')}
       isOpen
-      isWide
+      isLarge
       onClose={onClose}
       footer={
         product ? (
@@ -151,7 +151,7 @@ export function ProductForm({ product, catalog, storeId, onClose, isWeightSaleEn
       }
     >
       <ProductPhotoInput update={update} />
-      <div key={round} className="grid gap-6 md:grid-cols-[176px_1fr]">
+      <div key={round} className="grid gap-6 md:grid-cols-[176px_1fr] lg:grid-cols-[220px_1fr] lg:gap-8">
         <ProductPreview draft={draft} update={update} priceLabel={priceLabel} />
         <div className="flex min-w-0 flex-col gap-5">
           <ProductBasics
