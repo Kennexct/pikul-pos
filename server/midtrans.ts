@@ -48,8 +48,14 @@ export function paymentKind(type: string | null): PaymentKind {
 /** Sandbox keys start with "SB-"; anything else talks to production. */
 export const isProductionKey = (serverKey: string) => !serverKey.startsWith('SB-');
 
-export function midtransClient(serverKey: string, fetchFn: typeof fetch = fetch): Midtrans {
-  const production = isProductionKey(serverKey);
+/** MIDTRANS_ENV=sandbox|production wins; otherwise the key prefix decides (newer generated keys may lack "SB-"). */
+export function isProduction(serverKey: string, env?: string): boolean {
+  if (env === 'sandbox') return false;
+  if (env === 'production') return true;
+  return isProductionKey(serverKey);
+}
+
+export function midtransClient(serverKey: string, fetchFn: typeof fetch = fetch, production = isProductionKey(serverKey)): Midtrans {
   const snapBase = production ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com';
   const apiBase = production ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
   const headers = { Authorization: 'Basic ' + btoa(serverKey + ':'), Accept: 'application/json', 'Content-Type': 'application/json' };

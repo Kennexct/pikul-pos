@@ -4,7 +4,7 @@ import { paymentIdFor } from './billing';
 import { sha512 } from './crypto';
 import { memoryRepo } from './memoryRepo';
 import type { Midtrans, MidtransStatus, SnapRequest } from './midtrans';
-import { paymentKind, isProductionKey } from './midtrans';
+import { paymentKind, isProduction, isProductionKey } from './midtrans';
 import { passSigner } from './pass';
 import { route } from './router';
 import { signUpOrIn } from './testSignup';
@@ -196,6 +196,9 @@ describe('Midtrans checkout (ADR-031)', () => {
     expect([paymentKind('qris'), paymentKind('shopeepay'), paymentKind('bank_transfer'), paymentKind('credit_card'), paymentKind(null)]).toEqual(['qris', 'ewallet', 'transfer', 'other', 'other']);
     expect(isProductionKey('SB-Mid-server-abc')).toBe(false);
     expect(isProductionKey('Mid-server-abc')).toBe(true);
+    expect(isProduction('Mid-server-abc', 'sandbox')).toBe(false);
+    expect(isProduction('SB-Mid-server-abc', 'production')).toBe(true);
+    expect(isProduction('Mid-server-abc', undefined)).toBe(true);
   });
 });
 
