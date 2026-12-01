@@ -149,7 +149,7 @@ describe('merchant list, payments and overview', () => {
     expect((await list('filter=trial')).rows.map((r) => r.email)).toEqual(['dika@gorengan.id']);
     expect((await list('q=KOPI')).total).toBe(1);
     expect((await list('plan=yearly')).total).toBe(1);
-    expect(Object.fromEntries((await list('')).plans.map((p) => [p.key, p.count]))).toEqual({ trial: 1, monthly: 0, yearly: 1, expired: 1 });
+    expect(Object.fromEntries((await list('')).plans.map((p) => [p.key, p.count]))).toEqual({ trial: 1, monthly: 0, semester: 0, yearly: 1, expired: 1 });
   });
 
   it('shows the shop profile the merchant last saved in the app, not the sign-up details', async () => {

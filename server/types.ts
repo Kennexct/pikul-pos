@@ -1,4 +1,6 @@
 import type { AdminRepo } from './adminTypes';
+import type { CheckoutRepo } from './checkoutTypes';
+import type { Midtrans } from './midtrans';
 import type { ReceiptRepo } from './receiptTypes';
 import type { SyncRepo } from './syncTypes';
 
@@ -65,7 +67,7 @@ export interface Account {
   googleSub: string | null;
   createdAt: number;
   trialEndsAt: number;
-  paidUntil: number | null; // entitlement beyond the trial; no payment provider sets it yet
+  paidUntil: number | null; // entitlement beyond the trial: payments ledger, manual or Midtrans (ADR-031)
   /** Sign-up profile (ADR-023). Empty on accounts made before v0.18. */
   ownerName?: string;
   storeName?: string;
@@ -99,7 +101,7 @@ export interface RefreshToken {
   expiresAt: number;
 }
 
-export interface Repo extends AdminRepo, SyncRepo, ReceiptRepo {
+export interface Repo extends AdminRepo, SyncRepo, ReceiptRepo, CheckoutRepo {
   findAccountByEmail(email: string): Promise<Account | null>;
   findAccountById(id: string): Promise<Account | null>;
   /** Inserts; returns false when the email is taken. */
@@ -172,6 +174,8 @@ export interface Deps {
   emailEnabled: boolean;
   /** ADMIN_PASSWORD (ADR-020). Null or shorter than 12 characters = console closed. */
   adminPassword: string | null;
+  /** MIDTRANS_SERVER_KEY set (ADR-031). Absent or null = online payment off; the app shows the plans only. */
+  midtrans?: Midtrans | null;
 }
 
 /** Per-request facts the router needs besides the body. */

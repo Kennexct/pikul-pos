@@ -72,6 +72,9 @@ const svg = (path: string, stroke: string, size = 18) => {
   return s;
 };
 
+/** "/ bulan", "/ 6 bulan", "/ tahun", else "/ N hari" (same rule as the app's planPeriod). */
+const period = (days: number) => (days === 30 || days === 31 ? '/ bulan' : days >= 180 && days <= 183 ? '/ 6 bulan' : days === 365 || days === 366 ? '/ tahun' : `/ ${days} hari`);
+
 /** Same look as plan_card() in scripts/landing/build.py. */
 function planCard(o: Offer): HTMLElement {
   const card = el('div', 'background: #fff; border: 1px solid #e3e8e5; border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 18px', undefined, { 'data-plan-card': o.id });
@@ -82,7 +85,7 @@ function planCard(o: Offer): HTMLElement {
   if (badge) head.append(el('span', `padding: 4px 10px; border-radius: 999px; ${promo ? 'background: #e7f4ee; color: #075c44' : 'background: #f1f4f2; color: #3d4a44'}; font-size: 13px; font-weight: 700`, badge));
   const price = el('p', 'margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap');
   if (promo) price.append(el('s', `font-size: 18px; font-weight: 600; color: ${MUTED}`, rupiah(o.regularAmount)));
-  price.append(el('span', `font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: ${INK}`, rupiah(o.amount)), el('span', `font-size: 15px; color: ${MUTED}`, `/ ${o.days} hari`));
+  price.append(el('span', `font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: ${INK}`, rupiah(o.amount)), el('span', `font-size: 15px; color: ${MUTED}`, period(o.days)));
   card.append(head, price);
   if (promo && o.promoEndsAt !== null) card.append(el('p', `margin: -8px 0 0; font-size: 14px; font-weight: 700; color: ${G}`, `Harga promo sampai ${date(o.promoEndsAt)}`));
   if (o.note) card.append(el('p', `margin: 0; font-size: 15px; line-height: 1.6; color: ${SOFT}`, o.note));
