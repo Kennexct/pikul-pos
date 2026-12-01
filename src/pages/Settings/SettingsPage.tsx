@@ -1,4 +1,4 @@
-import { CreditCard, HardDriveDownload, QrCode, RefreshCw, Store, Tags, Users } from 'lucide-react';
+import { BadgePercent, CreditCard, HardDriveDownload, QrCode, RefreshCw, Store, Tags, Users } from 'lucide-react';
 import { useState } from 'react';
 import { SidePanel, sideItem, useSubNavCollapsed } from '../../components/Layout/SidePanel';
 import { useSearchParams } from 'react-router-dom';
@@ -11,6 +11,7 @@ import { BackupSettings } from './BackupSettings';
 import { SubscriptionSettings } from './SubscriptionSettings';
 import { BILLING_ENABLED } from '../../services/account';
 import { PaymentMethodSettings } from './PaymentMethodSettings';
+import { DiscountSettings } from './DiscountSettings';
 import { SalesModeSettings } from './SalesModeSettings';
 import { StaffSettings } from './StaffSettings';
 import { SettingsSection } from './SettingsSection';
@@ -23,6 +24,7 @@ const ALL_TABS = [
   { value: 'subscription', label: t('Langganan'), help: undefined, icon: CreditCard },
   { value: 'store', label: t('Toko & Struk'), help: 'struk', icon: Store },
   { value: 'payments', label: t('Pembayaran::tab'), help: 'qris', icon: QrCode },
+  { value: 'discounts', label: t('Diskon & promo'), help: undefined, icon: BadgePercent },
   { value: 'modes', label: t('Mode Penjualan'), help: 'varian', icon: Tags },
   { value: 'staff', label: t('Staf & PIN'), help: 'staf', icon: Users },
   { value: 'sync', label: t('Sinkronisasi'), help: undefined, icon: RefreshCw },
@@ -64,7 +66,7 @@ export function SettingsPage() {
         })}
       </SidePanel>
       <div className="flex min-w-0 flex-1 flex-col">
-      <PageHeader title={t('Pengaturan')} description={t('Profil toko, struk, pembayaran, mode penjualan, staf, sinkronisasi, dan cadangan.')} helpTopic={TABS.find((t) => t.value === tab)?.help}>
+      <PageHeader title={t('Pengaturan')} description={t('Profil toko, struk, pembayaran, diskon & promo, mode penjualan, staf, sinkronisasi, dan cadangan.')} helpTopic={TABS.find((t) => t.value === tab)?.help}>
         {/* Phone: tabs under the title. Tablet: the sections are a list on the left, like the other sub-menus. */}
         <div className="md:hidden">
           <Tabs label={t('Bagian pengaturan')} items={TABS} value={tab} onChange={setTab} />
@@ -84,6 +86,7 @@ export function SettingsPage() {
             </>
           )}
           {tab === 'payments' && <PaymentMethodSettings storeId={store.id} methods={catalog.paymentMethods} />}
+          {tab === 'discounts' && <DiscountSettings store={store} discounts={catalog.discounts} products={catalog.products} />}
           {tab === 'modes' && (
             <>
               <SalesModeSettings storeId={store.id} modes={catalog.salesModes} />

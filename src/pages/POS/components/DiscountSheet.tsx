@@ -6,10 +6,15 @@ import { Sheet } from '../../../components/ui/Sheet';
 import { btnPrimary, btnSecondary, inputBase, labelBase, option, sectionTitle } from '../../../components/ui/styles';
 import { PERCENT_MAX } from '../../../constants';
 import { formatRupiah } from '../../../lib/money';
-import type { AppliedDiscount, Discount, DiscountType, Id } from '../../../types';
+import { discountAmount } from '../../../lib/pricing';
+import type { AppliedDiscount, Discount, DiscountScope, DiscountType, Id } from '../../../types';
 import { t } from '../../../i18n';
 
 interface DiscountSheetProps {
+  /** `item`: one cart line (ADR-035); `order`: the whole order (M6). */
+  scope: DiscountScope;
+  /** The line's name, for an item discount. */
+  itemName?: string;
   presets: Discount[];
   current: AppliedDiscount | null;
   /** Ad-hoc percent limit for this user; null = no limit (owner). */
@@ -25,9 +30,10 @@ const TYPE_OPTIONS = [
   { value: 'percent', label: t('Persen (%)') },
   { value: 'fixed', label: t('Nominal (Rp)') },
 ] as const;
+const QUICK_PERCENTS = [10, 20, 50, 100] as const;
 
-/** M6 order-level discount: pick a preset or enter an ad-hoc % / Rp amount. */
-export function DiscountSheet({ presets, current, maxPercent, baseAmount, onRequestOverride, onApply, onClose }: DiscountSheetProps) {
+/** Order or item discount: pick a saved promo (no limit, the owner set it up) or enter an ad-hoc % / Rp amount. */
+export function DiscountSheet({ scope, itemName, presets, current, maxPercent, baseAmount, onRequestOverride, onApply, onClose }: DiscountSheetProps) {
   const isCustom = current !== null && current.discountId === null;
   const [type, setType] = useState<DiscountType>(isCustom ? current.type : 'percent');
   const [value, setValue] = useState<number | null>(isCustom ? current.value : null);
@@ -36,14 +42,18 @@ export function DiscountSheet({ presets, current, maxPercent, baseAmount, onRequ
   const isOverLimit = maxPercent !== null && effectivePercent > maxPercent;
   const isBadValue = value === null || value <= 0 || (type === 'percent' && value > PERCENT_MAX);
   const isInvalid = isBadValue || isOverLimit;
+  const isItem = scope === 'item';
+  const preview = isBadValue || value === null ? null : discountAmount(baseAmount, { discountId: null, name: '', type, value });
 
   const applyPreset = (preset: Discount) =>
     onApply({ discountId: preset.id, name: preset.name, type: preset.type, value: preset.value });
 
+  const customName = (v: number) =>
+    type === 'percent' ? (v === PERCENT_MAX && isItem ? t('Gratis') : t('Diskon {0}%', v)) : t('Diskon {0}', formatRupiah(v));
+
   const applyCustom = (approvedById: Id | null = null) => {
     if (isBadValue || value === null) return;
-    const name = type === 'percent' ? t('Diskon {0}%', value) : t('Diskon {0}', formatRupiah(value));
-    onApply({ discountId: null, name, type, value, approvedById });
+    onApply({ discountId: null, name: customName(value), type, value, approvedById });
   };
 
   const applyWithOwnerPin = async () => {
@@ -53,8 +63,8 @@ export function DiscountSheet({ presets, current, maxPercent, baseAmount, onRequ
 
   return (
     <Sheet
-      title={t('Diskon pesanan')}
-      subtitle={t('Dari {0}', formatRupiah(baseAmount))}
+      title={isItem ? t('Diskon item') : t('Diskon pesanan')}
+      subtitle={isItem && itemName ? `${itemName} · ${formatRupiah(baseAmount)}` : t('Dari {0}', formatRupiah(baseAmount))}
       isOpen
       onClose={onClose}
       footer={
@@ -110,6 +120,22 @@ export function DiscountSheet({ presets, current, maxPercent, baseAmount, onRequ
             <RupiahInput id="discount-value" value={value} onChange={setValue} />
           )}
         </div>
+        {isItem && type === 'percent' && (
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            {QUICK_PERCENTS.map((p) => (
+              <button key={p} type="button" aria-pressed={value === p} onClick={() => setValue(p)} className={`${option(value === p)} num h-11 justify-center!`}>
+                {p === PERCENT_MAX ? t('Gratis') : `${p}%`}
+              </button>
+            ))}
+          </div>
+        )}
+        {preview !== null && (
+          <dl className="mt-3 flex flex-col gap-0.5 rounded-lg bg-subtle px-3 py-2.5 text-[14px]">
+            <div className="flex justify-between"><dt className="text-muted">{isItem ? t('Harga item') : t('Total sebelum diskon')}</dt><dd className="num">{formatRupiah(baseAmount)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">{t('Diskon')}</dt><dd className="num text-brand-700">−{formatRupiah(preview)}</dd></div>
+            <div className="flex justify-between font-semibold"><dt>{t('Jadi')}</dt><dd className="num">{formatRupiah(baseAmount - preview)}</dd></div>
+          </dl>
+        )}
         {isOverLimit && !isBadValue && (
           <div role="alert" className="mt-3 rounded-lg border border-warn-200 bg-warn-50 p-3">
             <p className="text-[13px] text-warn-700">{t('Melebihi batas diskon kasir (')}{maxPercent}%).</p>

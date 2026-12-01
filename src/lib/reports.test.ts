@@ -93,3 +93,16 @@ describe('summarize', () => {
     expect(summarize([], [])).toMatchObject({ grossSales: 0, netSales: 0, transactions: 0, averageTicket: 0 });
   });
 });
+
+describe('buildReport — promo prices and item discounts (ADR-035)', () => {
+  it('lists items sold on promo with the saving, and splits discounts', () => {
+    const promoLine: OrderItem = { ...item('mie', 10_000, 3), promoFrom: 13_000 };
+    const discounted: OrderItem = { ...item('bakso', 15_000, 2), discount: { discountId: null, name: 'Diskon 10%', type: 'percent', value: 10 } };
+    const sale = order('P1', { date: '2026-11-18', paidAt: '2026-11-18T05:00:00Z', items: [promoLine, discounted] });
+    const withItemDiscount: Order = { ...sale, totals: { ...sale.totals, itemDiscountTotal: 3_000, grandTotal: sale.totals.grandTotal - 3_000 } };
+    const report = buildReport({ store: { timezone: 'Asia/Jakarta' }, range: today, sales: [withItemDiscount], refunds: [], ordersById: new Map(), memberName: members });
+    expect(report.promos).toEqual([{ key: 'mie', name: 'mie', qty: 3, revenue: 30_000, saving: 9_000 }]);
+    expect(report.summary).toMatchObject({ discounts: 3_000, itemDiscounts: 3_000, orderDiscounts: 0 });
+    expect(report.products.find((p) => p.productId === 'bakso')?.revenue).toBe(27_000);
+  });
+});
