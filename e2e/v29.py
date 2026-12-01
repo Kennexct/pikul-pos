@@ -1,6 +1,6 @@
 """v0.25 (ADR-032) setup guide and tutorial, against the Vercel output served by scripts/vercel-local.mjs with
-DEV_MODE=1 (no email codes): sign-up → register → welcome → guide → the four tours (add product, QRIS, open register,
-practice sale voided at the end) → "siap jualan" → Bantuan shows the guide done. Phone and tablet.
+DEV_MODE=1 (no email codes): sign-up → register → the first-run tutorial starts by itself and chains the four tours
+(add product, QRIS, open register, practice sale voided at the end) → once only → replay from Bantuan. Phone and tablet.
 Usage: python3 e2e/v29.py http://localhost:4173 OUT"""
 import os
 import re
@@ -33,11 +33,6 @@ def coach_step(page, text):
     expect(coach(page)).to_contain_text(text, timeout=10_000)
 
 
-def open_guide(page, is_phone):
-    page.get_by_role('button', name='Lanjutkan').click()
-    page.get_by_text('Siapkan toko untuk jualan').first.wait_for()
-
-
 def run(browser, name, viewport, is_mobile):
     is_phone = name == 'phone'
     ctx = browser.new_context(locale='id-ID', timezone_id='Asia/Jakarta', viewport=viewport, is_mobile=is_mobile, has_touch=is_mobile, device_scale_factor=2)
@@ -49,52 +44,37 @@ def run(browser, name, viewport, is_mobile):
     wait_register(page, keep_guide=True)
     got_it = page.get_by_role('button', name='Mengerti')
     got_it.wait_for()
-    assert page.get_by_text('Bakso Pak Kumis sudah terdaftar').count() == 0, 'welcome waits for the data notice'
+    assert page.get_by_test_id('coach-mark').count() == 0, 'tutorial waits for the data notice'
     got_it.click()
 
-    # 1. Welcome, once; then the guide.
-    page.get_by_text('Bakso Pak Kumis sudah terdaftar').wait_for()
-    shot(page, f'{name}-g1-welcome')
-    page.get_by_role('button', name='Mulai panduan').click()
-    page.get_by_text('Panduan mulai · 0 dari 4 selesai').wait_for()
-    shot(page, f'{name}-g2-guide')
-
-    # 2. Product tour: tap the real button, fill the form, save.
-    page.get_by_role('button', name='Tunjukkan caranya').click()
+    # 1. The tutorial starts by itself on Produk: no welcome sheet, no checklist.
     coach_step(page, 'Mulai dari sini')
-    shot(page, f'{name}-g3-coach-add-product')
+    assert '/produk' in page.url, page.url
+    expect(coach(page)).to_contain_text('Tambah produk pertama')
+    expect(coach(page)).to_contain_text('1 dari 4')
+    shot(page, f'{name}-g1-coach-add-product')
     page.locator('[data-tour="add-product"]').click()
     coach_step(page, 'Nama produk')
     page.locator('#product-name').fill('Bakso Urat')
     coach(page).get_by_role('button', name='Lanjut').click()
     coach_step(page, 'Harga jual')
     page.locator('#base-price').fill('15000')
-    shot(page, f'{name}-g4-coach-price')
+    shot(page, f'{name}-g2-coach-price')
     coach(page).get_by_role('button', name='Lanjut').click()
     coach_step(page, 'Simpan')
     page.locator('[data-tour="product-save"]').last.click()
-    page.get_by_test_id('coach-mark').get_by_role('dialog').wait_for(state='detached')
 
-    # 3. Strip on Kasir, then the payments tour.
-    page.goto(APP + '/')
-    page.get_by_role('button', name='Lanjutkan').wait_for()
-    assert 'Atur cara pembayaran' in page.locator('body').inner_text(), 'strip names the next step'
-    shot(page, f'{name}-g5-strip')
-    open_guide(page, is_phone)
-    page.get_by_role('button', name='Tunjukkan caranya').click()
+    # 2. Straight on to payments (the next tour opens its page).
     coach_step(page, 'Gambar QRIS toko')
-    shot(page, f'{name}-g6-coach-qris')
+    assert 'tab=payments' in page.url, page.url
+    shot(page, f'{name}-g3-coach-qris')
     page.locator('input[type="file"]').first.set_input_files(QRIS)
     page.get_by_text('Gambar QRIS disimpan').wait_for()
     coach(page).get_by_role('button', name='Lanjut').click()
     coach_step(page, 'Cara bayar lain')
-    coach(page).get_by_role('button', name='Selesai').click()
+    coach(page).get_by_role('button', name='Lanjut').click()
 
-    # 4. Register tour.
-    page.goto(APP + '/')
-    open_guide(page, is_phone)
-    expect(page.get_by_text(re.compile(r'Panduan mulai · 2 dari 4 selesai'))).to_be_visible()
-    page.get_by_role('button', name='Tunjukkan caranya').click()
+    # 3. Open the register.
     coach_step(page, 'Buka kasir hari ini')
     page.locator('[data-tour="open-register"]').click()
     coach_step(page, 'Modal awal')
@@ -102,13 +82,10 @@ def run(browser, name, viewport, is_mobile):
     coach(page).get_by_role('button', name='Lanjut').click()
     coach_step(page, 'Selesai')
     page.locator('[data-tour="open-register-submit"]').click()
-    page.get_by_test_id('coach-mark').get_by_role('dialog').wait_for(state='detached')
 
-    # 5. Practice sale, voided at the end.
-    open_guide(page, is_phone)
-    page.get_by_role('button', name='Mulai latihan').click()
+    # 4. Practice sale, voided at the end.
     coach_step(page, 'Ketuk menu yang dibeli')
-    shot(page, f'{name}-g7-coach-tile')
+    shot(page, f'{name}-g4-coach-tile')
     page.locator('[data-tour="product-tile"]').first.click()
     coach_step(page, 'Lanjut ke Bayar')
     if is_phone:
@@ -118,27 +95,32 @@ def run(browser, name, viewport, is_mobile):
         page.locator('[data-tour="pay"]:visible').click()
     coach_step(page, 'Terima pembayaran')
     page.get_by_role('button', name='Uang pas').click()
-    shot(page, f'{name}-g8-coach-pay')
+    shot(page, f'{name}-g5-coach-pay')
     page.locator('[data-tour="payment-confirm"]').click()
     coach_step(page, 'Struk siap')
     page.locator('[data-tour="new-sale"]').click()
     coach_step(page, 'Transaksi latihan selesai')
-    shot(page, f'{name}-g9-practice-end')
-    assert page.get_by_text('Bakso Pak Kumis siap jualan').count() == 0, 'no celebration during the tour'
+    shot(page, f'{name}-g6-practice-end')
     coach(page).get_by_role('button', name='Batalkan transaksi latihan').click()
     page.get_by_text(re.compile('Transaksi latihan .* dibatalkan')).wait_for()
+    coach(page).wait_for(state='detached')
 
-    # 6. Everything done: celebration once, then Bantuan shows the guide done.
-    page.get_by_text('Bakso Pak Kumis siap jualan').wait_for()
-    shot(page, f'{name}-g10-ready')
-    page.get_by_role('button', name='Mulai jualan').click()
-    page.get_by_text('Bakso Pak Kumis siap jualan').wait_for(state='detached')
-    assert page.get_by_role('button', name='Lanjutkan').count() == 0, 'no strip once done'
+    # 5. Never again by itself; replay one tour from Bantuan, and "Lewati" stops it.
+    page.reload()
+    page.get_by_role('navigation').first.wait_for()
+    page.wait_for_timeout(1500)
+    assert page.get_by_test_id('coach-mark').count() == 0, 'tutorial starts only once'
     page.goto(APP + '/bantuan')
-    expect(page.get_by_role('region', name='Panduan mulai')).to_contain_text('Semua selesai')
+    region = page.get_by_role('region', name='Tutorial')
+    expect(region).to_contain_text('Ulangi tutorial')
+    shot(page, f'{name}-g7-help')
+    region.get_by_role('button', name='Buka kasir').click()
+    coach_step(page, 'Buka kasir hari ini')
+    coach(page).get_by_role('button', name='Lewati').click()
+    coach(page).wait_for(state='detached')
     page.goto(APP + '/riwayat')
-    shot(page, f'{name}-g11-history-void')
     page.get_by_text('Void', exact=True).and_(page.locator(':visible')).first.wait_for()
+    shot(page, f'{name}-g8-history-void')
     ctx.close()
 
 

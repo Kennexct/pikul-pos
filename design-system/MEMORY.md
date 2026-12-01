@@ -34,7 +34,7 @@ MASTER.md (rules)
 | Selectable choice | `option(isSelected)` (alias `chip`) | |
 | Money total | add `receiptRule` + `border-t` above it; amounts get `num` | only cart, Pembayaran, Kas, receipt |
 | 404 / crash / maintenance page | `components/ui/SystemScreen.tsx` (+ `System/CrashScreen`, `System/ErrorBoundary`, `pages/System/NotFoundPage`) | static twins `404.html`, `maintenance.html` (same classes by hand), `server/receiptHtml.ts` `missingReceiptPage` (inline hex) |
-| Setup guide / coach-marks | `components/Guide/*` (`GuideHost` in AppShell, `CoachMark`, `GuidePanel`, `GuideStrip`); steps in `lib/setupGuide.ts`, tours in `lib/tours.ts` | tour targets are `data-tour="…"` attributes or ids on real controls; keep them when restyling those controls |
+| First-run tutorial / coach-marks | `components/Guide/*` (`GuideHost` in AppShell, `CoachMark`, `GuideCard` in Bantuan); rules in `lib/setupGuide.ts`, tours in `lib/tours.ts` | tour targets are `data-tour="…"` attributes or ids on real controls; keep them when restyling those controls |
 | Logo | `components/Brand/Logo.tsx` (`Logo`, `LogoMark`, `Wordmark`) | icons in `public/` come from the brand kit only |
 
 ## Tokens (names only; values in index.css)

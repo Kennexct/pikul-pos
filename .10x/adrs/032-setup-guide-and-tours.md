@@ -1,12 +1,21 @@
-# ADR-032: Setup guide ("Panduan mulai") and coach-mark tours
+# ADR-032: First-run coach-mark tutorial (was: setup guide "Panduan mulai")
 
 **Status:** Accepted — Kenny: "give wizard setup and tutorial (give preview first …, SaaS industry grade)"; preview `setup-wizard/` approved with "Build it" (2026-11-30). Practice sale: option A (real sale, voided at the end).
-**Date:** 2026-11-30
+**Date:** 2026-11-30, revised 2026-12-01
 **Feature:** setup-wizard (part 2)
 **Author:** 10x-Team (PM + Architect + QA)
 
 ## Context
 After ADR-031 a new merchant lands on an empty register. The old "Langkah awal" (ADR-009) was a six-item list behind a slim banner: no order, no "how", nothing on the screens it pointed to. Kenny asked for an industry-grade first-run: a short checklist, skippable and resumable, with contextual coach-marks, progress per store, offline.
+
+## Revision (2026-12-01)
+Kenny, with a screenshot of the coach-mark: "just use this format for first time access after sign up, no need kind of setup mission". So:
+- **Removed**: welcome sheet, guide panel/sheet, progress strip on Kasir, "siap jualan" sheet, extras (PIN, staff, receipt, backup) and the step/progress model.
+- **Kept**: coach-marks and the four tours, the practice-sale void, per-store memory on the device, data-derived facts.
+- **First open of a new store** (owner, made on this device, no products, no sales; after the data notice): the tutorial starts by itself and runs the tours one after another (`useGuideStore.startTours`, `TourStep` chain via `then`); each tour opens its own page. A tour whose job is already done is skipped (`pendingTours`). "Lewati" stops the whole tutorial. Memory is just `{startedAt}` (the earlier `welcomedAt` counts), so it never starts by itself twice. The old global `checklistDismissed` key is no longer read.
+- **Bantuan → "Tutorial"**: "Ulangi tutorial" replays all four, or one tour from the list.
+
+The sections below are the original decision; where they differ, the revision wins.
 
 ## Decision
 - **Four core steps**, in order: add first product → payment methods (QRIS image) → open register → practice sale. Extras, any time: owner PIN, staff, receipt, backup. Replaces the "Langkah awal" checklist (`lib/checklist.ts`, `useChecklist`, `components/Checklist/*` removed).
@@ -26,5 +35,5 @@ After ADR-031 a new merchant lands on an empty register. The old "Langkah awal" 
 | Blocking scrim | Taps would need forwarding; a non-blocking scrim never stops a sale |
 
 ## Consequences
-- Older e2e flows close the welcome (`account.dismiss_welcome`, called by `wait_register`); v10 checks the new strip and card; v29 walks the whole guide on phone and tablet.
+- Older e2e flows skip the tutorial (`account.dismiss_welcome`: "Mengerti", then "Lewati", back to the register); v10 checks it starts on Produk and only once; v29 walks the whole chained tutorial on phone and tablet and replays a tour from Bantuan.
 - Restyling a control that a tour targets must keep its `data-tour` attribute or id.

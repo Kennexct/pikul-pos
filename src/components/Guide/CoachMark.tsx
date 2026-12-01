@@ -106,7 +106,7 @@ export function CoachMark({ onVoidPractice }: CoachMarkProps) {
 
   if (!tour || !step) return null;
   const steps = TOURS[tour.id].steps;
-  const isLast = tour.step === steps.length - 1;
+  const isLast = tour.step === steps.length - 1 && tour.then.length === 0;
   const position = cardPosition(step.target ? box : null, cardSize.height, cardSize.width);
 
   const voidPractice = async () => {

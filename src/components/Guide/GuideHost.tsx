@@ -2,23 +2,17 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAppData } from '../../hooks/useAppData';
-import { useIsWide } from '../../hooks/useIsWide';
 import { useSetupGuide } from '../../hooks/useSetupGuide';
 import { APP_EVENTS } from '../../lib/appEvents';
-import { nowIso } from '../../lib/id';
-import type { GuideStep } from '../../lib/setupGuide';
 import { TOURS } from '../../lib/tours';
-import { updateGuideMemory, voidPracticeSale } from '../../services/setupGuide';
+import { markTutorialStarted, voidPracticeSale } from '../../services/setupGuide';
 import { useAccessStore } from '../../store/useAccessStore';
 import { useGuideStore } from '../../store/useGuideStore';
 import { isDailyNoticePending } from '../Access/DailyTotals';
-import { CelebrationSheet } from './CelebrationSheet';
 import { CoachMark } from './CoachMark';
-import { GuidePanel } from './GuidePanel';
-import { WelcomeSheet } from './WelcomeSheet';
 import { t } from '../../i18n';
 
-/** Waits for the once-only data notice, so two sheets never stack on the first visit. */
+/** Waits for the once-only data notice, so the tutorial never starts under another sheet. */
 function useNoticeDone(): boolean {
   const hasAccount = useAccessStore((s) => s.claims !== null);
   const [isDone, setIsDone] = useState(() => !isDailyNoticePending(hasAccount));
@@ -31,42 +25,32 @@ function useNoticeDone(): boolean {
   return isDone;
 }
 
-/** True once no pop-up is open (polled while `isWanted`), so the guide never covers a sale's receipt. Stays true. */
-function useQuietScreen(isWanted: boolean): boolean {
-  const [isQuiet, setIsQuiet] = useState(false);
-  useEffect(() => {
-    if (!isWanted || isQuiet) return undefined;
-    const check = () => setIsQuiet(document.querySelector('[aria-modal="true"]') === null);
-    check();
-    const timer = window.setInterval(check, 500);
-    return () => window.clearInterval(timer);
-  }, [isWanted, isQuiet]);
-  return isQuiet;
-}
-
-/** Everything of the setup guide that floats over the app (ADR-032): welcome, guide panel, coach-marks, celebration. */
+/**
+ * The first-run tutorial (ADR-032): on the first open of a new store the coach-marks start by themselves and walk
+ * the owner through each tour on the real screens. Each tour opens its own page.
+ */
 export function GuideHost() {
   const guide = useSetupGuide();
-  const { store, catalog, cashierId, access } = useAppData();
+  const { store, cashierId, access } = useAppData();
   const navigate = useNavigate();
-  const isWide = useIsWide();
   const isNoticeDone = useNoticeDone();
-  const isPanelOpen = useGuideStore((s) => s.isPanelOpen);
   const tour = useGuideStore((s) => s.tour);
-  const { openPanel, closePanel, startTour } = useGuideStore.getState();
-  const canCelebrate = useQuietScreen(Boolean(guide?.showCelebration) && !tour);
+  const startTours = useGuideStore((s) => s.startTours);
+  const tourKey = tour && tour.step === 0 ? `${tour.id}:${tour.startedAt}` : '';
 
-  if (!guide || !store || !guide.isOwner) return null;
+  useEffect(() => {
+    if (!guide?.autoStart || !isNoticeDone || tour) return;
+    void markTutorialStarted(guide.storeId);
+    startTours(guide.pending);
+  }, [guide, isNoticeDone, tour, startTours]);
 
-  const remember = (patch: Parameters<typeof updateGuideMemory>[1]) => void updateGuideMemory(guide.storeId, patch);
-  const go = (to: string) => {
-    if (!isWide) closePanel();
-    navigate(to);
-  };
-  const showTour = (step: GuideStep) => {
-    navigate(TOURS[step.tour].route);
-    startTour(step.tour);
-  };
+  useEffect(() => {
+    const id = useGuideStore.getState().tour?.id;
+    if (tourKey && id) navigate(TOURS[id].route);
+  }, [tourKey, navigate]);
+
+  if (!store) return null;
+
   const voidPractice = async (since: string) => {
     try {
       const receiptNo = await voidPracticeSale(store, since, cashierId, access);
@@ -75,26 +59,6 @@ export function GuideHost() {
       toast.error(error instanceof Error ? error.message : t('Gagal membatalkan transaksi.'));
     }
   };
-  const methodNames = (catalog?.paymentMethods ?? []).filter((m) => m.isActive && !m.deletedAt).map((m) => m.name);
 
-  return (
-    <>
-      {guide.showWelcome && isNoticeDone && (
-        <WelcomeSheet
-          storeName={store.name}
-          steps={guide.steps}
-          onStart={() => {
-            remember({ welcomedAt: nowIso() });
-            openPanel();
-          }}
-          onLater={() => remember({ welcomedAt: nowIso() })}
-        />
-      )}
-      {isPanelOpen && !tour && <GuidePanel guide={guide} onClose={closePanel} onGo={go} onTour={showTour} />}
-      {guide.showCelebration && !tour && canCelebrate && (
-        <CelebrationSheet storeName={store.name} facts={guide.facts} methodNames={methodNames} onClose={() => remember({ celebratedAt: nowIso() })} />
-      )}
-      <CoachMark onVoidPractice={voidPractice} />
-    </>
-  );
+  return <CoachMark onVoidPractice={voidPractice} />;
 }

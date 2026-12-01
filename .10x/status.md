@@ -4,7 +4,7 @@
 Branch `claude/project-thread-jvboa8` from `main` `5bd6a12`. Kenny: "flow after merchant done sign up and fill details of store profile, make sure redirect to register page … then give wizard setup and tutorial (give preview first …, SaaS industry grade)". Preview in project files `setup-wizard/`, Kenny: "Build it" (practice sale option A). ADR-031, ADR-032. Next ADR: 033.
 - [x] Part 1 (v0.24.1, PR #25): after sign-up the store is made from the sign-up details and the register opens (`services/signupSetup.ts`)
 - [x] Welcome sheet once (owner, store made here, empty), after the data notice; language picker inside
-- [x] "Panduan mulai": 4 steps ticked from data (product, payments/QRIS, open register, practice sale) + extras (PIN, staff, receipt, backup); phone sheet, tablet docked panel
+- [x] First-run coach-mark tutorial (revised 2026-12-01, Kenny: "no need kind of setup mission"): starts by itself after sign-up and chains 4 tours (product, payments/QRIS, open register, practice sale); no checklist/strip/panel; Bantuan → Tutorial replays
 - [x] Strip on Kasir (ring n/4, next step, Lanjutkan, hide) replaces "Langkah awal"; Bantuan card can show it again
 - [x] Coach-mark tours for each step (spotlight on real controls, moves on when the merchant acts); practice sale ends with "Batalkan transaksi latihan" (void, reason "Latihan")
 - [x] "Siap jualan" sheet once, never over an open pop-up

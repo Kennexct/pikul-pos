@@ -24,7 +24,7 @@ Backup file hygiene: it contains customer phone numbers and PIN hashes — keep 
 | --- | --- | --- |
 | The journey appears on a device that had data | Browser data was cleared, or a different browser/profile is used | Restore from a backup file: finish or skip the journey, then Pengaturan → Cadangan. |
 | Example menu still showing (device set up before v0.17) | — | Removed automatically on the first start of v0.17 if never edited or sold; anything edited or sold stays and can be turned off in Produk. |
-| "Panduan mulai" strip is gone on Kasir | It was hidden, all four steps are done, or the store came from another device (ADR-032) | Bantuan → Panduan mulai lists every step; "Tampilkan lagi di Kasir" brings the strip back. |
+| The tutorial did not start after sign-up, or was skipped | It starts by itself once, only for a new store made on this device with no products or sales (ADR-032) | Bantuan → Tutorial → "Ulangi tutorial", or pick one tour from the list. |
 | A checklist step will not tick | It follows the data: e.g. QRIS needs an uploaded image, backup needs "Simpan cadangan" pressed on this device | Do the step; it ticks by itself. |
 
 ## Language (v0.11)

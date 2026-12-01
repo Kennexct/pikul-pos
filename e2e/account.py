@@ -52,16 +52,20 @@ def sign_in(page, email, password=PASSWORD):
 
 
 def dismiss_welcome(page):
-    """Closes the once-only data notice (accounts), the setup guide's welcome and its strip, whichever show up (ADR-032)."""
-    for name in ('Mengerti', 'Lihat-lihat dulu'):
-        button = page.get_by_role('button', name=name)
-        try:
-            button.wait_for(timeout=4000)
-            button.click()
-            button.wait_for(state='detached')
-        except Exception:  # noqa: BLE001 - not shown on this device
-            pass
-    hide = page.get_by_role('button', name='Sembunyikan panduan')
-    if hide.count():
-        hide.click()  # the strip would add another "…pembayaran" button to the register
-        hide.wait_for(state='detached')
+    """Closes the once-only data notice (accounts) and skips the first-run tutorial (ADR-032), back on the register."""
+    button = page.get_by_role('button', name='Mengerti')
+    try:
+        button.wait_for(timeout=4000)
+        button.click()
+        button.wait_for(state='detached')
+    except Exception:  # noqa: BLE001 - not shown on this device
+        pass
+    coach = page.get_by_test_id('coach-mark').get_by_role('dialog')
+    try:
+        coach.wait_for(timeout=4000)
+    except Exception:  # noqa: BLE001 - not a new store
+        return
+    coach.get_by_role('button', name='Lewati').click()
+    coach.wait_for(state='detached')
+    page.goto(page.url.split('/app')[0] + '/app/')
+    page.get_by_role('navigation').first.wait_for()

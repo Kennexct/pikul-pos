@@ -1,45 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { HELP_TOPIC_IDS, HELP_TOPICS, INTRO_CARDS, searchHelp } from '../content/help';
-import { buildGuideSteps, guideProgress, guideVisibility, type GuideFacts } from './setupGuide';
+import { pendingTours, shouldAutoStart, TUTORIAL, type GuideFacts } from './setupGuide';
 import { TOURS } from './tours';
 
-const fresh: GuideFacts = { productCount: 0, usesQris: true, hasQrisImage: false, hasOpenedRegister: false, hasSale: false, hasOwnerPin: false, hasStaff: false, hasBackup: false, isMadeHere: true };
+const fresh: GuideFacts = { productCount: 0, usesQris: true, hasQrisImage: false, hasOpenedRegister: false, hasSale: false, isMadeHere: true };
 const ready: GuideFacts = { ...fresh, productCount: 3, hasQrisImage: true, hasOpenedRegister: true, hasSale: true };
 
-describe('setup guide (ADR-032)', () => {
-  it('has four steps, ticked from the data', () => {
-    expect(buildGuideSteps(fresh).map((s) => s.id)).toEqual(['menu', 'payments', 'register', 'sale']);
-    expect(guideProgress(buildGuideSteps(fresh))).toMatchObject({ done: 0, total: 4, isComplete: false });
-    expect(guideProgress(buildGuideSteps(fresh)).next?.id).toBe('menu');
-    expect(guideProgress(buildGuideSteps({ ...fresh, productCount: 1 })).next?.id).toBe('payments');
-    expect(guideProgress(buildGuideSteps(ready)).isComplete).toBe(true);
+describe('first-run tutorial (ADR-032)', () => {
+  it('runs the four tours in order, skipping what the store has done', () => {
+    expect(pendingTours(fresh)).toEqual(['product', 'payments', 'register', 'sale']);
+    expect(pendingTours({ ...fresh, productCount: 1 })).toEqual(['payments', 'register', 'sale']);
+    expect(pendingTours({ ...fresh, usesQris: false })).toEqual(['product', 'register', 'sale']);
+    expect(pendingTours({ ...fresh, hasQrisImage: true, hasOpenedRegister: true })).toEqual(['product', 'sale']);
+    expect(pendingTours(ready)).toEqual([]);
   });
 
-  it('counts payments done without QRIS, or with a QRIS image', () => {
-    const payments = (facts: GuideFacts) => buildGuideSteps(facts).find((s) => s.id === 'payments')?.isDone;
-    expect(payments(fresh)).toBe(false);
-    expect(payments({ ...fresh, usesQris: false })).toBe(true);
-    expect(payments({ ...fresh, hasQrisImage: true })).toBe(true);
+  it('starts by itself only for the owner of a brand-new store, once', () => {
+    expect(shouldAutoStart({}, fresh, true)).toBe(true);
+    expect(shouldAutoStart({}, fresh, false)).toBe(false);
+    expect(shouldAutoStart({ startedAt: 'x' }, fresh, true)).toBe(false);
+    expect(shouldAutoStart({}, { ...fresh, productCount: 5 }, true)).toBe(false);
+    expect(shouldAutoStart({}, { ...fresh, isMadeHere: false }, true)).toBe(false);
   });
 
-  it('welcomes only the owner of a brand-new store, once', () => {
-    const progress = guideProgress(buildGuideSteps(fresh));
-    expect(guideVisibility({}, fresh, progress, true)).toEqual({ showWelcome: true, showStrip: false, showCelebration: false });
-    expect(guideVisibility({}, fresh, progress, false).showWelcome).toBe(false);
-    expect(guideVisibility({}, { ...fresh, productCount: 5 }, progress, true).showWelcome).toBe(false);
-    expect(guideVisibility({}, { ...fresh, isMadeHere: false }, progress, true).showWelcome).toBe(false);
-    expect(guideVisibility({ welcomedAt: 'x' }, fresh, progress, true)).toEqual({ showWelcome: false, showStrip: true, showCelebration: false });
-    expect(guideVisibility({ welcomedAt: 'x', closedAt: 'y' }, fresh, progress, true).showStrip).toBe(false);
-  });
-
-  it('celebrates once when everything is done', () => {
-    const done = guideProgress(buildGuideSteps(ready));
-    expect(guideVisibility({ welcomedAt: 'x' }, ready, done, true)).toEqual({ showWelcome: false, showStrip: false, showCelebration: true });
-    expect(guideVisibility({ welcomedAt: 'x', celebratedAt: 'z' }, ready, done, true).showCelebration).toBe(false);
-  });
-
-  it('gives every step a tour with a closing card for the practice sale', () => {
-    for (const step of buildGuideSteps(fresh)) expect(TOURS[step.tour].steps.length).toBeGreaterThanOrEqual(2);
+  it('gives every tour at least two steps and ends the practice sale with its closing card', () => {
+    for (const id of TUTORIAL) expect(TOURS[id].steps.length).toBeGreaterThanOrEqual(2);
     expect(TOURS.sale.steps.at(-1)?.isPracticeEnd).toBe(true);
   });
 });

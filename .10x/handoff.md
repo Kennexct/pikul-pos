@@ -1,6 +1,6 @@
-# Handoff — setup guide and tours (2026-11-30)
+# Handoff — first-run tutorial (2026-12-01)
 
-**Latest:** v0.25.0 on `claude/project-thread-jvboa8` (ADR-032). Steps/visibility rules: `lib/setupGuide.ts` (pure, tested). Tours: `lib/tours.ts` (selectors on `data-tour` attributes or ids; `doneWhen` moves on when the next screen shows). Facts + per-store memory (`meta` key `setupGuide:<storeId>`) + practice void: `services/setupGuide.ts`. Live state `hooks/useSetupGuide.ts`; UI state `store/useGuideStore.ts`. UI `components/Guide/*`: `GuideHost` (mounted in AppShell: welcome, panel, celebration, coach), `GuideStrip` (POSPage), `GuideCard` (HelpPage), `CoachMark`. The old Langkah awal checklist is gone. e2e: `v29.py`; `account.wait_register(page, keep_guide=False)` closes the notice + welcome for older flows. Next ADR: 033.
+**Latest:** v0.25.0 on `claude/project-thread-jvboa8` (ADR-032, revised 2026-12-01: no setup checklist, just the coach-mark tutorial). Rules: `lib/setupGuide.ts` (`pendingTours`, `shouldAutoStart`, `TUTORIAL`; pure, tested). Tours: `lib/tours.ts` (selectors on `data-tour` attributes or ids; `doneWhen` moves on when the next screen shows). Facts + per-store memory (`meta` key `setupGuide:<storeId>` = `{startedAt}`) + practice void: `services/setupGuide.ts`. Live state `hooks/useSetupGuide.ts`; tour chain `store/useGuideStore.ts` (`startTours(ids)`). UI `components/Guide/*`: `GuideHost` (AppShell: auto-start, navigates to each tour's page, mounts `CoachMark`), `GuideCard` (HelpPage: replay). e2e: `v29.py`; `account.wait_register(page, keep_guide=False)` closes the notice and skips the tutorial. Next ADR: 033.
 
 # Handoff — sign-up lands on the register (2026-11-30)
 

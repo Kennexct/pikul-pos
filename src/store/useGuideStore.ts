@@ -7,31 +7,34 @@ interface ActiveTour {
   step: number;
   /** When the tour started: the practice sale is the newest paid order after this. */
   startedAt: string;
+  /** Tours still to come after this one (the first-run tutorial chains them). */
+  then: TourId[];
 }
 
 interface GuideUiState {
-  isPanelOpen: boolean;
   tour: ActiveTour | null;
-  openPanel: () => void;
-  closePanel: () => void;
-  startTour: (id: TourId) => void;
-  /** Next step, or the end of the tour after the last one. */
+  /** Runs `ids` one after another. */
+  startTours: (ids: readonly TourId[]) => void;
+  /** Next step; after the last one, the next tour, or the end. */
   nextStep: () => void;
+  /** "Lewati": stops the whole tutorial. */
   endTour: () => void;
 }
 
-/** What is showing right now (ADR-032). Not persisted: a tour that was interrupted starts again from the guide. */
+const begin = (ids: readonly TourId[]): ActiveTour | null => {
+  const [id, ...then] = ids;
+  return id ? { id, step: 0, startedAt: nowIso(), then } : null;
+};
+
+/** What is showing right now (ADR-032). Not persisted: an interrupted tutorial can be replayed from Bantuan. */
 export const useGuideStore = create<GuideUiState>()((set, get) => ({
-  isPanelOpen: false,
   tour: null,
-  openPanel: () => set({ isPanelOpen: true }),
-  closePanel: () => set({ isPanelOpen: false }),
-  startTour: (id) => set({ isPanelOpen: false, tour: { id, step: 0, startedAt: nowIso() } }),
+  startTours: (ids) => set({ tour: begin(ids) }),
   nextStep: () => {
     const { tour } = get();
     if (!tour) return;
-    if (tour.step + 1 >= TOURS[tour.id].steps.length) set({ tour: null });
-    else set({ tour: { ...tour, step: tour.step + 1 } });
+    if (tour.step + 1 < TOURS[tour.id].steps.length) set({ tour: { ...tour, step: tour.step + 1 } });
+    else set({ tour: begin(tour.then) });
   },
   endTour: () => set({ tour: null }),
 }));
