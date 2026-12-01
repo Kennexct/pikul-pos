@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import { useAppData } from '../../hooks/useAppData';
+import { usePracticeCart } from '../../hooks/usePracticeCart';
 import { useSetupGuide } from '../../hooks/useSetupGuide';
 import { APP_EVENTS } from '../../lib/appEvents';
 import { TOURS } from '../../lib/tours';
-import { markTutorialStarted, voidPracticeSale } from '../../services/setupGuide';
+import { markTutorialStarted } from '../../services/setupGuide';
 import { useAccessStore } from '../../store/useAccessStore';
 import { useGuideStore } from '../../store/useGuideStore';
 import { isDailyNoticePending } from '../Access/DailyTotals';
 import { CoachMark } from './CoachMark';
-import { t } from '../../i18n';
 
 /** Stores whose tutorial already started in this session: the memory write is async, so a fast "Lewati" must not restart it. */
 const startedThisSession = new Set<string>();
@@ -34,9 +32,9 @@ function useNoticeDone(): boolean {
  */
 export function GuideHost() {
   const guide = useSetupGuide();
-  const { store, cashierId, access } = useAppData();
   const navigate = useNavigate();
   const isNoticeDone = useNoticeDone();
+  usePracticeCart();
   const tour = useGuideStore((s) => s.tour);
   const startTours = useGuideStore((s) => s.startTours);
   const tourKey = tour && tour.step === 0 ? `${tour.id}:${tour.startedAt}` : '';
@@ -53,16 +51,5 @@ export function GuideHost() {
     if (tourKey && id) navigate(TOURS[id].route);
   }, [tourKey, navigate]);
 
-  if (!store) return null;
-
-  const voidPractice = async (since: string) => {
-    try {
-      const receiptNo = await voidPracticeSale(store, since, cashierId, access);
-      toast.success(t('Transaksi latihan {0} dibatalkan', receiptNo));
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('Gagal membatalkan transaksi.'));
-    }
-  };
-
-  return <CoachMark onVoidPractice={voidPractice} />;
+  return <CoachMark />;
 }
