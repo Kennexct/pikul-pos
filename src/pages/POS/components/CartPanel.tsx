@@ -4,6 +4,7 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { btnGhost, btnIcon, btnPrimary, btnSecondary, inputBase, receiptRule } from '../../../components/ui/styles';
 import { formatRupiah } from '../../../lib/money';
 import { discountAmount, lineGross, lineTotal } from '../../../lib/pricing';
+import { discountLabel } from '../../../lib/receiptParts';
 import { PromoPrice } from '../../../components/ui/PromoPrice';
 import { countUnits, formatQuantity, hasPriceChange, isMeasured, perUnit } from '../../../lib/quantity';
 import { useCartStore } from '../../../store/useCartStore';
@@ -95,7 +96,7 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
                 {item.discount && (
                   <p className="mt-1">
                     <span className="num inline-flex h-6 items-center rounded-md bg-brand-50 px-2 text-[12px] font-semibold text-brand-700">
-                      {item.discount.name} · −{formatRupiah(discountAmount(lineGross(item), item.discount))}
+                      {discountLabel(item.discount)} · −{formatRupiah(discountAmount(lineGross(item), item.discount))}
                     </span>
                   </p>
                 )}
@@ -187,7 +188,7 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
           <dt>
             <button type="button" onClick={onOpenDiscount} disabled={isEmpty} className="-ml-1 inline-flex h-9 items-center gap-1.5 rounded-md px-1 font-semibold text-brand-700 hover:bg-brand-50 disabled:text-faint">
               <Percent aria-hidden size={15} />
-              {orderDiscount ? orderDiscount.name : totals.itemDiscountTotal > 0 ? t('Tambah diskon pesanan') : t('Tambah diskon')}
+              {orderDiscount ? discountLabel(orderDiscount) : totals.itemDiscountTotal > 0 ? t('Tambah diskon pesanan') : t('Tambah diskon')}
             </button>
           </dt>
           {totals.orderDiscountTotal > 0 && <dd className="num font-medium text-brand-700">−{formatRupiah(totals.orderDiscountTotal)}</dd>}

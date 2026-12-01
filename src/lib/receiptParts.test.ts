@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Order, OrderItem, Store } from '../types';
 import { calculateTotals } from './pricing';
 import { buildReceiptDoc } from './receiptDoc';
-import { discountRows, itemDiscountLine, savedAmount, unitPriceText } from './receiptParts';
+import { discountLabel, discountRows, itemDiscountLine, savedAmount, unitPriceText } from './receiptParts';
 import { buildReceiptText } from './receiptText';
 
 const tax = { taxPct: 0, servicePct: 0, isTaxInclusive: false };
@@ -32,7 +32,8 @@ describe('receipt parts (ADR-035)', () => {
   it('gives each discounted item its own line and splits the totals', () => {
     expect(itemDiscountLine(items[1] as OrderItem)).toEqual({ label: 'Diskon 10%', amount: 3_000 });
     expect(itemDiscountLine(items[0] as OrderItem)).toBeNull();
-    expect(discountRows(order)).toEqual([{ label: 'Diskon item', amount: 8_000 }, { label: 'Langganan 5%', amount: 2_350 }]);
+    expect(discountLabel({ discountId: 'm', name: 'Grand Opening' })).toBe('Promo "Grand Opening"');
+    expect(discountRows(order)).toEqual([{ label: 'Diskon item', amount: 8_000 }, { label: 'Promo "Langganan 5%"', amount: 2_350 }]);
     expect(savedAmount(order)).toBe(10_350);
   });
   it('shows the same on the shared receipt and the WhatsApp text', () => {
@@ -44,7 +45,7 @@ describe('receipt parts (ADR-035)', () => {
     expect(JSON.stringify(doc)).not.toMatch(/13\.000/);
     const text = buildReceiptText(order, store);
     expect(text).toMatch(/Promo Rp\s?10\.000/);
-    expect(text).toMatch(/Langganan 5%\s+-Rp\s?2\.350/);
+    expect(text).toMatch(/Promo "Langganan 5%"\s+-Rp\s?2\.350/);
     expect(text).toMatch(/Anda hemat Rp\s?10\.350/);
   });
 });
