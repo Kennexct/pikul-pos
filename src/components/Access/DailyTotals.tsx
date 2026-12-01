@@ -38,7 +38,7 @@ export function DailyTotals() {
 
   useEffect(() => {
     if (!BILLING_ENABLED || !account || !storeId) return undefined;
-    // Campaign pop-up events (ADR-035) ride on the same background triggers.
+    // Campaign pop-up events (ADR-037) ride on the same background triggers.
     const send = () => {
       void sendDailyTotals(storeId);
       void sendCampaignEvents();

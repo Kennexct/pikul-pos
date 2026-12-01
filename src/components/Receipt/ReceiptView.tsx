@@ -4,6 +4,7 @@ import type { Order, Refund, Store } from '../../types';
 import { DATE_LOCALE, t } from '../../i18n';
 import { lineGross } from '../../lib/pricing';
 import { formatQuantity } from '../../lib/quantity';
+import { discountRows, itemDiscountLine, savedAmount, unitPriceText } from '../../lib/receiptParts';
 
 interface ReceiptViewProps {
   order: Order;
@@ -17,7 +18,7 @@ const dateTime = new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: 'medium', tim
 /** M9 receipt layout styled as thermal paper; `.receipt` is what @media print shows (58/80 mm). */
 export function ReceiptView({ order, store, cashierName, refunds = [] }: ReceiptViewProps) {
   const { totals } = order;
-  const discount = totals.itemDiscountTotal + totals.orderDiscountTotal;
+  const saved = savedAmount(order);
 
   return (
     <article
@@ -49,16 +50,22 @@ export function ReceiptView({ order, store, cashierName, refunds = [] }: Receipt
             {item.options.length > 0 && <p className="pl-2 text-muted">+ {item.options.map((o) => o.name).join(', ')}</p>}
             {item.note && <p className="pl-2 text-muted">» {item.note}</p>}
             <p className="flex justify-between pl-2">
-              <span>{formatQuantity(item.qty, item.unit)} × {formatRupiah(item.unitPrice)}</span>
+              <span>{formatQuantity(item.qty, item.unit)} × {unitPriceText(item)}</span>
               <span>{formatRupiah(lineGross(item))}</span>
             </p>
+            {itemDiscountLine(item) && (
+              <p className="flex justify-between pl-2">
+                <span>{itemDiscountLine(item)?.label}</span>
+                <span>-{formatRupiah(itemDiscountLine(item)?.amount ?? 0)}</span>
+              </p>
+            )}
           </li>
         ))}
       </ul>
 
       <Divider />
       <Line label={t('Subtotal')} value={formatRupiah(totals.subtotal)} />
-      {discount > 0 && <Line label={order.orderDiscount?.name ?? t('Diskon')} value={`-${formatRupiah(discount)}`} />}
+      {discountRows(order).map((row) => <Line key={row.label} label={row.label} value={`-${formatRupiah(row.amount)}`} />)}
       {totals.serviceTotal > 0 && <Line label={t('Service {0}%', store.servicePct)} value={formatRupiah(totals.serviceTotal)} />}
       {totals.taxTotal > 0 && <Line label={t('Pajak {0}%{1}', store.taxPct, store.isTaxInclusive ? t(' (termasuk)') : '')} value={formatRupiah(totals.taxTotal)} />}
       <p className="mt-1 flex justify-between text-[14px] font-semibold">
@@ -86,6 +93,8 @@ export function ReceiptView({ order, store, cashierName, refunds = [] }: Receipt
           </p>
         </div>
       ))}
+
+      {saved > 0 && <p className="mt-2.5 text-center">{t('Anda hemat {0}', formatRupiah(saved))}</p>}
 
       {store.receiptFooter && (
         <>

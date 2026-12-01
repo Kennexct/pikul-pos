@@ -16,7 +16,9 @@ export interface TourStep {
   advance: 'tap' | 'next';
   /** Moves on by itself as soon as this selector is on screen (the next screen opened). */
   doneWhen?: string;
-  /** The practice sale's closing card: offer to void the sale. */
+  /** With `advance: 'tap'`: the tap moves the tour on but never reaches the app (the practice sale is never paid). */
+  blocksTap?: true;
+  /** The practice sale's closing card (dims the screen). */
   isPracticeEnd?: true;
 }
 
@@ -49,8 +51,7 @@ export const TOURS: Record<TourId, Tour> = {
   sale: tour('sale', t('Transaksi latihan'), ROUTES.pos, [
     { target: '[data-tour="product-tile"]', title: t('Ketuk menu yang dibeli'), body: t('Menu masuk ke keranjang. Ketuk lagi untuk menambah jumlah.'), advance: 'tap' },
     { target: '[data-tour="pay"]', title: t('Lanjut ke Bayar'), body: t('Total pesanan ada di sini. Ketuk untuk membayar.'), advance: 'next', doneWhen: '[data-tour="payment-confirm"]' },
-    { target: '[data-tour="payment-confirm"]', title: t('Terima pembayaran'), body: t('Pilih cara bayar. Untuk tunai, pilih uang pas atau ketik uang yang diterima.'), advance: 'next', doneWhen: '[data-tour="receipt"]' },
-    { target: '[data-tour="new-sale"]', title: t('Struk siap'), body: t('Cetak atau kirim lewat WhatsApp. Ketuk Transaksi baru untuk pembeli berikutnya.'), advance: 'tap' },
-    { title: t('Transaksi latihan selesai'), body: t('Batalkan transaksi latihan ini supaya laporan tetap bersih? Pembatalan tercatat di Riwayat.'), advance: 'next', isPracticeEnd: true },
+    { target: '[data-tour="payment-confirm"]', title: t('Terima pembayaran'), body: t('Pilih cara bayar, lalu ketuk tombol ini. Ini latihan: pembayarannya tidak diproses dan tidak ada yang tersimpan.'), advance: 'tap', blocksTap: true },
+    { title: t('Latihan selesai'), body: t('Saat jualan sungguhan, tombol tadi menyimpan penjualan dan menampilkan struk. Latihan ini tidak tercatat: ketuk Selesai dan keranjangnya dikosongkan.'), advance: 'next', isPracticeEnd: true },
   ]),
 };

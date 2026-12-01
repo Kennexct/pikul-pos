@@ -1,4 +1,4 @@
-/** Campaign pop-up events (ADR-035): views, clicks and closes, counted per campaign. Never names a merchant in the console. */
+/** Campaign pop-up events (ADR-037): views, clicks and closes, counted per campaign. Never names a merchant in the console. */
 export const SURFACES = ['landing', 'app', 'register'] as const;
 export type Surface = (typeof SURFACES)[number];
 export const EVENT_KINDS = ['impression', 'click', 'dismiss'] as const;

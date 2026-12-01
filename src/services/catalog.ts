@@ -5,6 +5,7 @@ import { saveAndQueue } from './sync';
 import { t } from '../i18n';
 import { SALE_UNITS } from '../lib/quantity';
 import { hasVariants, validateVariants } from '../lib/productVariants';
+import { normalizePromo, validatePromo } from '../lib/promo';
 
 const NAME_MAX = 80;
 
@@ -32,11 +33,14 @@ export async function saveProduct(product: Product): Promise<void> {
     const variants = (product.variants ?? []).map((v, sortOrder) => ({ ...v, name: v.name.trim(), sortOrder }));
     product = { ...product, variants, basePrice: Math.min(...variants.map((v) => v.price)) };
   }
+  product = normalizePromo(product);
   requireName(product.name, t('Nama produk'));
   requirePrice(product.basePrice, t('Harga dasar'));
   if (product.costPrice !== undefined) requirePrice(product.costPrice, t('Harga modal'));
   if (product.unit !== undefined && !SALE_UNITS.includes(product.unit)) throw new Error(t('Satuan tidak dikenal.'));
   Object.values(product.modePrices).forEach((price) => requirePrice(price, t('Harga mode')));
+  const promoError = validatePromo(product);
+  if (promoError) throw new Error(promoError);
   await saveAndQueue('products', { ...product, name: product.name.trim(), updatedAt: nowIso() });
 }
 

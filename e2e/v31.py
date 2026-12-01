@@ -1,158 +1,232 @@
-"""v0.27 (ADR-035) campaign results, against the Vercel output (scripts/vercel-local.mjs, DEV_MODE=1, ADMIN_PASSWORD set):
-admin makes a live campaign (landing + first register opening) → a landing visitor sees it and clicks, another closes it
-(one beacon each) → a merchant opens the register OFFLINE, sees the cached banner, closes it; nothing is sent until back
-online, then the queued events go out → console: the campaign card shows views, clicks, CTR; "Lihat hasil" shows totals,
-per day, per placement, per device and the CSV. Phone and tablet.
-Usage: python3 e2e/v31.py http://localhost:4173 OUT ADMIN_PASSWORD"""
+"""v0.27 (ADR-035, ADR-036): saved promos, promo price, price change from the cashier, per-item discount, receipt.
+Owner sets a PIN, adds cashier Dika and a saved item promo "Member 10%" in Pengaturan → Diskon & promo, puts Mie Ayam on
+promo from Kasir → Stok & harga → Ubah harga. As Dika: Ubah harga asks the owner PIN once, then Bakso Urat goes up.
+Sale: Mie Ayam on promo, Bakso Urat with "Member", Kerupuk free (over the cashier limit → owner PIN). The receipt shows
+"Promo Rp10.000" (no normal price), the item discount lines and "Anda hemat"; the audit log holds both approvals.
+Usage: python3 e2e/v31.py http://localhost:4173/app OUT   (build without VITE_PASS_PUBLIC_JWK, `npx vite preview`)"""
 import os
 import re
 import sys
-import time
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from account import sign_up  # noqa: E402
-from sample_menu import add_sample_menu  # noqa: E402
+from sample_menu import skip_with_sample_menu  # noqa: E402
 
-BASE, OUT, PASSWORD = sys.argv[1:4]
+BASE, OUT = sys.argv[1:3]
+VIEWPORTS = {'phone': ({'width': 390, 'height': 844}, True), 'tablet': ({'width': 1180, 'height': 820}, False)}
 errors = []
-VIEWPORTS = {'phone': ({'width': 390, 'height': 844}, True), 'tablet': ({'width': 1024, 'height': 1366}, False)}
-EVENTS = '/api/campaign-events'
+os.makedirs(OUT, exist_ok=True)
+
+READ_DB = """async () => {
+  const db = await new Promise((res, rej) => { const r = indexedDB.open('kasirku'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const all = (name) => new Promise((res, rej) => { const r = db.transaction(name).objectStore(name).getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const [audits, members, orders, products] = await Promise.all([all('auditEvents'), all('storeMembers'), all('orders'), all('products')]);
+  const owner = members.find((m) => m.role === 'owner');
+  const dika = members.find((m) => m.displayName === 'Dika');
+  const order = orders.find((o) => o.status === 'paid');
+  const byName = (n) => order.items.find((i) => i.nameSnapshot === n);
+  const changes = audits.filter((a) => a.action === 'price_change');
+  const overrides = audits.filter((a) => a.action === 'discount_override');
+  return {
+    mie: byName('Mie Ayam') && { unitPrice: byName('Mie Ayam').unitPrice, promoFrom: byName('Mie Ayam').promoFrom, qty: byName('Mie Ayam').qty },
+    bakso: byName('Bakso Urat') && { unitPrice: byName('Bakso Urat').unitPrice, discount: byName('Bakso Urat').discount && byName('Bakso Urat').discount.name },
+    kerupuk: byName('Kerupuk') && { discount: byName('Kerupuk').discount && byName('Kerupuk').discount.name, approved: byName('Kerupuk').discount && byName('Kerupuk').discount.approvedById === owner.id },
+    totals: order.totals,
+    sale_by_dika: order.cashierId === dika.id,
+    price_changes: changes.map((a) => ({ name: a.payload.name, by_dika: a.actorId === dika.id, approved_by_owner: a.payload.approvedById === owner.id })),
+    item_override: overrides.some((a) => a.payload.itemName === 'Kerupuk' && a.payload.approvedById === owner.id),
+    mie_promo: products.find((p) => p.name === 'Mie Ayam').promo,
+    bakso_price: products.find((p) => p.name === 'Bakso Urat').basePrice,
+  };
+}"""
 
 
-def shot(page, name, full=False):
-    page.wait_for_timeout(400)
-    page.screenshot(path=f'{OUT}/{name}.png', full_page=full)
+def shot(page, name):
+    page.wait_for_timeout(450)
+    page.screenshot(path=f'{OUT}/{name}.png')
 
 
-def new_page(browser, name, viewport, is_mobile):
-    ctx = browser.new_context(locale='id-ID', timezone_id='Asia/Jakarta', viewport=viewport, is_mobile=is_mobile, has_touch=is_mobile, device_scale_factor=2)
-    page = ctx.new_page()
-    page.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
-    page.on('response', lambda r: r.status >= 400 and EVENTS in r.url and errors.append(f'{name}: {r.status} {r.url}'))
-    page.on('response', lambda r: r.status >= 500 and errors.append(f'{name}: {r.status} {r.url}'))
-    return page
+def enter_pin(page, label, pin):
+    pad = page.get_by_role('group', name=label)
+    for digit in pin:
+        pad.get_by_role('button', name=digit, exact=True).click()
+    pad.get_by_role('button', name='OK').click()
 
 
-def tab(page, label):
-    page.get_by_role('button', name='Buka menu').or_(page.get_by_role('navigation', name='Menu konsol')).wait_for()
-    menu = page.get_by_role('button', name='Buka menu')
-    if menu.is_visible():
-        menu.click()
-    page.get_by_role('navigation', name='Menu konsol').get_by_role('button', name=re.compile(rf'^{re.escape(label)}( \d+)?$')).click()
-    page.get_by_role('dialog', name='Menu konsol').wait_for(state='detached')
-
-
-def admin_page(browser, name, viewport, is_mobile):
-    page = new_page(browser, f'{name} admin', viewport, is_mobile)
-    page.goto(BASE + '/admin/')
-    page.locator('#admin-password').fill(PASSWORD)
-    page.get_by_role('button', name='Masuk').click()
-    tab(page, 'Kampanye')
-    return page
-
-
-def add_campaign(page, name, title):
-    page.get_by_role('button', name=re.compile('Kampanye baru|Buat kampanye')).first.click()
-    dialog = page.get_by_role('dialog')
-    dialog.locator('#c-name').fill(f'Hasil {title}')
-    dialog.locator('#c-title').fill(title)
-    dialog.locator('#c-link').fill('/app/')
-    dialog.locator('#c-start').fill(page.evaluate("(() => { const d = new Date(Date.now() - 300000 - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); })()"))
-    for label in ('Halaman depan', 'Saat buka kasir pertama hari itu'):
-        if not dialog.get_by_role('switch', name=re.compile(label)).is_checked():
-            dialog.get_by_text(label, exact=True).click()
-    if dialog.get_by_role('switch', name=re.compile('Aplikasi merchant')).is_checked():
-        dialog.get_by_text('Aplikasi merchant', exact=True).click()
-    dialog.get_by_role('button', name='Simpan kampanye').click()
-    dialog.wait_for(state='detached')
-
-
-def landing_visit(browser, name, viewport, is_mobile, title, click):
-    page = new_page(browser, f'{name} landing', viewport, is_mobile)
-    page.goto(BASE + '/')
-    box = page.get_by_role('dialog', name=title)
-    box.wait_for(timeout=10_000)
-    page.wait_for_timeout(1_300)  # a view counts after a second on screen
-    with page.expect_request(lambda r: EVENTS in r.url and r.method == 'POST') as req:
-        if click:
-            box.get_by_role('link').first.click()
-        else:
-            box.get_by_role('button', name='Tutup').click()
-    assert req.value.url.endswith(EVENTS)  # a beacon: Playwright cannot read its body; the console totals below check it
-    page.context.close()
-
-
-def merchant_offline(browser, name, viewport, is_mobile, title):
-    page = new_page(browser, f'{name} merchant', viewport, is_mobile)
-    sent = []
-    page.on('request', lambda r: EVENTS in r.url and sent.append(r))
-    page.goto(BASE + '/app/#daftar')
-    sign_up(page, f'hasil-{name}-{int(time.time())}@warung.id', store=f'Warung Hasil {name}')
-    add_sample_menu(page)
-    page.get_by_role('button', name='Kerupuk').first.wait_for()
-    page.wait_for_timeout(2_500)  # the live register campaign is fetched and cached while online
-    page.context.set_offline(True)
-    page.get_by_role('button', name='Kerupuk').first.click()
+def open_register(page):
+    back = page.url
+    page.goto(BASE + '/kas')
+    page.get_by_role('button', name='Buka kasir').first.click()
     page.get_by_role('dialog').get_by_role('button', name='Buka kasir').click()
-    banner = page.get_by_role('dialog', name=title)
-    banner.wait_for(timeout=8_000)
-    page.wait_for_timeout(1_300)
-    shot(page, f'{name}-r1-offline-banner')
-    banner.get_by_role('button', name='Tutup').first.click()
-    banner.wait_for(state='detached')
-    page.wait_for_timeout(4_000)
-    assert not sent, 'nothing is sent while offline'
-    queued = page.evaluate("""() => new Promise((ok) => { const r = indexedDB.open('kasirku'); r.onsuccess = () => {
-        const tx = r.result.transaction('campaignEvents'); const q = tx.objectStore('campaignEvents').getAll(); q.onsuccess = () => ok(q.result.map((e) => e.kind)); }; })""")
-    assert sorted(queued) == ['dismiss', 'impression'], queued
-    with page.expect_response(lambda r: EVENTS in r.url and r.status == 200, timeout=20_000) as res:
-        page.context.set_offline(False)  # the browser's own "online" event starts the background send
-    assert res.value.json()['saved'] == 2, res.value.json()
-    page.context.close()
+    page.get_by_role('dialog').wait_for(state='detached')
+    page.goto(back)
 
 
-def check_results(page, name, title):
-    page.reload()
-    tab(page, 'Kampanye')
-    card = page.locator('li').filter(has=page.get_by_text(f'Hasil {title}', exact=True))
-    card.get_by_text('Tayangan').first.wait_for()
-    strip = card.inner_text()
-    assert re.search(r'Tayangan\s+3\b', strip) and re.search(r'Klik\s+1\b', strip) and '33,3%' in strip, strip
-    shot(page, f'{name}-a1-campaign-list', full=True)
-    card.get_by_role('button', name='Lihat hasil').click()
-    page.get_by_role('button', name='CSV per hari').wait_for()
-    page.get_by_text('Per tempat tampil').wait_for()
-    text = page.locator('main').inner_text()
-    for needle in ('Halaman depan', 'Buka kasir (harian)', 'Ditutup tanpa klik', '33,3%'):
-        assert needle in text, needle
-    assert '@warung.id' not in text, 'no merchant is named'
-    shot(page, f'{name}-a2-campaign-results', full=True)
-    with page.expect_download() as dl:
-        page.get_by_role('button', name='CSV per hari').click()
-    path = dl.value.path()
-    csv = open(path, encoding='utf-8-sig').read()
-    assert csv.startswith('Tanggal,Tayangan,Klik,Ditutup') and ',3,1,' in csv, csv
-    page.get_by_role('button', name='Kembali ke daftar kampanye').click()
-    page.get_by_role('button', name='Kampanye baru').wait_for()
+def sheet(page, title):
+    return page.get_by_role('dialog', name=title)
+
+
+def fill_rupiah(locator, value):
+    locator.click()
+    locator.fill(value)
 
 
 def run(p, name, viewport, is_mobile):
-    browser = p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--no-sandbox'])
-    title = f'Promo hasil {name} {int(time.time())}'
-    admin = admin_page(browser, name, viewport, is_mobile)
-    add_campaign(admin, name, title)
-    landing_visit(browser, name, viewport, is_mobile, title, click=True)
-    landing_visit(browser, name, viewport, is_mobile, title, click=False)
-    merchant_offline(browser, name, viewport, is_mobile, title)
-    check_results(admin, name, title)
+    browser = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
+    ctx = browser.new_context(locale='id-ID', timezone_id='Asia/Jakarta', viewport=viewport, is_mobile=is_mobile, has_touch=is_mobile, device_scale_factor=2)
+    page = ctx.new_page()
+    try:
+        flow(page, name, is_mobile)
+    except Exception:
+        page.screenshot(path=f'{OUT}/{name}-FAILED.png')
+        raise
     browser.close()
+
+
+def flow(page, name, is_mobile):
+    page.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
+    page.on('console', lambda m: m.type == 'error' and errors.append(f'{name} console: {m.text}'))
+    page.on('response', lambda r: r.status >= 400 and errors.append(f'{name}: {r.status} {r.url}'))
+
+    # 1. Owner PIN + cashier Dika.
+    page.goto(BASE + '/pengaturan?tab=staff')
+    skip_with_sample_menu(page)
+    page.get_by_role('navigation').first.wait_for()
+    open_register(page)
+    page.goto(BASE + '/pengaturan?tab=staff')
+    page.locator('#owner-pin-new').fill('1234')
+    page.locator('#owner-pin-confirm').fill('1234')
+    page.get_by_role('button', name='Aktifkan PIN').click()
+    page.get_by_role('button', name='Sudah saya catat').click()
+    page.get_by_role('radiogroup', name='Aturan ubah harga').wait_for()
+    page.locator('#cashier-name').fill('Dika')
+    page.locator('#cashier-pin').fill('5678')
+    page.get_by_role('button', name='Tambah', exact=True).click()
+    page.get_by_text('Dika ditambahkan').wait_for()
+
+    # 2. Pengaturan → Diskon & promo: a saved item promo.
+    page.get_by_role('tab', name='Diskon & promo').click()
+    page.get_by_role('button', name='Tambah promo').click()
+    form = sheet(page, 'Tambah promo')
+    form.locator('#promo-name').fill('Member')
+    form.locator('#promo-value').fill('10')
+    shot(page, f'{name}-p1-add-saved-promo')
+    form.get_by_role('button', name='Simpan promo').click()
+    page.get_by_text('Promo disimpan').wait_for()
+
+    # 3. Kasir → Stok & harga → Ubah harga: owner (unlocked) puts Mie Ayam on promo straight away.
+    page.get_by_role('link', name=re.compile('^Kasir')).first.click()
+    page.get_by_role('button', name='Tandai stok habis').click()
+    stock = sheet(page, 'Stok & harga')
+    stock.get_by_role('radio', name='Ubah harga').click()
+    stock.get_by_role('button', name='Ubah harga Mie Ayam').click()
+    edit = sheet(page, 'Mie Ayam')
+    edit.get_by_text('Harga promo', exact=True).click()
+    fill_rupiah(edit.locator('#promo-price'), '10000')
+    expect(edit.get_by_text(re.compile('Hemat 23% dari Rp'))).to_be_visible()
+    shot(page, f'{name}-p2-price-edit-promo')
+    edit.get_by_role('button', name='Simpan harga').click()
+    page.get_by_text('Harga baru berlaku untuk pesanan berikutnya').wait_for()
+    shot(page, f'{name}-p3-price-list')
+    page.keyboard.press('Escape')
+    stock.wait_for(state='hidden')
+    tile = page.get_by_role('button', name=re.compile('^Mie Ayam'))
+    expect(tile).to_contain_text('Promo')
+    expect(tile.locator('s')).to_contain_text('13.000')
+    shot(page, f'{name}-p4-promo-tile')
+
+    # 4. Switch to Dika: Ubah harga asks the owner PIN once for the sheet.
+    if is_mobile:
+        page.get_by_role('link', name='Akun', exact=True).click()
+        page.get_by_role('button', name='Ganti kasir').click()
+    else:
+        page.get_by_role('button', name=re.compile('^Akun')).click()
+    page.get_by_role('dialog').get_by_role('button', name=re.compile('Dika')).click()
+    enter_pin(page, 'PIN Dika', '5678')
+    page.get_by_role('dialog').wait_for(state='detached')
+    page.goto(BASE + '/')
+    page.get_by_role('button', name='Tandai stok habis').click()
+    stock = sheet(page, 'Stok & harga')
+    stock.get_by_role('radio', name='Ubah harga').click()
+    expect(stock.get_by_text('Butuh PIN pemilik untuk mengubah harga.')).to_be_visible()
+    shot(page, f'{name}-p5-locked-price-tab')
+    stock.get_by_role('button', name='Ubah harga Bakso Urat').click()
+    enter_pin(page, 'PIN pemilik', '1234')
+    edit = sheet(page, 'Bakso Urat')
+    fill_rupiah(edit.locator('#edit-base-price'), '16000')
+    edit.get_by_role('button', name='Simpan harga').click()
+    page.get_by_text('Harga baru berlaku untuk pesanan berikutnya').wait_for()
+    expect(stock.get_by_text('Butuh PIN pemilik untuk mengubah harga.')).to_have_count(0)
+    page.keyboard.press('Escape')
+    stock.wait_for(state='hidden')
+
+    # 5. Sale as Dika: promo item, item discount from the saved promo, free item over the limit (owner PIN).
+    page.get_by_role('button', name=re.compile('^Mie Ayam')).click()
+    opt = sheet(page, 'Mie Ayam')
+    expect(opt.get_by_role('button', name=re.compile('^Tambah ke pesanan'))).to_contain_text('10.000')
+    opt.get_by_role('button', name=re.compile('^Tambah ke pesanan')).click()
+    page.get_by_role('button', name=re.compile('^Bakso Urat')).click()
+    sheet(page, 'Bakso Urat').get_by_role('button', name=re.compile('^Tambah ke pesanan')).click()
+    page.get_by_role('button', name=re.compile('^Kerupuk')).click()
+    if is_mobile:
+        page.get_by_role('button', name='Lihat pesanan').click()
+    page.get_by_role('button', name='Diskon Bakso Urat').locator('visible=true').click()
+    disc = sheet(page, 'Diskon item')
+    disc.get_by_role('button', name=re.compile('^Member')).click()
+    page.get_by_role('button', name='Diskon Kerupuk').locator('visible=true').click()
+    disc = sheet(page, 'Diskon item')
+    disc.get_by_role('button', name='Gratis', exact=True).click()
+    shot(page, f'{name}-p6-item-discount-sheet')
+    disc.get_by_role('button', name='Setujui dengan PIN pemilik').click()
+    enter_pin(page, 'PIN pemilik', '1234')
+    page.get_by_role('group', name='PIN pemilik').wait_for(state='detached')
+    cart = page.get_by_role('dialog', name='Pesanan baru') if is_mobile else page.get_by_role('complementary', name='Keranjang')
+    cart.get_by_text('Promo "Member" · −Rp1.600').wait_for()
+    cart.get_by_text('Hemat promo').wait_for()
+    shot(page, f'{name}-p7-cart')
+    page.get_by_role('button', name=re.compile('^Bayar')).locator('visible=true').click()
+    page.get_by_role('button', name='Uang pas').click()
+    page.get_by_role('button', name='Selesaikan pembayaran').click()
+    receipt = page.locator('.receipt')
+    receipt.wait_for()
+    expect(receipt).to_contain_text(re.compile(r'1 × Promo Rp\s?10\.000'))
+    expect(receipt).not_to_contain_text('13.000')
+    expect(receipt).to_contain_text('Promo "Member"')
+    expect(receipt).to_contain_text('Gratis')
+    expect(receipt).to_contain_text('Diskon item')
+    expect(receipt).to_contain_text('Anda hemat')
+    shot(page, f'{name}-p8-receipt')
+    page.get_by_role('button', name='Transaksi baru').click()
+
+    db = page.evaluate(READ_DB)
+    assert db['mie'] == {'unitPrice': 10_000, 'promoFrom': 13_000, 'qty': 1}, db
+    assert db['bakso'] == {'unitPrice': 16_000, 'discount': 'Member'}, db
+    assert db['kerupuk'] == {'discount': 'Gratis', 'approved': True}, db
+    assert db['totals']['itemDiscountTotal'] == 3_600 and db['totals']['grandTotal'] == 24_400, db['totals']
+    assert db['sale_by_dika'], db
+    assert {'name': 'Bakso Urat', 'by_dika': True, 'approved_by_owner': True} in db['price_changes'], db
+    assert db['item_override'], db
+    assert db['mie_promo'] == {'price': 10_000}, db
+    assert db['bakso_price'] == 16_000, db
+
+    # 6. Owner sees the promo list and the Laporan card.
+    page.goto(BASE + '/pengaturan?tab=discounts')
+    enter_pin(page, 'PIN pemilik', '1234')
+    page.get_by_text('Menu dengan harga promo').wait_for()
+    page.get_by_text('tanpa batas waktu').wait_for()
+    shot(page, f'{name}-p9-settings-discounts')
+    page.goto(BASE + '/laporan')
+    enter_pin(page, 'PIN pemilik', '1234')
+    page.get_by_role('heading', name='Promo & diskon').wait_for()
+    page.get_by_role('heading', name='Promo & diskon').scroll_into_view_if_needed()
+    shot(page, f'{name}-p10-report-promo')
 
 
 with sync_playwright() as p:
     for vp_name, (vp, mobile) in VIEWPORTS.items():
+        if len(sys.argv) > 3 and sys.argv[3] != vp_name:
+            continue
         run(p, vp_name, vp, mobile)
 
 print('ERRORS:', errors or 'none')
-sys.exit(1 if errors else 0)

@@ -163,7 +163,7 @@ export function CampaignsPanel({ catalog, onChanged, onError }: Props) {
   );
 }
 
-/** Totals of all campaigns for the chosen period, compared with the period before (ADR-035). */
+/** Totals of all campaigns for the chosen period, compared with the period before (ADR-037). */
 function Summary({ data, period, onPeriod }: { data: CampaignOverview | null; period: Period; onPeriod: (p: Period) => void }) {
   const cur = data?.totals;
   const prev = data?.previous;

@@ -20,7 +20,7 @@ const MAX_REFUND_WINDOW_DAYS = 90;
 const toChoice = (level: PermissionLevel): RuleChoice => (level === 'cashier' ? 'free' : 'pin');
 const toLevel = (choice: RuleChoice): PermissionLevel => (choice === 'free' ? 'cashier' : 'cashier_with_pin');
 
-/** Rules a cashier works under: void, refund, discount limit, refund window (PRD M11/M14). */
+/** Rules a cashier works under: void, refund, price change (ADR-036), discount limit, refund window (PRD M11/M14). */
 export function RulesSection({ store }: { store: Store }) {
   const [rules, setRules] = useState<StoreRules>(store.settings);
   const update = (patch: Partial<StoreRules>) => setRules((prev) => ({ ...prev, ...patch }));
@@ -53,6 +53,15 @@ export function RulesSection({ store }: { store: Store }) {
         <div>
           <p className={labelBase}>{t('Refund')}</p>
           <SegmentedControl label={t('Aturan refund')} options={RULE_OPTIONS} value={toChoice(rules.refundPermission)} onChange={(c) => update({ refundPermission: toLevel(c) })} />
+        </div>
+        <div>
+          <p className={labelBase}>{t('Ubah harga menu dari Kasir')}</p>
+          <SegmentedControl
+            label={t('Aturan ubah harga')}
+            options={RULE_OPTIONS}
+            value={toChoice(rules.priceChangePermission ?? 'owner_only')}
+            onChange={(c) => update({ priceChangePermission: toLevel(c) })}
+          />
         </div>
         <div className={fieldGrid}>
           <div>

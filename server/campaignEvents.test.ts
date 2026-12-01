@@ -49,7 +49,7 @@ const ev = (over: Record<string, unknown> = {}) => ({ id: uuid(), campaignId: C1
 const batch = (events: unknown[], over: Record<string, unknown> = {}) => ({ appVersion: '0.27.0', device: 'phone', events, ...over });
 const VISITOR = 'visitor-abcdefghijk1';
 
-describe('campaign event intake (ADR-035)', () => {
+describe('campaign event intake (ADR-037)', () => {
   it('stores app events with the account from the token, and ignores a resent batch', async () => {
     const token = await signIn('a@toko.id');
     const events = [ev(), ev({ kind: 'click' })];
@@ -93,7 +93,7 @@ describe('campaign event intake (ADR-035)', () => {
   });
 });
 
-describe('campaign results for the console (ADR-035)', () => {
+describe('campaign results for the console (ADR-037)', () => {
   it('counts views, reach, clicks, closes per day, placement and device, and the payment funnel', async () => {
     const a = await signIn('a@toko.id');
     const b = await signIn('b@toko.id');

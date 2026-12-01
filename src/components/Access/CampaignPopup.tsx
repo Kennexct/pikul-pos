@@ -67,7 +67,7 @@ export function CampaignPopup() {
   return popup ? <CampaignSheet popup={popup} surface="app" onClose={() => setPopup(null)} /> : null;
 }
 
-/** Pop-up is on screen this long before it counts as a view (ADR-035). */
+/** Pop-up is on screen this long before it counts as a view (ADR-037). */
 export const VIEW_AFTER_MS = 1_000;
 
 /**

@@ -3,6 +3,7 @@ import { formatRupiah } from './money';
 import { t } from '../i18n';
 import { lineGross } from './pricing';
 import { formatQuantity, isMeasured } from './quantity';
+import { discountRows, itemDiscountLine, savedAmount, unitPriceText } from './receiptParts';
 
 const DIVIDER = '--------------------------------';
 
@@ -19,14 +20,16 @@ export function buildReceiptText(order: Order, store: Pick<Store, 'name' | 'addr
   for (const item of order.items) {
     const quantity = isMeasured(item.unit) ? formatQuantity(item.qty, item.unit) : `${item.qty}x`;
     lines.push(`${quantity} ${item.nameSnapshot}  ${formatRupiah(lineGross(item))}`);
+    if (item.promoFrom !== undefined) lines.push(`   ${unitPriceText(item)}`);
+    const discount = itemDiscountLine(item);
+    if (discount) lines.push(`   ${discount.label}  -${formatRupiah(discount.amount)}`);
     if (item.options.length > 0) lines.push(`   ${item.options.map((o) => o.name).join(', ')}`);
     if (item.note) lines.push(t('   Catatan: {0}', item.note));
   }
 
   const { totals } = order;
   lines.push(DIVIDER, t('Subtotal  {0}', formatRupiah(totals.subtotal)));
-  const discount = totals.itemDiscountTotal + totals.orderDiscountTotal;
-  if (discount > 0) lines.push(t('Diskon  -{0}', formatRupiah(discount)));
+  for (const row of discountRows(order)) lines.push(`${row.label}  -${formatRupiah(row.amount)}`);
   if (totals.serviceTotal > 0) lines.push(t('Service  {0}', formatRupiah(totals.serviceTotal)));
   if (totals.taxTotal > 0) lines.push(t('Pajak  {0}', formatRupiah(totals.taxTotal)));
   lines.push(t('*Total  {0}*', formatRupiah(totals.grandTotal)));
@@ -36,6 +39,7 @@ export function buildReceiptText(order: Order, store: Pick<Store, 'name' | 'addr
     if (payment.reference) lines.push(t('Ref: {0}', payment.reference));
     if (payment.change !== undefined && payment.change > 0) lines.push(t('Kembali  {0}', formatRupiah(payment.change)));
   }
+  if (savedAmount(order) > 0) lines.push(t('Anda hemat {0}', formatRupiah(savedAmount(order))));
   if (store.receiptFooter) lines.push(DIVIDER, store.receiptFooter);
   return lines.join('\n');
 }

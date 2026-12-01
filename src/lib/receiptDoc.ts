@@ -5,6 +5,7 @@ import { formatRupiah } from './money';
 import { lineGross } from './pricing';
 import { formatQuantity } from './quantity';
 import { totalRefunded } from './refunds';
+import { discountRows, itemDiscountLine, savedAmount, unitPriceText } from './receiptParts';
 
 /**
  * The receipt as rows of formatted text (ADR-028). One source for the PNG drawn on the device and for the copy
@@ -52,13 +53,14 @@ export function buildReceiptDoc(order: Order, store: Store, cashierName: string,
     add('item', item.nameSnapshot);
     if (item.options.length > 0) add('sub', `+ ${item.options.map((o) => o.name).join(', ')}`);
     if (item.note) add('sub', `» ${item.note}`);
-    add('sub', `${formatQuantity(item.qty, item.unit)} × ${formatRupiah(item.unitPrice)}`, formatRupiah(lineGross(item)));
+    add('sub', `${formatQuantity(item.qty, item.unit)} × ${unitPriceText(item)}`, formatRupiah(lineGross(item)));
+    const discount = itemDiscountLine(item);
+    if (discount) add('sub', discount.label, `-${formatRupiah(discount.amount)}`);
   }
 
   add('rule', '');
   add('line', t('Subtotal'), formatRupiah(totals.subtotal));
-  const discount = totals.itemDiscountTotal + totals.orderDiscountTotal;
-  if (discount > 0) add('line', order.orderDiscount?.name ?? t('Diskon'), `-${formatRupiah(discount)}`);
+  for (const row of discountRows(order)) add('line', row.label, `-${formatRupiah(row.amount)}`);
   if (totals.serviceTotal > 0) add('line', t('Service {0}%', store.servicePct), formatRupiah(totals.serviceTotal));
   if (totals.taxTotal > 0) add('line', t('Pajak {0}%{1}', store.taxPct, store.isTaxInclusive ? t(' (termasuk)') : ''), formatRupiah(totals.taxTotal));
   add('total', t('TOTAL'), formatRupiah(totals.grandTotal));
@@ -69,6 +71,7 @@ export function buildReceiptDoc(order: Order, store: Store, cashierName: string,
     if (p.reference) add('line', t('Ref'), p.reference);
     if (p.change !== undefined) add('line', t('Kembali::uang'), formatRupiah(p.change));
   }
+  if (savedAmount(order) > 0) add('line', t('Anda hemat {0}', formatRupiah(savedAmount(order))));
   if (order.status === 'open') add('alert', t('** BELUM DIBAYAR **'));
 
   if (refunds.length > 0) add('rule', '');

@@ -5,7 +5,7 @@ import { DEVICES, SURFACES, type CountRow, type DeviceKind, type EventKind, type
 import { isDate, jakartaDate, JAKARTA_MS } from './ledger';
 import { DAY_MS, type ApiResponse, type Campaign, type Deps, type RequestCtx } from './types';
 
-/** Campaign results for the console (ADR-035). Totals only: no account ids or names leave the server (Kenny, 2026-12-01). */
+/** Campaign results for the console (ADR-037). Totals only: no account ids or names leave the server (Kenny, 2026-12-01). */
 
 export interface EventTotals {
   impressions: number;

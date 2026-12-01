@@ -30,7 +30,7 @@ interface Props {
   onError: (e: unknown) => Promise<void>;
 }
 
-/** One campaign's results (ADR-035): views, reach, clicks, closes, payments, per day, placement and device. Totals only. */
+/** One campaign's results (ADR-037): views, reach, clicks, closes, payments, per day, placement and device. Totals only. */
 export function CampaignResults({ campaign, onBack, onEdit, onError }: Props) {
   const [range, setRange] = useState<Range>('all');
   const to = todayWib();

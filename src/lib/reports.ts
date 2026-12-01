@@ -24,6 +24,9 @@ export interface ReportInput {
 export interface ReportSummary {
   grossSales: number;
   discounts: number;
+  /** Part of `discounts` given on single items (ADR-035). */
+  itemDiscounts: number;
+  orderDiscounts: number;
   refunds: number;
   netSales: number;
   transactions: number;
@@ -48,6 +51,8 @@ export interface HourRow { hour: number; transactions: number; gross: number }
 export interface DayRow { date: BusinessDate; transactions: number; gross: number; refunds: number; net: number }
 /** One row per product, or per product variant (ADR-012): `key` is `productId` or `productId:variantId`. */
 export interface ProductRow { key: string; productId: Id; variantId?: Id; name: string; qty: number; revenue: number; unit?: SaleUnit }
+/** Sold at a promo price (ADR-035): `saving` = (normal − promo) × qty given to customers. */
+export interface PromoRow { key: string; name: string; qty: number; revenue: number; saving: number; unit?: SaleUnit }
 
 export interface Report {
   range: DateRange;
@@ -59,6 +64,8 @@ export interface Report {
   byDay: DayRow[];
   /** All products, revenue desc — UI shows the top N. */
   products: ProductRow[];
+  /** Items sold at a promo price, saving desc. */
+  promos: PromoRow[];
 }
 
 const COUNTED: ReadonlySet<Order['status']> = new Set(['paid', 'partial_refund', 'refunded']);
@@ -79,6 +86,8 @@ export function summarize(sales: readonly Order[], refunds: readonly Refund[]): 
   return {
     grossSales,
     discounts: sum(counted, (o) => o.totals.itemDiscountTotal + o.totals.orderDiscountTotal),
+    itemDiscounts: sum(counted, (o) => o.totals.itemDiscountTotal),
+    orderDiscounts: sum(counted, (o) => o.totals.orderDiscountTotal),
     refunds: refundTotal,
     netSales: grossSales - refundTotal,
     transactions: counted.length,
@@ -171,6 +180,24 @@ function products(counted: readonly Order[]): ProductRow[] {
   return Array.from(rows.values()).sort((a, b) => b.revenue - a.revenue || b.qty - a.qty);
 }
 
+function promos(counted: readonly Order[]): PromoRow[] {
+  const rows = new Map<string, PromoRow>();
+  for (const order of counted) {
+    for (const item of order.items) {
+      if (item.promoFrom === undefined) continue;
+      const key = item.variantId ? `${item.productId}:${item.variantId}` : item.productId;
+      const row = rows.get(key) ?? { key, name: item.nameSnapshot, qty: 0, revenue: 0, saving: 0, ...(item.unit ? { unit: item.unit } : {}) };
+      rows.set(key, {
+        ...row,
+        qty: roundQuantity(row.qty + item.qty),
+        revenue: row.revenue + lineTotal(item),
+        saving: row.saving + Math.max(0, Math.round((item.promoFrom - item.unitPrice) * item.qty)),
+      });
+    }
+  }
+  return Array.from(rows.values()).sort((a, b) => b.saving - a.saving || b.revenue - a.revenue);
+}
+
 export function buildReport(input: ReportInput): Report {
   const counted = input.sales.filter(isCountedSale);
   const payment: Dimension = (o) => {
@@ -189,5 +216,6 @@ export function buildReport(input: ReportInput): Report {
     byHour: byHour(counted, input.store.timezone),
     byDay: byDay(input, counted),
     products: products(counted),
+    promos: promos(counted),
   };
 }

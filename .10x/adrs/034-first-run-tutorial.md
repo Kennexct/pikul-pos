@@ -15,6 +15,10 @@ Kenny, with a screenshot of the coach-mark: "just use this format for first time
 - **First open of a new store** (owner, made on this device, no products, no sales; after the data notice): the tutorial starts by itself and runs the tours one after another (`useGuideStore.startTours`, `TourStep` chain via `then`); each tour opens its own page. A tour whose job is already done is skipped (`pendingTours`). "Lewati" stops the whole tutorial. Memory is just `{startedAt}` (the earlier `welcomedAt` counts), so it never starts by itself twice. The old global `checklistDismissed` key is no longer read.
 - **Bantuan → "Tutorial"**: "Ulangi tutorial" replays all four, or one tour from the list.
 
+**Pop-ups (v0.26.1, Kenny: "for pop up modal, its look like not highlighted during tutorial")**: when a step's target sits in an open pop-up (`[aria-modal]`), the whole pop-up is lit and the field gets a ring; the card goes beside the pop-up (right, left, above, else top) so it never covers the pop-up's buttons. If the pop-up is closed mid-step (backdrop, Escape, X) the tour steps back to the step that opens it (`reopenStep`, after 700 ms).
+
+**Practice sale saves nothing (v0.26.1, Kenny: "make sure there is not tutorial data is been saved to the record sales")**: replaces option A. The tour stops at "Terima pembayaran": its tap on the confirm button is intercepted (`TourStep.blocksTap`, capture-phase click stopped), so no order, payment, receipt number, sync record or audit is ever written. The merchant's cart is set aside when the practice starts and put back when it ends (`hooks/usePracticeCart.ts`, events `practiceStarted`/`practiceEnded` from `useGuideStore`); the register's pop-ups close. `voidPracticeSale` is gone. The tour is still skipped once the store has a real sale.
+
 The sections below are the original decision; where they differ, the revision wins.
 
 ## Decision

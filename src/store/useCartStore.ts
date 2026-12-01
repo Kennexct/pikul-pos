@@ -19,6 +19,14 @@ interface AddItemInput {
   /** Product variant (ADR-012); `name` is then "Product – Variant". */
   variantId?: Id;
   variantName?: string;
+  /** Normal unit price when `unitPrice` is a promo price (ADR-035). */
+  promoFrom?: number;
+}
+
+/** A line's price for the current mode: what `repriceItems` gets back for each line. */
+export interface LinePrice {
+  unitPrice: number;
+  promoFrom?: number;
 }
 
 interface CartState {
@@ -41,7 +49,7 @@ interface CartState {
   setCustomer: (customerId: Id | null) => void;
   setLabel: (label: string) => void;
   /** Re-price every line, e.g. after switching Dine In -> Takeaway. A price typed by the seller is kept (ADR-011). */
-  repriceItems: (priceFor: (item: OrderItem) => number) => void;
+  repriceItems: (priceFor: (item: OrderItem) => LinePrice) => void;
   /** Resume a saved open order (M8). */
   loadOrder: (order: Order) => void;
   clear: () => void;
@@ -69,13 +77,24 @@ export const useCartStore = create<CartState>()(
       ...EMPTY_CART,
       items: [],
 
-      addItem: ({ productId, name, unitPrice, unitCost, options, qty = 1, unit, listPrice, variantId, variantName }) =>
+      addItem: ({ productId, name, unitPrice, unitCost, options, qty = 1, unit, listPrice, variantId, variantName, promoFrom }) =>
         set((state) => {
           // Each weighing, and each flexible-price entry, is its own line.
           const isOwnLine = isMeasured(unit) || listPrice !== undefined;
           const existing = isOwnLine
             ? undefined
-            : state.items.find((item) => item.productId === productId && item.variantId === variantId && sameOptions(item.options, options) && item.note === '' && item.listPrice === undefined);
+            : state.items.find(
+                (item) =>
+                  item.productId === productId &&
+                  item.variantId === variantId &&
+                  sameOptions(item.options, options) &&
+                  item.note === '' &&
+                  item.listPrice === undefined &&
+                  // A discount given to one line does not spread to the next tap (ADR-035).
+                  item.discount === null &&
+                  item.unitPrice === unitPrice &&
+                  item.promoFrom === promoFrom,
+              );
           if (existing) {
             return {
               items: state.items.map((item) => (item.id === existing.id ? { ...item, qty: item.qty + 1 } : item)),
@@ -88,6 +107,7 @@ export const useCartStore = create<CartState>()(
             unitPrice,
             ...(unitCost !== undefined ? { unitCost } : {}),
             ...(listPrice !== undefined ? { listPrice } : {}),
+            ...(promoFrom !== undefined ? { promoFrom } : {}),
             ...(isMeasured(unit) ? { unit } : {}),
             ...(variantId ? { variantId, variantName } : {}),
             qty,
@@ -124,9 +144,12 @@ export const useCartStore = create<CartState>()(
       repriceItems: (priceFor) =>
         set((state) => ({
           items: state.items.map((item) => {
-            const normal = priceFor(item);
-            if (item.listPrice === undefined) return { ...item, unitPrice: normal };
-            return hasPriceChange(item) ? { ...item, listPrice: normal } : { ...item, unitPrice: normal, listPrice: normal };
+            const { unitPrice: normal, promoFrom } = priceFor(item);
+            const base: OrderItem = { ...item };
+            if (promoFrom === undefined) delete base.promoFrom;
+            else base.promoFrom = promoFrom;
+            if (item.listPrice === undefined) return { ...base, unitPrice: normal };
+            return hasPriceChange(item) ? { ...item, listPrice: normal } : { ...base, unitPrice: normal, listPrice: normal };
           }),
         })),
       loadOrder: (order) =>

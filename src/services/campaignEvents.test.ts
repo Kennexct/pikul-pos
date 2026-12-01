@@ -9,7 +9,7 @@ import type { Deps } from '../../server/types';
 import { localDb } from '../db/localDb';
 import { MAX_AGE_MS, MAX_QUEUED, recordCampaignEvent, sendCampaignEvents } from './campaignEvents';
 
-/** ADR-035: pop-up events wait in IndexedDB (offline-first) and go to the server in batches, never twice. */
+/** ADR-037: pop-up events wait in IndexedDB (offline-first) and go to the server in batches, never twice. */
 
 vi.mock('./account', async (importOriginal) => ({ ...(await importOriginal<typeof import('./account')>()), BILLING_ENABLED: true }));
 
@@ -51,7 +51,7 @@ beforeEach(async () => {
   }) as typeof fetch;
 });
 
-describe('campaign event queue (ADR-035)', () => {
+describe('campaign event queue (ADR-037)', () => {
   it('keeps events recorded offline and sends them once back online, with their original time', async () => {
     online = false;
     const shownAt = now - 3_600_000;

@@ -6,7 +6,7 @@ import type { CampaignEventRow } from '../types';
 import { ApiError, BILLING_ENABLED, hasRefreshToken, postCampaignEvents } from './account';
 
 /**
- * Campaign pop-up events (ADR-035). Recording only writes to IndexedDB and never waits on the network, so it can
+ * Campaign pop-up events (ADR-037). Recording only writes to IndexedDB and never waits on the network, so it can
  * run offline (the register pop-up) and never touches selling. Sending happens in the background with the daily
  * totals triggers; a sent batch is deleted, a failed one waits for the next try.
  */

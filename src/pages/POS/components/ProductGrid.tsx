@@ -4,16 +4,19 @@ import { ROUTES } from '../../../constants';
 import { btnPrimary } from '../../../components/ui/styles';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ProductThumb } from '../../../components/ui/ProductThumb';
-import { formatRupiah } from '../../../lib/money';
-import { isUsingFallbackPrice, resolveModePrice } from '../../../lib/pricing';
-import type { Id, Product, SalesMode } from '../../../types';
+import { PromoPrice } from '../../../components/ui/PromoPrice';
+import { isUsingFallbackPrice } from '../../../lib/pricing';
+import { fromSalePrice } from '../../../lib/promo';
+import type { BusinessDate, Id, Product, SalesMode } from '../../../types';
 import { t } from '../../../i18n';
 import { perUnit } from '../../../lib/quantity';
-import { fromPrice, hasVariants, isProductSoldOut } from '../../../lib/productVariants';
+import { hasVariants, isProductSoldOut } from '../../../lib/productVariants';
 
 interface ProductGridProps {
   products: Product[];
   salesMode: SalesMode;
+  /** Business date, for promo prices (ADR-035). */
+  today: BusinessDate;
   qtyByProduct: ReadonlyMap<Id, number>;
   /** Search hits on variant names, per product: shown under the name so the seller sees why it matched. */
   matchedVariants?: ReadonlyMap<Id, readonly string[]>;
@@ -23,7 +26,7 @@ interface ProductGridProps {
   isMenuEmpty?: boolean;
 }
 
-export function ProductGrid({ products, salesMode, qtyByProduct, matchedVariants, onSelect, isMenuEmpty = false }: ProductGridProps) {
+export function ProductGrid({ products, salesMode, today, qtyByProduct, matchedVariants, onSelect, isMenuEmpty = false }: ProductGridProps) {
   if (isMenuEmpty) {
     return (
       <EmptyState
@@ -46,6 +49,8 @@ export function ProductGrid({ products, salesMode, qtyByProduct, matchedVariants
         const hasChoices = hasVariants(product) || product.variantGroupIds.length > 0;
         const isSoldOut = isProductSoldOut(product);
         const variantHits = matchedVariants?.get(product.id) ?? [];
+        const price = fromSalePrice(product, salesMode, today);
+        const isPromo = price.promoFrom !== undefined && !isSoldOut;
         return (
           <li key={product.id}>
             <button
@@ -64,9 +69,9 @@ export function ProductGrid({ products, salesMode, qtyByProduct, matchedVariants
                   <span className="line-clamp-2 text-[12px] font-medium leading-snug text-brand-700 md:text-[13px]">{t('Varian: {0}', variantHits.join(', '))}</span>
                 )}
                 <span className="mt-auto flex items-center gap-1.5">
-                  <span className={`num text-[13px] font-semibold md:text-[14px] ${isSoldOut ? 'text-faint' : 'text-ink-soft'}`}>
-                    {hasVariants(product) ? t('Mulai {0}', formatRupiah(fromPrice(product, salesMode))) : formatRupiah(resolveModePrice(product, salesMode))}
-                    {perUnit(product.unit)}
+                  <span className={`text-[13px] font-semibold md:text-[14px] ${isSoldOut ? 'text-faint' : 'text-ink-soft'}`}>
+                    {hasVariants(product) && <span className="font-medium text-muted">{t('Mulai')} </span>}
+                    <PromoPrice price={price.price} promoFrom={isSoldOut ? undefined : price.promoFrom} suffix={perUnit(product.unit)} />
                   </span>
                   {hasChoices && <Layers aria-label={t('Ada pilihan')} size={14} className="text-faint" />}
                   {!hasVariants(product) && isUsingFallbackPrice(product, salesMode) && (
@@ -76,6 +81,9 @@ export function ProductGrid({ products, salesMode, qtyByProduct, matchedVariants
                   )}
                 </span>
               </span>
+              {isPromo && (
+                <span className="absolute left-1.5 top-1.5 flex h-6 items-center rounded-md bg-surface px-2 text-[12px] font-semibold text-danger-700 shadow-xs">{t('Promo')}</span>
+              )}
               {isSoldOut && (
                 <span className="absolute left-1.5 top-1.5 flex h-6 items-center rounded-md bg-danger-600 px-2 text-[12px] font-semibold text-white">{t('Habis')}</span>
               )}

@@ -1,5 +1,5 @@
--- v0.27 campaign results (ADR-035): views, clicks and closes of campaign pop-ups. Neon Postgres. Run after 001–009,
--- before deploying v0.27. Safe to run more than once.
+-- v0.28 campaign results (ADR-037): views, clicks and closes of campaign pop-ups. Neon Postgres. Run after 001–009,
+-- before deploying v0.28. Safe to run more than once.
 
 -- One row per event. The app queues them offline and sends them later; the landing page sends them anonymously.
 -- No IP address or user agent is stored. account_id is used only for counting (reach, payment funnel), never shown.

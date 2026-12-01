@@ -1,7 +1,7 @@
 import { deviceKind, visitorId } from '../lib/campaignDevice';
 
 /**
- * Campaign pop-up events on the landing page (ADR-035): anonymous, with a random visitor id kept in this browser.
+ * Campaign pop-up events on the landing page (ADR-037): anonymous, with a random visitor id kept in this browser.
  * Events are held until the pop-up closes (or the page is left) and sent in one beacon, so a visit costs one request.
  */
 type Kind = 'impression' | 'click' | 'dismiss';

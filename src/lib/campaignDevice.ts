@@ -1,5 +1,5 @@
 /**
- * Shared by the app and the landing page for campaign events (ADR-035). Only the device class is sent, never the
+ * Shared by the app and the landing page for campaign events (ADR-037). Only the device class is sent, never the
  * user agent, and the visitor id is a random string kept in this browser (same origin for landing and app).
  */
 export type DeviceKind = 'phone' | 'tablet' | 'desktop';

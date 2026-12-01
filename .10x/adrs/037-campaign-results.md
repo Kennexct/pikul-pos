@@ -1,4 +1,4 @@
-# ADR-035: Campaign results — pop-up views, clicks and closes
+# ADR-037: Campaign results — pop-up views, clicks and closes
 
 **Status:** Accepted
 **Date:** 2026-12-01
@@ -29,4 +29,4 @@ Kenny wants to see how each promo campaign performs: views, clicks, closes, per 
 - Kenny sees results per campaign and per placement; selling never waits on it.
 - Anonymous landing events can be inflated by a determined script (rate limited per IP); numbers are for direction, not billing.
 - A merchant who never comes back online after an offline view is not counted.
-- Run migration 010 before deploying v0.27.
+- Run migration 010 before deploying v0.28.

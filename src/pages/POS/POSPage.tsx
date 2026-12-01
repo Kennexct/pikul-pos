@@ -1,5 +1,5 @@
 import { PackageX } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ReceiptSheet } from '../../components/Receipt/ReceiptSheet';
 import { LoadingScreen } from '../../components/ui/LoadingScreen';
@@ -10,25 +10,25 @@ import { btnIcon } from '../../components/ui/styles';
 import { Tabs } from '../../components/ui/Tabs';
 import { useAppData } from '../../hooks/useAppData';
 import { useCustomer } from '../../hooks/useCustomers';
-import { calculateTotals, resolveModePrice, unitPriceWithOptions } from '../../lib/pricing';
-import { uuidv7 } from '../../lib/id';
-import { writeAudit } from '../../services/audit';
+import { calculateTotals, unitPriceWithOptions } from '../../lib/pricing';
+import { getBusinessDate } from '../../lib/businessDate';
+import { salePrice } from '../../lib/promo';
 import { completeOrder, saveOpenOrder, type PaymentInput } from '../../services/orders';
-import { requestOwnerApproval } from '../../store/usePinPromptStore';
-import { useCartStore } from '../../store/useCartStore';
-import { hasVariants, isProductSoldOut, lineName, priceTarget, variantPrice } from '../../lib/productVariants';
+import { useCartStore, type LinePrice } from '../../store/useCartStore';
+import { hasVariants, isProductSoldOut, lineName, priceTarget } from '../../lib/productVariants';
+import { usePracticeEnded } from '../../hooks/usePracticeCart';
 import { countUnits, isMeasured } from '../../lib/quantity';
-import type { AppliedDiscount, Id, Order, OrderItem, Product, ProductVariant, SalesMode, SaleUnit, SelectedOption } from '../../types';
+import type { Id, Order, OrderItem, Product, ProductVariant, SalesMode, SaleUnit, SelectedOption } from '../../types';
 import { CartBar } from './components/CartBar';
 import { CartPanel } from './components/CartPanel';
 import { useRegisterGate } from './useRegisterGate';
 import { CustomerPicker } from './components/CustomerPicker';
-import { DiscountSheet } from './components/DiscountSheet';
 import { PaymentSheet } from './components/PaymentSheet';
 import { ProductGrid } from './components/ProductGrid';
 import { SaleEntrySheet } from './components/SaleEntrySheet';
 import { SaveOrderSheet } from './components/SaveOrderSheet';
-import { SoldOutSheet } from './components/SoldOutSheet';
+import { StockPriceSheet } from './components/StockPriceSheet';
+import { useDiscountSheets, type DiscountTarget } from './useDiscountSheets';
 import { OptionSheet } from './components/OptionSheet';
 import { t } from '../../i18n';
 import { searchProducts } from '../../lib/productSearch';
@@ -44,6 +44,8 @@ interface EntryRequest {
   variantId?: Id;
   variantName?: string;
   normalPrice: number;
+  /** Normal price when `normalPrice` is a promo price (ADR-035). */
+  promoFrom?: number;
   editing?: OrderItem;
 }
 
@@ -76,12 +78,17 @@ export function POSPage() {
 
   const productsById = useMemo(() => new Map(catalog?.products.map((p) => [p.id, p]) ?? []), [catalog]);
 
-  /** Normal unit price of a cart line for a sales mode: product or variant price plus add-ons (ADR-012). */
-  const normalPriceFor = (item: OrderItem, salesMode: SalesMode): number => {
+  /** Business date for promo prices (ADR-035); read on each render, so a promo starts or ends with the day. */
+  const today = store ? getBusinessDate(new Date(), store) : '';
+
+  /** Unit price of a cart line for a sales mode: product or variant price (promo included) plus add-ons (ADR-012). */
+  const normalPriceFor = (item: OrderItem, salesMode: SalesMode): LinePrice => {
     const product = productsById.get(item.productId);
-    if (!product) return item.listPrice ?? item.unitPrice;
+    if (!product) return { unitPrice: item.listPrice ?? item.unitPrice, ...(item.promoFrom !== undefined ? { promoFrom: item.promoFrom } : {}) };
     const variant = product.variants?.find((v) => v.id === item.variantId);
-    return unitPriceWithOptions(variantPrice(product, variant, salesMode), item.options);
+    const sale = salePrice(product, variant, salesMode, today);
+    const unitPrice = unitPriceWithOptions(sale.price, item.options);
+    return sale.promoFrom === undefined ? { unitPrice } : { unitPrice, promoFrom: unitPriceWithOptions(sale.promoFrom, item.options) };
   };
 
   /**
@@ -114,6 +121,16 @@ export function POSPage() {
     [cart.items, cart.orderDiscount, store],
   );
 
+  const discountSheets = useDiscountSheets({
+    store,
+    discounts: catalog?.discounts ?? [],
+    totals,
+    cashierId,
+    hasOwnerPowers,
+    onClose: () => setPanel(isFromCart ? 'cart' : 'none'),
+  });
+  usePracticeEnded(useCallback(() => setPanel('none'), []));
+
   if (!store || !catalog) return <LoadingScreen />;
   if (!mode) return <LoadingScreen message={t('Aktifkan minimal satu mode penjualan di Pengaturan.')} />;
 
@@ -131,17 +148,19 @@ export function POSPage() {
       setOptionProduct(product);
       return;
     }
-    addOrAsk(product, undefined, [], resolveModePrice(product, mode));
+    const sale = salePrice(product, undefined, mode, today);
+    addOrAsk(product, undefined, [], sale.price, sale.promoFrom);
   };
 
   /** Measured and flexible-price products go through the entry sheet; everything else is added at once (ADR-011). */
-  const addOrAsk = (product: Product, variant: ProductVariant | undefined, options: SelectedOption[], normalPrice: number) => {
+  const addOrAsk = (product: Product, variant: ProductVariant | undefined, options: SelectedOption[], normalPrice: number, promoFrom?: number) => {
     const line = {
       productId: product.id,
       name: lineName(product, variant),
       unitCost: priceTarget(product, variant).costPrice,
       options,
       ...(variant ? { variantId: variant.id, variantName: variant.name } : {}),
+      ...(promoFrom !== undefined ? { promoFrom } : {}),
     };
     if (needsEntry(product)) {
       setEntry({ ...line, unit: product.unit, isPriceEditable: product.isPriceEditable === true, normalPrice });
@@ -160,6 +179,7 @@ export function POSPage() {
       options: item.options,
       ...(item.variantId ? { variantId: item.variantId, variantName: item.variantName } : {}),
       normalPrice: item.listPrice ?? item.unitPrice,
+      ...(item.promoFrom !== undefined ? { promoFrom: item.promoFrom } : {}),
       editing: item,
     });
 
@@ -203,32 +223,16 @@ export function POSPage() {
     }
   };
 
-  /** An owner-approved over-limit discount is written to the audit log before it is applied. */
-  const handleApplyDiscount = async (discount: AppliedDiscount | null) => {
-    try {
-      if (discount?.approvedById) {
-        await writeAudit({
-          storeId: store.id,
-          actorId: cashierId,
-          entity: 'discount',
-          entityId: cart.openOrderId ?? uuidv7(),
-          action: 'discount_override',
-          payload: { approvedById: discount.approvedById, name: discount.name, type: discount.type, value: discount.value, baseAmount: totals.subtotal - totals.itemDiscountTotal },
-        });
-      }
-      cart.setOrderDiscount(discount);
-      closeSub();
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-  };
-
   const itemCount = cart.items.reduce((sum, item) => sum + item.qty, 0);
   const openSub = (next: 'discount' | 'customer') => {
     setIsFromCart(panel === 'cart');
     setPanel(next);
   };
   const closeSub = () => setPanel(isFromCart ? 'cart' : 'none');
+  const openDiscount = (target: DiscountTarget) => {
+    discountSheets.open(target);
+    openSub('discount');
+  };
   const openPay = () => gate.guard(() => setPanel('payment'));
   const openSave = () => gate.guard(() => setPanel('save'));
 
@@ -239,7 +243,8 @@ export function POSPage() {
       customerName={customerName}
       onEditItem={handleEditItem}
       onOpenCustomer={() => openSub('customer')}
-      onOpenDiscount={() => openSub('discount')}
+      onOpenDiscount={() => openDiscount({ kind: 'order' })}
+      onDiscountItem={(item) => openDiscount({ kind: 'item', itemId: item.id })}
       onSave={openSave}
       onPay={openPay}
     />
@@ -282,7 +287,7 @@ export function POSPage() {
           />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-24 md:p-5">
-          <ProductGrid products={visibleProducts} salesMode={mode} qtyByProduct={qtyByProduct} matchedVariants={matches} onSelect={handleSelectProduct} isMenuEmpty={sellableProducts.length === 0} />
+          <ProductGrid products={visibleProducts} salesMode={mode} today={today} qtyByProduct={qtyByProduct} matchedVariants={matches} onSelect={handleSelectProduct} isMenuEmpty={sellableProducts.length === 0} />
         </div>
       </section>
 
@@ -300,7 +305,8 @@ export function POSPage() {
           onEditItem={handleEditItem}
           customerName={customerName}
           onOpenCustomer={() => openSub('customer')}
-          onOpenDiscount={() => openSub('discount')}
+          onOpenDiscount={() => openDiscount({ kind: 'order' })}
+      onDiscountItem={(item) => openDiscount({ kind: 'item', itemId: item.id })}
           onSave={openSave}
           onPay={openPay}
         />
@@ -327,6 +333,7 @@ export function POSPage() {
                 qty,
                 unit: entry.unit,
                 listPrice: entry.isPriceEditable ? entry.normalPrice : undefined,
+                ...(entry.promoFrom !== undefined && unitPrice === entry.normalPrice ? { promoFrom: entry.promoFrom } : {}),
               });
             }
             setEntry(null);
@@ -338,24 +345,15 @@ export function POSPage() {
           product={optionProduct}
           groups={groupsFor(optionProduct)}
           mode={mode}
+          today={today}
           onClose={() => setOptionProduct(null)}
-          onConfirm={({ variant, options, unitPrice }) => {
+          onConfirm={({ variant, options, unitPrice, promoFrom }) => {
             setOptionProduct(null);
-            addOrAsk(optionProduct, variant, options, unitPrice);
+            addOrAsk(optionProduct, variant, options, unitPrice, promoFrom);
           }}
         />
       )}
-      {panel === 'discount' && (
-        <DiscountSheet
-          presets={catalog.discounts.filter((d) => d.isActive && d.scope === 'order')}
-          current={cart.orderDiscount}
-          maxPercent={hasOwnerPowers ? null : store.settings.cashierMaxDiscountPct}
-          baseAmount={totals.subtotal - totals.itemDiscountTotal}
-          onRequestOverride={async () => (await requestOwnerApproval(t('Diskon di atas batas kasir')))?.ownerId ?? null}
-          onApply={(discount) => void handleApplyDiscount(discount)}
-          onClose={closeSub}
-        />
-      )}
+      {panel === 'discount' && discountSheets.sheet}
       {panel === 'customer' && (
         <CustomerPicker
           storeId={store.id}
@@ -377,7 +375,7 @@ export function POSPage() {
           onClose={() => setPanel('none')}
         />
       )}
-      {panel === 'soldOut' && <SoldOutSheet products={sellableProducts} onClose={() => setPanel('none')} />}
+      {panel === 'soldOut' && <StockPriceSheet products={sellableProducts} salesModes={activeModes} today={today} onClose={() => setPanel('none')} />}
       {panel === 'save' && (
         <SaveOrderSheet initialLabel={cart.label} isSubmitting={isSubmitting} onSave={(label) => void handleSave(label)} onClose={() => setPanel('none')} />
       )}

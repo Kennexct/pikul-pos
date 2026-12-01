@@ -112,7 +112,7 @@ export const loadCatalog = () => call<Catalog>('GET', '/api/admin/catalog');
 export const savePlan = (p: Omit<PlanDef, 'updatedAt'> & { isNew?: boolean }) => call<{ plan: PlanDef }>('POST', '/api/admin/plans', p);
 export type CampaignInput = Omit<Campaign, 'id' | 'archived' | 'createdAt' | 'updatedAt'>;
 export const saveCampaign = (id: string | null, c: CampaignInput) => call<{ campaign: CampaignRow }>('POST', id ? `/api/admin/campaigns/${id}` : '/api/admin/campaigns', c);
-/** Campaign results (ADR-035): every campaign over the last 7/30/90 days, and one campaign in detail. Totals only. */
+/** Campaign results (ADR-037): every campaign over the last 7/30/90 days, and one campaign in detail. Totals only. */
 export const loadCampaignOverview = (days: 7 | 30 | 90) => call<CampaignOverview>('GET', `/api/admin/campaigns/stats${qs({ days: String(days) })}`);
 export const loadCampaignStats = (id: string, from?: string, to?: string) =>
   call<{ stats: CampaignStats; state: CampaignState }>('GET', `/api/admin/campaigns/${id}/stats${from && to ? qs({ from, to }) : ''}`);

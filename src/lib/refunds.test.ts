@@ -52,3 +52,14 @@ describe('buildRefundItems', () => {
     expect(totalRefunded([r1])).toBe(15_000);
   });
 });
+
+describe('buildRefundItems — item discounts (ADR-035)', () => {
+  it('refunds a discounted line at what the customer paid for it', () => {
+    const half = { ...line('bakso', 15_000, 2), discount: { discountId: null, name: 'Diskon 50%', type: 'percent' as const, value: 50 } };
+    const free = { ...line('esteh', 5_000, 1), discount: { discountId: null, name: 'Gratis', type: 'percent' as const, value: 100 } };
+    const order = makeOrder([half, free]);
+    expect(order.totals.grandTotal).toBe(15_000);
+    expect(buildRefundItems(order, [{ orderItemId: 'bakso', qty: 1 }], []).amount).toBe(7_500);
+    expect(buildRefundItems(order, [{ orderItemId: 'esteh', qty: 1 }], []).amount).toBe(0);
+  });
+});

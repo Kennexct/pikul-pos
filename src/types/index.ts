@@ -82,6 +82,8 @@ export interface StoreRules {
   shouldAutoShowReceipt: boolean;
   /** Shows "Dijual per" (kg, ons, liter…) in the product form (ADR-011). Absent on older stores = off. */
   isWeightSaleEnabled?: boolean;
+  /** Who may change menu prices from the cashier's "Stok & harga" sheet (ADR-036). Absent = owner PIN. */
+  priceChangePermission?: PermissionLevel;
 }
 
 /** What one unit of quantity means. `pcs` = pieces (whole numbers); the rest are measured (decimals). */
@@ -124,6 +126,16 @@ export interface Product extends SyncMeta {
   modePrices: Record<Id, Rupiah>;
   /** Real variants (Kopi → Latte, Americano…), each with its own full price. Absent/empty = no variants (ADR-012). */
   variants?: ProductVariant[];
+  /** "Harga promo" (ADR-035): a lower price for a period. Absent = no promo. */
+  promo?: ProductPromo;
+}
+
+/** A promo price on a product (ADR-035). Dates are business dates in the store's time zone, both inclusive. */
+export interface ProductPromo {
+  price?: Rupiah; // products without variants, default mode
+  variantPrices?: Record<Id, Rupiah>; // variantId -> promo price; no entry = no promo for that variant
+  startsOn?: BusinessDate; // absent = already running
+  endsOn?: BusinessDate; // absent = until switched off
 }
 
 /** One variant of a product, sold as its own item: "Kopi – Latte" (ADR-012). */
@@ -218,6 +230,8 @@ export interface OrderItem {
   unitCost?: Rupiah;
   /** Normal unit price when sold, kept only for flexible-price products; differs from `unitPrice` when the seller changed it (ADR-011). */
   listPrice?: Rupiah;
+  /** Normal unit price (add-ons included) when the item was sold at a promo price; `unitPrice` is the promo price (ADR-035). */
+  promoFrom?: Rupiah;
   /** Set when a product variant was sold; `nameSnapshot` is then "Product – Variant" (ADR-012). */
   variantId?: Id;
   variantName?: string;
@@ -368,32 +382,11 @@ export const SYNC_TABLES = [
 ] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
-/** A receipt the cashier shared by link (ADR-028). Device-only, never synced. */
-export interface ReceiptShareRow {
-  orderId: Id;
-  /** 22 characters, base64url of 16 random bytes: the /r/<token> link. */
-  token: string;
-  cashierName: string;
-  createdAt: IsoDateTime;
-  /** JSON of the copy the server has; a different copy (void, refund) is uploaded again. */
-  uploadedDoc?: string;
-  uploadedAt?: IsoDateTime;
-  lastError?: string;
-}
-
-/** A receipt email waiting to be sent by the server (ADR-028). */
-export interface ReceiptEmailRow {
-  seq?: number;
-  orderId: Id;
-  to: string;
-  queuedAt: IsoDateTime;
-  attempts: number;
-  lastError?: string;
-}
+export type { ReceiptEmailRow, ReceiptShareRow } from './receiptRows';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
-/** A campaign pop-up view, click or close waiting to be sent to Pikul (ADR-035). Device-only, never backed up. */
+/** A campaign pop-up view, click or close waiting to be sent to Pikul (ADR-037). Device-only, never backed up. */
 export interface CampaignEventRow {
   id: Id; // UUIDv7, so a resent batch never counts twice
   campaignId: string;

@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { btnGhost, btnIcon, btnPrimary, btnSecondary, inputBase, receiptRule } from '../../../components/ui/styles';
 import { formatRupiah } from '../../../lib/money';
-import { lineTotal } from '../../../lib/pricing';
+import { discountAmount, lineGross, lineTotal } from '../../../lib/pricing';
+import { discountLabel } from '../../../lib/receiptParts';
+import { PromoPrice } from '../../../components/ui/PromoPrice';
 import { countUnits, formatQuantity, hasPriceChange, isMeasured, perUnit } from '../../../lib/quantity';
 import { useCartStore } from '../../../store/useCartStore';
 import type { OrderItem, OrderTotals } from '../../../types';
@@ -19,11 +21,13 @@ interface CartPanelProps {
   onOpenDiscount: () => void;
   /** Opens the entry sheet for a measured or flexible-price line (ADR-011). */
   onEditItem: (item: OrderItem) => void;
+  /** Opens the item discount sheet for one line (ADR-035). */
+  onDiscountItem: (item: OrderItem) => void;
   onSave: () => void;
   onPay: () => void;
 }
 
-export function CartPanel({ totals, modeName, hasTitle = true, customerName, onOpenCustomer, onOpenDiscount, onEditItem, onSave, onPay }: CartPanelProps) {
+export function CartPanel({ totals, modeName, hasTitle = true, customerName, onOpenCustomer, onOpenDiscount, onEditItem, onDiscountItem, onSave, onPay }: CartPanelProps) {
   const items = useCartStore((s) => s.items);
   const label = useCartStore((s) => s.label);
   const openOrderId = useCartStore((s) => s.openOrderId);
@@ -36,7 +40,7 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
 
   const isEmpty = items.length === 0;
   const itemCount = countUnits(items);
-  const discountTotal = totals.itemDiscountTotal + totals.orderDiscountTotal;
+  const promoSaving = items.reduce((sum, item) => sum + (item.promoFrom === undefined ? 0 : Math.round((item.promoFrom - item.unitPrice) * item.qty)), 0);
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
@@ -81,15 +85,26 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-semibold leading-snug">{item.nameSnapshot}</p>
                 {item.options.length > 0 && <p className="text-[13px] text-muted">{item.options.map((o) => o.name).join(' · ')}</p>}
-                {(isMeasured(item.unit) || item.listPrice !== undefined) && (
+                {(isMeasured(item.unit) || item.listPrice !== undefined || item.promoFrom !== undefined) && (
                   <p className="num text-[13px] text-muted">
                     {isMeasured(item.unit) ? `${formatQuantity(item.qty, item.unit)} × ` : ''}
-                    {formatRupiah(item.unitPrice)}{perUnit(item.unit)}
+                    <PromoPrice price={item.unitPrice} promoFrom={item.promoFrom} suffix={perUnit(item.unit)} />
+                    {item.promoFrom !== undefined && <span> · {t('Promo')}</span>}
                     {hasPriceChange(item) && <span className="text-warn-700"> · {t('harga diubah')}</span>}
                   </p>
                 )}
+                {item.discount && (
+                  <p className="mt-1">
+                    <span className="num inline-flex h-6 items-center rounded-md bg-brand-50 px-2 text-[12px] font-semibold text-brand-700">
+                      {discountLabel(item.discount)} · −{formatRupiah(discountAmount(lineGross(item), item.discount))}
+                    </span>
+                  </p>
+                )}
               </div>
-              <p className="num text-[15px] font-semibold">{formatRupiah(lineTotal(item))}</p>
+              <p className="num flex flex-col items-end text-[15px] font-semibold">
+                {item.discount && <s className="text-[13px] font-medium text-muted">{formatRupiah(lineGross(item))}</s>}
+                {formatRupiah(lineTotal(item))}
+              </p>
             </div>
 
             {editingNoteId === item.id ? (
@@ -114,6 +129,15 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
                 >
                   <StickyNote aria-hidden size={15} className="shrink-0" />
                   <span className="truncate">{item.note || t('Tambah catatan')}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('Diskon {0}', item.nameSnapshot)}
+                  aria-pressed={item.discount !== null}
+                  onClick={() => onDiscountItem(item)}
+                  className={`${btnIcon} ${item.discount ? 'border-brand-600! bg-brand-50! text-brand-700!' : 'text-muted'}`}
+                >
+                  <Percent aria-hidden size={16} />
                 </button>
                 {isMeasured(item.unit) ? (
                   <div className="flex items-center gap-1">
@@ -148,14 +172,26 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
 
       <dl className="flex flex-col gap-1 px-5 pt-3 text-[14px]">
         <SummaryRow label={t('Subtotal')} value={formatRupiah(totals.subtotal)} />
+        {promoSaving > 0 && (
+          <div className="flex h-7 items-center justify-between">
+            <dt className="text-muted">{t('Hemat promo')}</dt>
+            <dd className="num font-medium text-danger-700">{formatRupiah(promoSaving)}</dd>
+          </div>
+        )}
+        {totals.itemDiscountTotal > 0 && (
+          <div className="flex h-7 items-center justify-between">
+            <dt className="text-muted">{t('Diskon item')}</dt>
+            <dd className="num font-medium text-brand-700">−{formatRupiah(totals.itemDiscountTotal)}</dd>
+          </div>
+        )}
         <div className="flex h-9 items-center justify-between">
           <dt>
             <button type="button" onClick={onOpenDiscount} disabled={isEmpty} className="-ml-1 inline-flex h-9 items-center gap-1.5 rounded-md px-1 font-semibold text-brand-700 hover:bg-brand-50 disabled:text-faint">
               <Percent aria-hidden size={15} />
-              {orderDiscount ? orderDiscount.name : t('Tambah diskon')}
+              {orderDiscount ? discountLabel(orderDiscount) : totals.itemDiscountTotal > 0 ? t('Tambah diskon pesanan') : t('Tambah diskon')}
             </button>
           </dt>
-          {discountTotal > 0 && <dd className="num font-medium text-brand-700">−{formatRupiah(discountTotal)}</dd>}
+          {totals.orderDiscountTotal > 0 && <dd className="num font-medium text-brand-700">−{formatRupiah(totals.orderDiscountTotal)}</dd>}
         </div>
         {totals.serviceTotal > 0 && <SummaryRow label={t('Service')} value={formatRupiah(totals.serviceTotal)} />}
         {totals.taxTotal > 0 && <SummaryRow label={t('Pajak')} value={formatRupiah(totals.taxTotal)} />}

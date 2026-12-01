@@ -4,7 +4,7 @@ import { DEVICES, EVENT_KINDS, SURFACES, type CampaignEvent, type DeviceKind, ty
 import { DAY_MS, type ApiResponse, type Campaign, type Deps, type RequestCtx } from './types';
 
 /**
- * Intake for campaign pop-up events (ADR-035). The app queues events offline and sends them later with its refresh token;
+ * Intake for campaign pop-up events (ADR-037). The app queues events offline and sends them later with its refresh token;
  * the landing page sends them anonymously with a random visitor id. Events that do not fit are dropped one by one, so a
  * queued batch never gets stuck; only a malformed body or a bad token fails the whole call.
  */

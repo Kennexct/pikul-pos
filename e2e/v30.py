@@ -1,6 +1,6 @@
 """v0.26 (ADR-034) first-run tutorial, against the Vercel output served by scripts/vercel-local.mjs with
 DEV_MODE=1 (no email codes): sign-up → register → the first-run tutorial starts by itself and chains the four tours
-(add product, QRIS, open register, practice sale voided at the end) → once only → replay from Bantuan. Phone and tablet.
+(add product, QRIS, open register, practice sale that never saves an order) → once only → replay from Bantuan. Phone and tablet.
 Usage: python3 e2e/v30.py http://localhost:4173 OUT"""
 import os
 import re
@@ -17,6 +17,12 @@ APP = BASE + '/app'
 QRIS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'qris.png')
 VIEWPORTS = {'phone': ({'width': 390, 'height': 844}, True), 'tablet': ({'width': 1180, 'height': 820}, False)}
 errors = []
+COUNT_ORDERS = """async () => {
+  const db = await new Promise((ok, fail) => { const r = indexedDB.open('kasirku'); r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
+  const n = await new Promise((ok) => { const r = db.transaction('orders').objectStore('orders').count(); r.onsuccess = () => ok(r.result); });
+  db.close();
+  return n;
+}"""
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -96,14 +102,15 @@ def run(browser, name, viewport, is_mobile):
     coach_step(page, 'Terima pembayaran')
     page.get_by_role('button', name='Uang pas').click()
     shot(page, f'{name}-g5-coach-pay')
-    page.locator('[data-tour="payment-confirm"]').click()
-    coach_step(page, 'Struk siap')
-    page.locator('[data-tour="new-sale"]').click()
-    coach_step(page, 'Transaksi latihan selesai')
+    page.locator('[data-tour="payment-confirm"]').click()  # practice: the tap is shown, never acted on
+    coach_step(page, 'Latihan selesai')
     shot(page, f'{name}-g6-practice-end')
-    coach(page).get_by_role('button', name='Batalkan transaksi latihan').click()
-    page.get_by_text(re.compile('Transaksi latihan .* dibatalkan')).wait_for()
+    assert page.get_by_text('Pembayaran berhasil').count() == 0, 'practice never pays'
+    coach(page).get_by_role('button', name='Selesai').click()
     coach(page).wait_for(state='detached')
+    page.wait_for_timeout(600)
+    assert page.locator('[aria-modal="true"]').count() == 0, 'pop-ups closed after practice'
+    assert page.evaluate(COUNT_ORDERS) == 0, 'no order saved by the practice'
 
     # 5. Never again by itself; replay one tour from Bantuan, and "Lewati" stops it.
     page.reload()
@@ -119,8 +126,8 @@ def run(browser, name, viewport, is_mobile):
     coach(page).get_by_role('button', name='Lewati').click()
     coach(page).wait_for(state='detached')
     page.goto(APP + '/riwayat')
-    page.get_by_text('Void', exact=True).and_(page.locator(':visible')).first.wait_for()
-    shot(page, f'{name}-g8-history-void')
+    shot(page, f'{name}-g8-history-empty')
+    assert page.evaluate(COUNT_ORDERS) == 0, 'still no orders'
     ctx.close()
 
 

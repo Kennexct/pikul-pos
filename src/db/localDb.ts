@@ -107,7 +107,7 @@ export class LocalDb extends Dexie {
       receiptShares: 'orderId, &token',
       receiptEmails: '++seq, orderId',
     });
-    // ADR-035: campaign pop-up views, clicks and closes waiting to be sent (device-only, not backed up).
+    // ADR-037: campaign pop-up views, clicks and closes waiting to be sent (device-only, not backed up).
     this.version(7).stores({ campaignEvents: 'id, at' });
   }
 }

@@ -27,7 +27,7 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Results under a campaign card in the list (ADR-035). */
+/** Results under a campaign card in the list (ADR-037). */
 export function CampaignStatsStrip({ result, scheduledFrom }: { result: Result | undefined; scheduledFrom: string | null }) {
   if (scheduledFrom) return <p className="border-t border-line px-4 py-3 text-[13px] text-muted">{t('Belum tayang. Hasil muncul mulai {0}.', scheduledFrom)}</p>;
   if (!result) return null;
