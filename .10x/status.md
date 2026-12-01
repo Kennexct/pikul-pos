@@ -1,5 +1,12 @@
 # Status
 
+## Social media launch kit (marketing, no app change) — In review (2026-12-01)
+Branch `claude/project-thread-8kgwz1` from `main`. Kenny: "marketing highlight ... introduction, copywriting, graphic design, gimmick" for Threads, Instagram, TikTok, Facebook, X. No ADR, no app code. Next ADR unchanged.
+- [x] `.agents/product-marketing.md`: positioning, audience, claims we can and cannot make, voice
+- [x] Launch kit doc (intro, pillars, copy per platform, gimmicks, 2-week calendar) in Claude Docs
+- [x] 15 graphics + 24 app screens from a demo stall in project files `marketing-kit/` (sources in `marketing-kit/source/`)
+- [ ] Kenny: confirm prices and go-live before posting
+
 ## Sign-up in steps, trial length setting, admin contact edits (v0.24.0) — In review (2026-11-30)
 Branch `claude/project-thread-i4nn3h` from `main` `d0c8641`. Kenny: "signup page just show name, email > OTP > fill in business details > Business name, phone number, address and password", admin edits email + WhatsApp and the default trial length, sign-up phone + address show in Settings → Profil toko. ADR-030. Next ADR: 031.
 - [x] Step 1 name + email → step 2 code (checks itself, resend after 60 s) → step 3 nama usaha, WhatsApp, alamat (opsional), kata sandi; "Langkah N dari 3"
