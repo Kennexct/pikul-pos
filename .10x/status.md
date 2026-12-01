@@ -1,5 +1,8 @@
 # Status
 
+## MIDTRANS_ENV override (v0.25.2) — In review (2026-12-01)
+Kenny's generated server key has no `SB-` prefix, so the app read it as production. `MIDTRANS_ENV=sandbox|production` now decides; the prefix is the fallback.
+
 ## Notification check for scoped Midtrans keys (v0.25.1) — In review (2026-12-01)
 Kenny's dashboard "Test notification URL" kept failing after v0.25.0 went live (history "In progress"). Unknown orders now answer 200 before the signature check; a known order whose signature does not match is confirmed with the status API instead of refused; `GET /api/billing/midtrans/notify` shows `off/sandbox/production`. 342 tests.
 
