@@ -17,6 +17,7 @@ Change the password: edit the variable and redeploy (existing sessions stay vali
 - **Pembayaran**: one month at a time, total received, cancelled count, **Unduh CSV** for bookkeeping.
 - **Laporan**: executive report for 7/30/90/365 days. *Bisnis Pikul*: subscription revenue, sign-ups, paying now, conversion, stopped paying, revenue by month, sign-ups by week. *Semua merchant*: net sales, transactions, average receipt, merchants selling, refunds, daily trend, payment types, sales modes, weekday averages, merchants by activity, busy hours, top 10. **CSV per merchant** exports totals per merchant.
 - **Paket harga** and **Kampanye**: as before (ADR-014). New placement **Saat buka kasir pertama hari itu**: the banner shows once per day when a merchant opens the register (clickable when it has a link). New campaigns start at the next full hour; change the start time to show one now.
+- **Kampanye → results (v0.27, ADR-035)**: tiles for 7/30/90 days, numbers under each campaign, **Lihat hasil** per campaign: views (on screen ≥ 1 s), reach, clicks + CTR, closed without a click, paid at the promo price within 7 days after a click, per day, per placement, per device, CSV per day. Totals only: no merchant is named. Offline register views arrive when the device is back online.
 - **Konten landing**: headline, subheadline, feature cards, FAQ (add, edit, reorder, hide), footer contact. **Simpan** updates the landing page within about a minute; **Pulihkan bawaan** returns to the built-in text. Plain text only.
 
 ## Where the sales numbers come from
@@ -33,6 +34,7 @@ Each merchant app sends its daily totals (counts and Rupiah only) when online: o
 | Yellow "Mode pratinjau" banner | No admin API answered: the site is served without Pages Functions. Data shown is an example |
 | Merchant summary empty | The merchant has not been online since selling; numbers arrive on the next open/reconnect |
 | "Data merchant baru saja berubah" | Someone else changed the account at the same moment; reload and record again |
+| Campaign shows 0 views | Migration 010 run? Views count after 1 s on screen; app views arrive in the background (up to 30 min, or when the app reopens) |
 | Register banner not showing | Campaign live (not *Terjadwal*), placement on, merchant opened the register for the first time today on that device (`kk.registerPopupShown`) |
 
 ## Local test

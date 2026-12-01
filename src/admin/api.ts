@@ -4,11 +4,13 @@ import type { Grant, Payment, SiteContent } from '../../server/adminTypes';
 import type { AccountView } from '../../server/merchants';
 import type { MerchantSummary, ExecutiveReport } from '../../server/analytics';
 import type { PlanOffer } from '../../server/catalog';
+import type { CampaignOverview, CampaignStats } from '../../server/campaignStats';
 
 /**
  * Admin console API (ADR-020): admin password → bearer token in sessionStorage.
  * There is no preview or example data (ADR-022): without an API server the console says so and stops.
  */
+export type { CampaignOverview, CampaignStats };
 export type { PlanDef, Campaign, CampaignState, Checked, Grant, Payment, SiteContent, AccountView, MerchantSummary, ExecutiveReport, PlanOffer };
 export type CampaignRow = Campaign & { state: CampaignState };
 export interface Catalog {
@@ -110,6 +112,10 @@ export const loadCatalog = () => call<Catalog>('GET', '/api/admin/catalog');
 export const savePlan = (p: Omit<PlanDef, 'updatedAt'> & { isNew?: boolean }) => call<{ plan: PlanDef }>('POST', '/api/admin/plans', p);
 export type CampaignInput = Omit<Campaign, 'id' | 'archived' | 'createdAt' | 'updatedAt'>;
 export const saveCampaign = (id: string | null, c: CampaignInput) => call<{ campaign: CampaignRow }>('POST', id ? `/api/admin/campaigns/${id}` : '/api/admin/campaigns', c);
+/** Campaign results (ADR-035): every campaign over the last 7/30/90 days, and one campaign in detail. Totals only. */
+export const loadCampaignOverview = (days: 7 | 30 | 90) => call<CampaignOverview>('GET', `/api/admin/campaigns/stats${qs({ days: String(days) })}`);
+export const loadCampaignStats = (id: string, from?: string, to?: string) =>
+  call<{ stats: CampaignStats; state: CampaignState }>('GET', `/api/admin/campaigns/${id}/stats${from && to ? qs({ from, to }) : ''}`);
 export const toggleCampaign = (id: string, enabled: boolean) => call<{ campaign: CampaignRow }>('POST', `/api/admin/campaigns/${id}/toggle`, { enabled });
 export const archiveCampaign = (id: string) => call<{ ok: true }>('POST', `/api/admin/campaigns/${id}/archive`, {});
 

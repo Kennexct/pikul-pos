@@ -12,6 +12,7 @@ import { Sheet } from '../ui/Sheet';
 
 const FIRST_DELAY_MS = 5_000;
 const EVERY_MS = 30 * 60_000;
+const ONLINE_DELAY_MS = 4_000;
 // v2 since device sync (ADR-025): the notice now explains that the whole store is backed up, so it shows once more.
 const NOTICE_KEY = 'kk.dailyTotalsNotice.v2';
 
@@ -44,13 +45,21 @@ export function DailyTotals() {
     };
     const first = window.setTimeout(send, FIRST_DELAY_MS);
     const every = window.setInterval(send, EVERY_MS);
-    window.addEventListener('online', send);
+    // Back online the pass is refreshed first, which replaces the refresh token; sending at the same moment with the
+    // old token would get 401. Wait a little.
+    let again: number | undefined;
+    const onOnline = () => {
+      window.clearTimeout(again);
+      again = window.setTimeout(send, ONLINE_DELAY_MS);
+    };
+    window.addEventListener('online', onOnline);
     window.addEventListener(APP_EVENTS.dayClosed, send);
     if (!noticeSeen()) setShowNotice(true);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(every);
-      window.removeEventListener('online', send);
+      window.clearTimeout(again);
+      window.removeEventListener('online', onOnline);
       window.removeEventListener(APP_EVENTS.dayClosed, send);
     };
   }, [account, storeId]);

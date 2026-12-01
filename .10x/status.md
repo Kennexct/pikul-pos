@@ -1,5 +1,16 @@
 # Status
 
+## Campaign results: views, clicks, closes, payments (v0.27.0) — In review (2026-12-01)
+Branch `claude/project-thread-17m80w` from `main` `b728553`. Kenny: "admin > campaign (revamp promo campaign flyer to enable view campaign impressions & analytic)". Plan in project files `campaign-analytics/`; Kenny chose totals only (no per-merchant list), then "go". ADR-035. Next ADR: 036.
+- [x] PR #5 (banner-only pop-up, 1:1 / 16:9 formats) brought onto current main and folded in
+- [x] Migration `010_campaign_events.sql`: `campaign_events`, `visitor_accounts`
+- [x] `POST /api/campaign-events` (app with refresh token, landing anonymous), drops bad events one by one, rate limits
+- [x] App: Dexie `campaignEvents` queue (v7, not in backups), sent on the daily-totals triggers; register pop-up offline counted later
+- [x] Landing: one beacon per visit (`src/landing/track.ts`)
+- [x] Console: period tiles + stats under each campaign; "Lihat hasil" page (tiles, per day, funnel, device, placement, CSV)
+- [x] Checks: typecheck, i18n, 361 tests, build:vercel; e2e v31 (new) on phone + tablet; SQL checked on Postgres 16
+- [ ] Kenny: run migration 010 on Neon **before** deploying, merge, redeploy
+
 ## Sign-up → register, first-run tutorial (v0.26.0) — Merging (2026-12-01)
 Branch `claude/project-thread-jvboa8` from `main` `5bd6a12`. Kenny: "flow after merchant done sign up and fill details of store profile, make sure redirect to register page … then give wizard setup and tutorial (give preview first …, SaaS industry grade)". Preview in project files `setup-wizard/`, Kenny: "Build it" (practice sale option A). ADR-033, ADR-034. Next ADR: 035.
 - [x] Part 1 (v0.24.1, PR #25): after sign-up the store is made from the sign-up details and the register opens (`services/signupSetup.ts`)
