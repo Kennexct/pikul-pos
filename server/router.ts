@@ -73,6 +73,9 @@ export async function route(deps: Deps, method: string, path: string, auth: stri
       return checkout(deps, auth, body);
     case 'POST /api/billing/midtrans/notify':
       return notification(deps, body);
+    case 'GET /api/billing/midtrans/notify':
+      // Open in a browser to check the setup: no secrets, only whether a key is loaded and which environment.
+      return { status: 200, body: { notificationUrl: true, midtrans: deps.midtrans ? (deps.midtrans.production ? 'production' : 'sandbox') : 'off' } };
     case 'GET /api/public/landing':
       return landingData(deps);
     case 'GET /api/public/app':
