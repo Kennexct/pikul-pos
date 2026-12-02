@@ -1,4 +1,4 @@
-import { ChevronRight, Lock, SearchX } from 'lucide-react';
+import { Lock, Pencil, SearchX } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { PromoPrice } from '../../../components/ui/PromoPrice';
@@ -10,7 +10,7 @@ import { t } from '../../../i18n';
 import { formatRupiah } from '../../../lib/money';
 import { activeVariants, hasVariants, isProductSoldOut } from '../../../lib/productVariants';
 import { matchProduct } from '../../../lib/productSearch';
-import { fromSalePrice } from '../../../lib/promo';
+import { fromSalePrice, hasRunningPromo } from '../../../lib/promo';
 import { perUnit } from '../../../lib/quantity';
 import type { OwnerAccess } from '../../../lib/permissions';
 import { canChangePrices } from '../../../services/priceChange';
@@ -119,10 +119,15 @@ export function StockPriceSheet({ products, salesModes, today, onClose }: StockP
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[15px] font-medium text-ink">{product.name}</span>
-                          {hasVariants(product) && <span className="block text-[13px] text-muted">{t('{0} varian', product.variants?.length ?? 0)}</span>}
+                          <span className="flex items-center gap-2 text-[13px] text-muted">
+                            {hasVariants(product) && t('{0} varian', product.variants?.length ?? 0)}
+                            {hasRunningPromo(product, today) && <span className="font-semibold text-danger-700">{t('Promo')}</span>}
+                          </span>
                         </span>
                         <span className="text-right text-[15px] text-ink-soft">{priceLabel(product)}</span>
-                        <ChevronRight aria-hidden size={18} className="shrink-0 text-faint" />
+                        <span aria-hidden className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-soft">
+                          <Pencil size={18} strokeWidth={1.75} />
+                        </span>
                       </button>
                     </li>
                   ))}
@@ -133,7 +138,7 @@ export function StockPriceSheet({ products, salesModes, today, onClose }: StockP
         )}
       </Sheet>
       {editing && store && (
-        <PriceEditSheet product={editing} store={store} salesModes={salesModes} access={effective} onClose={() => setEditing(null)} />
+        <PriceEditSheet product={editing} store={store} salesModes={salesModes} access={effective} today={today} onClose={() => setEditing(null)} />
       )}
     </>
   );

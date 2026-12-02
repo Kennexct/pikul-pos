@@ -1,10 +1,11 @@
 import { RupiahInput } from '../ui/RupiahInput';
 import { Switch } from '../ui/Switch';
-import { helperText, inputBase, labelBase } from '../ui/styles';
+import { helperText, inputBase, labelBase, option } from '../ui/styles';
 import { t } from '../../i18n';
 import { formatRupiah } from '../../lib/money';
+import { matchingPromoPeriod, PROMO_PERIODS, promoPeriodDates, type PromoPeriod } from '../../lib/priceDraft';
 import { savingPercent } from '../../lib/promo';
-import type { Product, ProductPromo, ProductVariant } from '../../types';
+import type { BusinessDate, Product, ProductPromo, ProductVariant } from '../../types';
 
 interface PromoFieldsProps {
   draft: Product;
@@ -17,6 +18,16 @@ const setPromoOn = (draft: Product, update: Update, patch: Partial<ProductPromo>
 
 const hint = (normal: number, price: number | undefined) =>
   price !== undefined && price > 0 && price < normal ? t('Hemat {0}% dari {1}', savingPercent(normal, price), formatRupiah(normal)) : t('Harga normal {0}', formatRupiah(normal));
+
+/** Saving line under a promo field, or a red "too high" line when the promo is not below the normal price. */
+function PromoHint({ id, normal, price }: { id: string; normal: number; price: number | undefined }) {
+  const isTooHigh = price !== undefined && price >= normal;
+  return (
+    <p id={id} className={`${helperText} ${isTooHigh ? 'text-danger-700!' : ''}`}>
+      {isTooHigh ? t('Harus lebih rendah dari harga normal {0}.', formatRupiah(normal)) : hint(normal, price)}
+    </p>
+  );
+}
 
 /** The "Harga promo" switch. Off removes the promo. */
 export function PromoSwitch({ draft, update }: PromoFieldsProps) {
@@ -38,8 +49,14 @@ export function PromoPriceField({ draft, update, variant }: PromoFieldsProps & {
     return (
       <div>
         <label htmlFor="promo-price" className={labelBase}>{t('Harga promo')}</label>
-        <RupiahInput id="promo-price" value={promo.price ?? null} onChange={(v) => setPromoOn(draft, update, { price: v ?? undefined })} />
-        <p className={helperText}>{hint(draft.basePrice, promo.price)}</p>
+        <RupiahInput
+          id="promo-price"
+          value={promo.price ?? null}
+          onChange={(v) => setPromoOn(draft, update, { price: v ?? undefined })}
+          isInvalid={promo.price !== undefined && promo.price >= draft.basePrice}
+          describedBy="promo-price-hint"
+        />
+        <PromoHint id="promo-price-hint" normal={draft.basePrice} price={promo.price} />
       </div>
     );
   }
@@ -50,14 +67,27 @@ export function PromoPriceField({ draft, update, variant }: PromoFieldsProps & {
   return (
     <div>
       <label htmlFor={`promo-${variant.id}`} className={labelBase}>{t('Promo {0}', variant.name)}</label>
-      <RupiahInput id={`promo-${variant.id}`} value={promo.variantPrices?.[variant.id] ?? null} onChange={setPrice} placeholder={t('Tanpa promo')} />
-      <p className={helperText}>{hint(variant.price, promo.variantPrices?.[variant.id])}</p>
+      <RupiahInput
+        id={`promo-${variant.id}`}
+        value={promo.variantPrices?.[variant.id] ?? null}
+        onChange={setPrice}
+        placeholder={t('Tanpa promo')}
+        isInvalid={(promo.variantPrices?.[variant.id] ?? 0) >= variant.price}
+        describedBy={`promo-${variant.id}-hint`}
+      />
+      <PromoHint id={`promo-${variant.id}-hint`} normal={variant.price} price={promo.variantPrices?.[variant.id]} />
     </div>
   );
 }
 
-/** First and last day of the promo, both optional. Shown only while the promo is on. */
-export function PromoDates({ draft, update }: PromoFieldsProps) {
+const periodLabel = (period: PromoPeriod): string =>
+  ({ open: t('Tanpa batas'), today: t('Hari ini saja'), week: t('7 hari'), month: t('Sampai akhir bulan') })[period];
+
+/**
+ * First and last day of the promo, both optional. Shown only while the promo is on.
+ * With `today`, quick periods (Tanpa batas, Hari ini saja, 7 hari, Sampai akhir bulan) sit above the date fields.
+ */
+export function PromoDates({ draft, update, today }: PromoFieldsProps & { today?: BusinessDate }) {
   const promo = draft.promo;
   if (!promo) return null;
   const setDate = (key: 'startsOn' | 'endsOn', value: string) => {
@@ -66,8 +96,23 @@ export function PromoDates({ draft, update }: PromoFieldsProps) {
     else delete next[key];
     update({ promo: next });
   };
+  const selected = today ? matchingPromoPeriod(promo, today) : null;
+  const pickPeriod = (period: PromoPeriod) => {
+    if (!today) return;
+    const { startsOn: _s, endsOn: _e, ...rest } = promo;
+    update({ promo: { ...rest, ...promoPeriodDates(period, today) } });
+  };
   return (
     <>
+      {today && (
+        <div role="group" aria-label={t('Lama promo')} className="grid grid-cols-2 gap-2">
+          {PROMO_PERIODS.map((period) => (
+            <button key={period} type="button" aria-pressed={selected === period} onClick={() => pickPeriod(period)} className={option(selected === period)}>
+              {periodLabel(period)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="promo-start" className={labelBase}>{t('Mulai')} <span className="font-normal text-muted">{t('(opsional)')}</span></label>

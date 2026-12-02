@@ -1,5 +1,16 @@
 # Status
 
+## Clearer "Ubah harga" form (v0.30.0) — In review (2026-12-02)
+Branch `claude/project-thread-kwe4oo` from `main` `63cab1a`. Kenny: "improve ui/ux of stock & price form > specific for price changes". UI only, no data change, no ADR.
+- [x] Variant prices as a price list: name left, price right, promo right under it with a Promo label and an X to remove
+- [x] A changed price says what it was: "Sebelumnya Rp18.000 · naik Rp2.000 (+11%)"; unchanged fields have no helper line (old "Sekarang …" removed)
+- [x] Wrong prices flagged at the field (red border, aria-invalid): empty price, promo not below normal, missing promo price
+- [x] Footer counts changes ("3 harga berubah · berlaku untuk pesanan berikutnya"); "Simpan harga" off until something changed and nothing is wrong
+- [x] "Lama promo" quick periods: Tanpa batas, Hari ini saja, 7 hari, Sampai akhir bulan (dates still editable)
+- [x] Price list: pencil instead of ">", red "Promo" under items on promo
+- [x] Checks: typecheck, i18n, 392 tests (new `lib/priceDraft.test.ts`), build; e2e v33 (new) and v31 on phone + tablet
+- [ ] Kenny: review the PR and merge
+
 ## Feedback round 2 on promos, receipts, settings, products (v0.29.0) — In review (2026-12-02)
 Branch `claude/project-thread-rfgetu` from `main` `c7b5707`. Kenny's 10 notes after v0.27.0, then "build it". ADR-035 revised.
 - [x] Ubah harga: variants show as before; "Atur harga promo" under a variant opens its promo field right there, "Hapus promo" closes it (`PromoPriceField`, `PromoDates`)
