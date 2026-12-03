@@ -1,7 +1,7 @@
 {
   "name": "pikul",
   "private": true,
-  "version": "0.29.0",
+  "version": "0.30.0",
   "type": "module",
   "description": "Offline-first web POS for Indonesian UMKM and street food sellers",
   "engines": {
@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "i18n:check": "node scripts/i18n-keys.mjs",
+    "ds:check": "node scripts/ds-map.mjs --check",
     "i18n:scan": "node scripts/i18n-scan.mjs",
     "landing": "python3 scripts/landing/build.py static",
     "pages:dev": "wrangler pages dev dist --compatibility-date=2026-11-01"

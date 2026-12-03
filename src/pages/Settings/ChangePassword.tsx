@@ -59,7 +59,7 @@ export function ChangePassword() {
         </div>
       </div>
       {error && (
-        <p role="alert" className="rounded-lg bg-danger-50 px-3 py-2.5 text-[14px] text-danger-700">
+        <p role="alert" className="rounded-lg bg-danger-50 px-3 py-2.5 text-body-sm text-danger-700">
           {error}
         </p>
       )}

@@ -19,14 +19,14 @@ export function Sidebar({ value, onSelect, counts, onSignOut }: SidebarProps) {
       <div className="flex items-center gap-2.5 px-5 pb-4 pt-5">
         <LogoMark size={30} />
         <div className="min-w-0">
-          <p className="truncate text-[16px] font-semibold tracking-[-0.02em] text-ink">Pikul</p>
-          <p className="truncate text-[12px] font-semibold text-muted">{t('Konsol admin')}</p>
+          <p className="truncate text-heading font-semibold tracking-[-0.02em] text-ink">Pikul</p>
+          <p className="truncate text-caption font-semibold text-muted">{t('Konsol admin')}</p>
         </div>
       </div>
       <nav aria-label={t('Menu konsol')} className="flex-1 overflow-y-auto px-3 pb-4">
         {navGroups().map((group) => (
           <div key={group.label} className="mt-3 first:mt-0">
-            <p className="px-3 pb-2 pt-3 text-[12px] font-medium text-muted">{group.label}</p>
+            <p className="px-3 pb-2 pt-3 text-caption font-medium text-muted">{group.label}</p>
             <ul className="flex flex-col gap-0.5">
               {group.items.map(({ id, label, icon: Icon }) => {
                 const isActive = id === value;
@@ -37,14 +37,14 @@ export function Sidebar({ value, onSelect, counts, onSignOut }: SidebarProps) {
                       type="button"
                       aria-current={isActive ? 'page' : undefined}
                       onClick={() => onSelect(id)}
-                      className={`relative flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] font-semibold transition-colors ${
+                      className={`relative flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-body font-semibold transition-colors ${
                         isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-soft hover:bg-subtle hover:text-ink'
                       }`}
                     >
                       <span aria-hidden className={`absolute -left-3 top-2.5 bottom-2.5 w-[3px] rounded-r-full ${isActive ? 'bg-brand-600' : 'bg-transparent'}`} />
                       <Icon aria-hidden size={20} className={isActive ? 'text-brand-600' : 'text-muted'} />
                       <span className="min-w-0 flex-1 truncate">{label}</span>
-                      {count !== undefined && <span className="num text-[13px] font-semibold text-muted">{count}</span>}
+                      {count !== undefined && <span className="num text-meta font-semibold text-muted">{count}</span>}
                     </button>
                   </li>
                 );
@@ -59,7 +59,7 @@ export function Sidebar({ value, onSelect, counts, onSignOut }: SidebarProps) {
             <button
               type="button"
               onClick={onSignOut}
-              className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ink-soft transition-colors hover:bg-subtle hover:text-ink"
+              className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-body font-semibold text-ink-soft transition-colors hover:bg-subtle hover:text-ink"
             >
               <LogOut aria-hidden size={20} className="text-muted" />
               {t('Keluar')}

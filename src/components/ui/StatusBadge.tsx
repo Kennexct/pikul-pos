@@ -12,7 +12,7 @@ const TONE: Record<OrderStatus, string> = {
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
   return (
-    <span className={`inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-md px-2 text-[12px] font-semibold ${TONE[status]}`}>
+    <span className={`inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-md px-2 text-caption font-semibold ${TONE[status]}`}>
       {ORDER_STATUS_LABEL[status]}
     </span>
   );

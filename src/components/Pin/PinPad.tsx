@@ -15,7 +15,7 @@ interface PinPadProps {
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 const TICK_MS = 500;
 const keyClass =
-  'num flex h-16 items-center justify-center rounded-lg border border-line-strong bg-surface text-[24px] font-semibold text-ink shadow-xs transition-colors hover:bg-subtle active:bg-line disabled:opacity-40';
+  'num flex h-16 items-center justify-center rounded-lg border border-line-strong bg-surface text-amount-lg font-semibold text-ink shadow-xs transition-colors hover:bg-subtle active:bg-line disabled:opacity-40';
 
 /** Large numeric keypad for PIN entry. The PIN lives only in this component's state. */
 export function PinPad({ label, verify, onSuccess }: PinPadProps) {
@@ -85,7 +85,7 @@ export function PinPad({ label, verify, onSuccess }: PinPadProps) {
         ))}
       </div>
       <p className="sr-only" aria-live="polite">{pin.length} {t('digit dimasukkan')}</p>
-      <p role="alert" className={`mb-3 min-h-10 text-center text-[13px] ${error ? 'text-danger-700' : 'text-muted'}`}>
+      <p role="alert" className={`mb-3 min-h-10 text-center text-meta ${error ? 'text-danger-700' : 'text-muted'}`}>
         {isLocked ? t('Terlalu banyak percobaan. Coba lagi dalam {0}.', formatWait(lockedMs)) : (error ?? t('{0}–{1} angka, lalu OK', PIN_MIN_LENGTH, PIN_MAX_LENGTH))}
       </p>
       <div className="grid grid-cols-3 gap-2">
@@ -105,7 +105,7 @@ export function PinPad({ label, verify, onSuccess }: PinPadProps) {
           aria-label={t('OK')}
           disabled={!canSubmit}
           onClick={() => void submit()}
-          className="flex h-16 items-center justify-center rounded-lg bg-brand-600 text-[17px] font-semibold text-white shadow-xs transition-colors hover:bg-brand-700 disabled:opacity-40"
+          className="flex h-16 items-center justify-center rounded-lg bg-brand-600 text-title font-semibold text-white shadow-xs transition-colors hover:bg-brand-700 disabled:opacity-40"
         >
           {isBusy ? '…' : t('OK')}
         </button>

@@ -11,13 +11,13 @@ interface RecoveryCodeNoticeProps {
 export function RecoveryCodeNotice({ code, onDone }: RecoveryCodeNoticeProps) {
   return (
     <div className="rounded-lg border border-warn-200 bg-warn-50 p-4">
-      <p className="flex items-center gap-2 text-[14px] font-semibold text-warn-700">
+      <p className="flex items-center gap-2 text-body-sm font-semibold text-warn-700">
         <KeyRound aria-hidden size={18} /> {t('Catat kode pemulihan ini')}
       </p>
-      <p className="mt-1 text-[13px] text-ink-soft">
+      <p className="mt-1 text-meta text-ink-soft">
         {t('Hanya ditampilkan sekali. Kode ini satu-satunya cara mengatur ulang PIN pemilik jika lupa.')}
       </p>
-      <p data-testid="recovery-code" className="my-3 select-all rounded-md bg-surface py-3 text-center font-mono text-[24px] font-semibold tracking-[0.15em] text-ink ring-1 ring-warn-200">
+      <p data-testid="recovery-code" className="my-3 select-all rounded-md bg-surface py-3 text-center font-mono text-amount-lg font-semibold tracking-[0.15em] text-ink ring-1 ring-warn-200">
         {code}
       </p>
       <button type="button" onClick={onDone} className={`${btnPrimary} w-full`}>

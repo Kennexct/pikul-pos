@@ -2,7 +2,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { RupiahInput } from '../components/ui/RupiahInput';
 import { Sheet } from '../components/ui/Sheet';
-import { btnGhost, btnIcon, btnPrimary, btnSecondary, helperText, inputBase, labelBase, option } from '../components/ui/styles';
+import { btnGhost, btnIcon, btnPrimary, btnSecondary, helperText, inputBase, labelBase, option, textLink } from '../components/ui/styles';
 import { Switch } from '../components/ui/Switch';
 import { formatRupiah } from '../lib/money';
 import { t } from '../i18n';
@@ -41,7 +41,7 @@ export function PlanSheet({ isOpen, isNew, start, otherIds, busy, onClose, onSav
   const err = (k: keyof typeof problems) => {
     const p = problems[k];
     return touched && p ? (
-      <p className="mt-1.5 text-[13px] font-semibold text-danger-700" role="alert">
+      <p className="mt-1.5 text-meta font-semibold text-danger-700" role="alert">
         {PROBLEM[p]()}
       </p>
     ) : null;
@@ -87,7 +87,7 @@ export function PlanSheet({ isOpen, isNew, start, otherIds, busy, onClose, onSav
             {isNew && !isCodeManual && (
               <p className={helperText}>
                 {t('Kode paket: {0}', d.id || '—')}{' '}
-                <button type="button" className="font-semibold text-brand-700 underline" onClick={() => setIsCodeManual(true)}>
+                <button type="button" className={textLink} onClick={() => setIsCodeManual(true)}>
                   {t('Ubah kode')}
                 </button>
               </p>
@@ -126,7 +126,7 @@ export function PlanSheet({ isOpen, isNew, start, otherIds, busy, onClose, onSav
             {d.dayChoice === 'other' && (
               <div className="mt-2 flex items-center gap-2">
                 <input aria-label={t('Jumlah hari')} inputMode="numeric" className={`${inputBase} num w-28`} maxLength={4} value={d.customDays} onChange={(e) => set('customDays', e.target.value.replace(/\D/g, ''))} />
-                <span className="text-[14px] text-muted">{t('hari')}</span>
+                <span className="text-body-sm text-muted">{t('hari')}</span>
               </div>
             )}
             {err('days')}
@@ -166,7 +166,7 @@ export function PlanSheet({ isOpen, isNew, start, otherIds, busy, onClose, onSav
           <Switch checked={d.active} onChange={(v) => set('active', v)} label={t('Dijual')} description={t('Tampil di halaman depan dan aplikasi.')} />
         </div>
         <aside className="min-w-0 md:sticky md:top-0 md:self-start" aria-label={t('Contoh di halaman depan')}>
-          <p className="mb-2 text-[12px] font-semibold text-muted">{t('Contoh di halaman depan')}</p>
+          <p className="mb-2 text-caption font-semibold text-muted">{t('Contoh di halaman depan')}</p>
           <div className="rounded-xl border border-line bg-surface p-4 shadow-xs">
             <PlanFace plan={{ ...d, amount: d.amount ?? 0, days: planDays(d) }} isCompact />
           </div>

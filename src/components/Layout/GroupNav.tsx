@@ -10,7 +10,7 @@ export function CountBadge({ count, className = 'absolute right-2 top-1' }: { co
   return (
     <span
       aria-label={t('{0} pesanan belum dibayar', count)}
-      className={`num flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger-600 px-1 text-[11px] font-semibold text-white ring-2 ring-surface ${className}`}
+      className={`num flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-600 px-1 text-caption font-semibold text-white ring-2 ring-surface ${className}`}
     >
       {count}
     </span>
@@ -21,7 +21,7 @@ export function LockMark({ isShown, className = 'absolute right-2 top-1.5' }: { 
   if (!isShown) return null;
   return (
     <span aria-label={t('terkunci, butuh PIN pemilik')} className={`text-faint ${className}`}>
-      <Lock aria-hidden size={12} strokeWidth={2.5} />
+      <Lock aria-hidden size={14} strokeWidth={2.5} />
     </span>
   );
 }
@@ -43,7 +43,7 @@ export function RailGroupLink({ group, to, isActive, badge, isLocked }: GroupLin
       to={to}
       viewTransition
       aria-current={isActive ? 'page' : undefined}
-      className={`group relative flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-semibold transition-colors ${
+      className={`group relative flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-caption font-semibold transition-colors ${
         isActive ? 'bg-brand-50 text-brand-700' : 'text-muted hover:bg-subtle hover:text-ink'
       }`}
     >
@@ -63,7 +63,7 @@ export function TabBarLink({ to, label, icon: Icon, isActive, badge = 0, isLocke
       to={to}
       viewTransition
       aria-current={isActive ? 'page' : undefined}
-      className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${isActive ? 'text-brand-700' : 'text-muted'}`}
+      className={`relative flex flex-col items-center justify-center gap-0.5 text-caption font-semibold ${isActive ? 'text-brand-700' : 'text-muted'}`}
     >
       <Icon aria-hidden size={20} />
       {label}
@@ -90,7 +90,7 @@ export function SubNavTabs({ group, badgeFor, isLocked }: SubNavProps) {
             to={item.to}
             viewTransition
             className={({ isActive }) =>
-              `relative flex h-11 shrink-0 items-center gap-1.5 px-3 text-[14px] font-semibold transition-colors ${isActive ? 'text-brand-700' : 'text-muted hover:text-ink'}`
+              `relative flex h-11 shrink-0 items-center gap-1.5 px-3 text-body-sm font-semibold transition-colors ${isActive ? 'text-brand-700' : 'text-muted hover:text-ink'}`
             }
           >
             {({ isActive }) => (

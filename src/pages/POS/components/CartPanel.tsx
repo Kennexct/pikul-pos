@@ -1,7 +1,7 @@
 import { Minus, Pencil, Percent, Plus, ShoppingBasket, StickyNote, Trash2, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { btnGhost, btnIcon, btnPrimary, btnSecondary, inputBase, receiptRule } from '../../../components/ui/styles';
+import { btnGhost, btnIcon, btnLink, btnPrimary, btnSecondary, inputBase, receiptRule } from '../../../components/ui/styles';
 import { formatRupiah } from '../../../lib/money';
 import { discountAmount, lineGross, lineTotal } from '../../../lib/pricing';
 import { discountLabel } from '../../../lib/receiptParts';
@@ -46,14 +46,14 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <div className="flex items-center gap-2 px-5 py-3">
         <div className="min-w-0 flex-1">
-          {hasTitle && <h2 className="truncate text-[17px] font-semibold tracking-[-0.01em]">{openOrderId ? label : t('Pesanan baru')}</h2>}
-          <p className="num text-[13px] text-muted">
+          {hasTitle && <h2 className="truncate text-title font-semibold tracking-[-0.01em]">{openOrderId ? label : t('Pesanan baru')}</h2>}
+          <p className="num text-meta text-muted">
             {!hasTitle && openOrderId ? `${label} · ` : ''}
             {modeName} · {t('{0} item', itemCount)}
           </p>
         </div>
         {!isEmpty && (
-          <button type="button" onClick={clear} className={`${btnGhost} text-[14px] text-danger-700! hover:bg-danger-50!`}>
+          <button type="button" onClick={clear} className={`${btnGhost} text-body-sm text-danger-700! hover:bg-danger-50!`}>
             <Trash2 aria-hidden size={16} /> {t('Kosongkan')}
           </button>
         )}
@@ -63,13 +63,13 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
         <button
           type="button"
           onClick={onOpenCustomer}
-          className={`flex h-11 w-full items-center gap-2 rounded-lg border px-3 text-left text-[14px] transition-colors hover:bg-subtle ${
+          className={`flex h-11 w-full items-center gap-2 rounded-lg border px-3 text-left text-body-sm transition-colors hover:bg-subtle ${
             customerName ? 'border-line-strong font-semibold text-ink' : 'border-dashed border-line-strong font-medium text-muted'
           }`}
         >
           <UserRound aria-hidden size={16} className="shrink-0" />
           <span className="min-w-0 flex-1 truncate">{customerName ?? t('Tambah pelanggan')}</span>
-          {customerName && <span className="text-[13px] font-medium text-brand-700">{t('Ganti')}</span>}
+          {customerName && <span className="text-meta font-medium text-brand-700">{t('Ganti')}</span>}
         </button>
       </div>
 
@@ -83,10 +83,10 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
           <li key={item.id} className="border-b border-line px-5 py-3 last:border-b-0">
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-semibold leading-snug">{item.nameSnapshot}</p>
-                {item.options.length > 0 && <p className="text-[13px] text-muted">{item.options.map((o) => o.name).join(' · ')}</p>}
+                <p className="text-body font-semibold leading-snug">{item.nameSnapshot}</p>
+                {item.options.length > 0 && <p className="text-meta text-muted">{item.options.map((o) => o.name).join(' · ')}</p>}
                 {(isMeasured(item.unit) || item.listPrice !== undefined || item.promoFrom !== undefined) && (
-                  <p className="num text-[13px] text-muted">
+                  <p className="num text-meta text-muted">
                     {isMeasured(item.unit) ? `${formatQuantity(item.qty, item.unit)} × ` : ''}
                     <PromoPrice price={item.unitPrice} promoFrom={item.promoFrom} suffix={perUnit(item.unit)} />
                     {item.promoFrom !== undefined && <span> · {t('Promo')}</span>}
@@ -95,14 +95,14 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
                 )}
                 {item.discount && (
                   <p className="mt-1">
-                    <span className="num inline-flex h-6 items-center rounded-md bg-brand-50 px-2 text-[12px] font-semibold text-brand-700">
+                    <span className="num inline-flex h-6 items-center rounded-md bg-brand-50 px-2 text-caption font-semibold text-brand-700">
                       {discountLabel(item.discount)} · −{formatRupiah(discountAmount(lineGross(item), item.discount))}
                     </span>
                   </p>
                 )}
               </div>
-              <p className="num flex flex-col items-end text-[15px] font-semibold">
-                {item.discount && <s className="text-[13px] font-medium text-muted">{formatRupiah(lineGross(item))}</s>}
+              <p className="num flex flex-col items-end text-body font-semibold">
+                {item.discount && <s className="text-meta font-medium text-muted">{formatRupiah(lineGross(item))}</s>}
                 {formatRupiah(lineTotal(item))}
               </p>
             </div>
@@ -118,16 +118,16 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
                   setEditingNoteId(null);
                 }}
                 onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-                className={`${inputBase} mt-2 h-11 text-[14px]`}
+                className={`${inputBase} mt-2 h-11 text-body-sm`}
               />
             ) : (
               <div className="mt-2 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setEditingNoteId(item.id)}
-                  className={`flex h-11 min-w-0 flex-1 items-center gap-1.5 rounded-md text-left text-[13px] ${item.note ? 'text-ink-soft' : 'text-muted'} hover:text-ink`}
+                  className={`flex h-11 min-w-0 flex-1 items-center gap-1.5 rounded-md text-left text-meta ${item.note ? 'text-ink-soft' : 'text-muted'} hover:text-ink`}
                 >
-                  <StickyNote aria-hidden size={15} className="shrink-0" />
+                  <StickyNote aria-hidden size={16} className="shrink-0" />
                   <span className="truncate">{item.note || t('Tambah catatan')}</span>
                 </button>
                 <button
@@ -142,9 +142,9 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
                 {isMeasured(item.unit) ? (
                   <div className="flex items-center gap-1">
                     <button type="button" aria-label={t('Hapus {0}', item.nameSnapshot)} onClick={() => removeItem(item.id)} className={btnIcon}>
-                      <Trash2 aria-hidden size={17} className="text-danger-600" />
+                      <Trash2 aria-hidden size={18} className="text-danger-600" />
                     </button>
-                    <button type="button" aria-label={t('Ubah berat {0}', item.nameSnapshot)} onClick={() => onEditItem(item)} className={`${btnSecondary} num h-11 gap-1.5 px-3 text-[14px]`}>
+                    <button type="button" aria-label={t('Ubah berat {0}', item.nameSnapshot)} onClick={() => onEditItem(item)} className={`${btnSecondary} num h-11 gap-1.5 px-3 text-body-sm`}>
                       <Pencil aria-hidden size={14} /> {formatQuantity(item.qty, item.unit)}
                     </button>
                   </div>
@@ -156,11 +156,11 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
                       </button>
                     )}
                     <button type="button" aria-label={t('Kurangi {0}', item.nameSnapshot)} onClick={() => setQty(item.id, item.qty - 1)} className={btnIcon}>
-                      {item.qty === 1 ? <Trash2 aria-hidden size={17} className="text-danger-600" /> : <Minus aria-hidden size={17} />}
+                      {item.qty === 1 ? <Trash2 aria-hidden size={18} className="text-danger-600" /> : <Minus aria-hidden size={18} />}
                     </button>
-                    <span className="num w-9 text-center text-[15px] font-semibold">{item.qty}</span>
+                    <span className="num w-9 text-center text-body font-semibold">{item.qty}</span>
                     <button type="button" aria-label={t('Tambah {0}', item.nameSnapshot)} onClick={() => setQty(item.id, item.qty + 1)} className={btnIcon}>
-                      <Plus aria-hidden size={17} />
+                      <Plus aria-hidden size={18} />
                     </button>
                   </div>
                 )}
@@ -170,7 +170,7 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
         ))}
       </ul>
 
-      <dl className="flex flex-col gap-1 px-5 pt-3 text-[14px]">
+      <dl className="flex flex-col gap-1 px-5 pt-3 text-body-sm">
         <SummaryRow label={t('Subtotal')} value={formatRupiah(totals.subtotal)} />
         {promoSaving > 0 && (
           <div className="flex h-7 items-center justify-between">
@@ -186,8 +186,8 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
         )}
         <div className="flex h-9 items-center justify-between">
           <dt>
-            <button type="button" onClick={onOpenDiscount} disabled={isEmpty} className="-ml-1 inline-flex h-9 items-center gap-1.5 rounded-md px-1 font-semibold text-brand-700 hover:bg-brand-50 disabled:text-faint">
-              <Percent aria-hidden size={15} />
+            <button type="button" onClick={onOpenDiscount} disabled={isEmpty} className={`${btnLink} -ml-2 text-body!`}>
+              <Percent aria-hidden size={16} />
               {orderDiscount ? discountLabel(orderDiscount) : totals.itemDiscountTotal > 0 ? t('Tambah diskon pesanan') : t('Tambah diskon')}
             </button>
           </dt>
@@ -196,8 +196,8 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
         {totals.serviceTotal > 0 && <SummaryRow label={t('Service')} value={formatRupiah(totals.serviceTotal)} />}
         {totals.taxTotal > 0 && <SummaryRow label={t('Pajak')} value={formatRupiah(totals.taxTotal)} />}
         <div className={`mt-1 flex items-baseline justify-between border-t ${receiptRule} pt-2.5`}>
-          <dt className="text-[15px] font-semibold">{t('Total')}</dt>
-          <dd className="num text-[20px] font-semibold tracking-[-0.02em]">{formatRupiah(totals.grandTotal)}</dd>
+          <dt className="text-body font-semibold">{t('Total')}</dt>
+          <dd className="num text-amount font-semibold tracking-[-0.02em]">{formatRupiah(totals.grandTotal)}</dd>
         </div>
       </dl>
 
@@ -207,7 +207,7 @@ export function CartPanel({ totals, modeName, hasTitle = true, customerName, onO
         </button>
         <button type="button" data-tour="pay" disabled={isEmpty} onClick={onPay} className={`${btnPrimary} h-12 flex-1 justify-between!`}>
           <span>{t('Bayar')}</span>
-          <span className="num text-[16px]">{formatRupiah(totals.grandTotal)}</span>
+          <span className="num text-heading">{formatRupiah(totals.grandTotal)}</span>
         </button>
       </div>
     </div>

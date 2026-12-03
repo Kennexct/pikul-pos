@@ -57,7 +57,7 @@ export function AddMethodSheet({ storeId, onClose }: { storeId: Id; onClose: () 
             {TYPES.map((value) => {
               const Icon = METHOD_ICON[value];
               return (
-                <button key={value} type="button" role="radio" aria-checked={type === value} onClick={() => setType(value)} className={`${option(type === value)} h-[68px] flex-col gap-1 px-2 text-[13px]`}>
+                <button key={value} type="button" role="radio" aria-checked={type === value} onClick={() => setType(value)} className={`${option(type === value)} h-[68px] flex-col gap-1 px-2 text-meta`}>
                   <Icon aria-hidden size={22} />
                   {PAYMENT_TYPE_LABEL[value]}
                 </button>

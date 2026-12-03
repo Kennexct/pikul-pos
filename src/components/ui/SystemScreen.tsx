@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Logo } from '../Brand/Logo';
 import { card, receiptRule } from './styles';
 import { t } from '../../i18n';
+import { fmtDateTime } from '../../lib/dates';
 
 export interface SlipRow {
   label: string;
@@ -44,10 +45,10 @@ export function SystemScreen({ title, description, rows, total, actions, note, i
         </a>
       )}
       <div className="w-full max-w-[420px]">
-        <h1 className="text-balance text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink">{title}</h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{description}</p>
+        <h1 className="text-balance text-page font-semibold leading-tight tracking-[-0.02em] text-ink">{title}</h1>
+        <p className="mt-2 text-body leading-relaxed text-ink-soft">{description}</p>
 
-        <div className={`${card} mt-6 px-4 pb-3 pt-3.5 font-mono text-[13px]`}>
+        <div className={`${card} mt-6 px-4 pb-3 pt-3.5 font-mono text-meta`}>
           <dl>
             {rows.map((row) => (
               <div key={row.label} className="flex justify-between gap-4 py-0.5">
@@ -58,13 +59,13 @@ export function SystemScreen({ title, description, rows, total, actions, note, i
           </dl>
           <div className={`${receiptRule} mt-2.5 flex items-baseline justify-between gap-4 border-t pt-2.5`}>
             <span className="font-semibold text-ink">{total.label}</span>
-            <span className="num text-[26px] font-semibold tracking-[-0.02em] text-ink">{total.value}</span>
+            <span className="num text-amount-lg font-semibold tracking-[-0.02em] text-ink">{total.value}</span>
           </div>
         </div>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:[&>*]:flex-1 sm:[&>*]:basis-0">{actions}</div>
         {note && (
-          <p className="mt-5 flex items-start gap-2 text-[13px] leading-relaxed text-muted">
+          <p className="mt-5 flex items-start gap-2 text-meta leading-relaxed text-muted">
             <ShieldCheck aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-brand-600" />
             {note}
           </p>
@@ -74,7 +75,7 @@ export function SystemScreen({ title, description, rows, total, actions, note, i
   );
 }
 
-/** "30 Nov 2026, 12.04" in the interface locale: when the page was shown, for a support message. */
-export function slipTime(locale: string, date = new Date()): string {
-  return date.toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+/** "30 Nov 2026, 12.04" in the interface language: when the page was shown, for a support message. */
+export function slipTime(date = new Date()): string {
+  return fmtDateTime(date);
 }

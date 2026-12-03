@@ -1,12 +1,13 @@
 import { ChartColumn, ImageIcon, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { ConfirmSheet } from '../components/ui/ConfirmSheet';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { StatTile } from '../components/ui/StatTile';
 import { badgeBrand, badgeNeutral, badgeWarn, btnIcon, btnPrimary, btnSecondary, card } from '../components/ui/styles';
 import { formatRupiah } from '../lib/money';
-import { DATE_LOCALE, t } from '../i18n';
+import { t } from '../i18n';
 import { archiveCampaign, loadCampaignOverview, toggleCampaign, type CampaignOverview, type CampaignRow, type CampaignState, type Catalog } from './api';
 import { CampaignResults } from './CampaignResults';
 import { CampaignStatsStrip } from './CampaignStatsStrip';
@@ -14,6 +15,7 @@ import { fmtDayLong, num, pct1, rp } from './format';
 import { useLoad } from './useLoad';
 import { CampaignForm } from './CampaignForm';
 import { errorText, isAuthError } from './errors';
+import { fmtDateTime } from '../lib/dates';
 
 const STATE: Record<CampaignState, { label: string; cls: string }> = {
   live: { label: t('Tayang sekarang'), cls: badgeBrand },
@@ -35,7 +37,7 @@ function change(cur: number, prev: number): string | undefined {
   return d === 0 ? t('Sama dengan periode sebelumnya') : t('{0} {1}% dari periode sebelumnya', d > 0 ? '▲' : '▼', String(Math.abs(d)));
 }
 
-export const fmtWhen = (ms: number) => new Date(ms).toLocaleString(DATE_LOCALE, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+export const fmtWhen = (ms: number) => fmtDateTime(ms);
 
 interface Props {
   catalog: Catalog;
@@ -48,6 +50,7 @@ export function CampaignsPanel({ catalog, onChanged, onError }: Props) {
   const [editing, setEditing] = useState<CampaignRow | 'new' | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [period, setPeriod] = useState<Period>('30');
+  const [removing, setRemoving] = useState<CampaignRow | null>(null);
   const overview = useLoad(() => loadCampaignOverview(Number(period) as 7 | 30 | 90), [period], onError);
 
   const run = async (work: () => Promise<unknown>, done: string) => {
@@ -60,9 +63,21 @@ export function CampaignsPanel({ catalog, onChanged, onError }: Props) {
       else toast.error(errorText(e));
     }
   };
-  const remove = (c: CampaignRow) => {
-    if (window.confirm(t('Hapus kampanye "{0}"? Pop-up langsung berhenti tampil.', c.name))) void run(() => archiveCampaign(c.id), t('Kampanye dihapus.'));
-  };
+  const remove = (c: CampaignRow) => setRemoving(c);
+  const confirmRemove = removing && (
+    <ConfirmSheet
+      isOpen
+      title={t('Hapus kampanye?')}
+      message={t('Hapus kampanye "{0}"? Pop-up langsung berhenti tampil.', removing.name)}
+      confirmLabel={t('Hapus kampanye')}
+      onClose={() => setRemoving(null)}
+      onConfirm={() => {
+        const c = removing;
+        setRemoving(null);
+        void run(() => archiveCampaign(c.id), t('Kampanye dihapus.'));
+      }}
+    />
+  );
 
   const shown = viewing ? catalog.campaigns.find((c) => c.id === viewing) : undefined;
   const form = editing && (
@@ -91,10 +106,10 @@ export function CampaignsPanel({ catalog, onChanged, onError }: Props) {
     <section aria-labelledby="campaigns-title">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="campaigns-title" className="text-[17px] font-semibold text-ink">
+          <h2 id="campaigns-title" className="text-title font-semibold text-ink">
             {t('Kampanye promo')}
           </h2>
-          <p className="text-[14px] text-muted">{t('Pop-up banner terjadwal dan hasilnya.')}</p>
+          <p className="text-body-sm text-muted">{t('Pop-up banner terjadwal dan hasilnya.')}</p>
         </div>
         <button type="button" className={btnPrimary} onClick={() => setEditing('new')}>
           <Plus aria-hidden size={18} />
@@ -118,19 +133,19 @@ export function CampaignsPanel({ catalog, onChanged, onError }: Props) {
                 </div>
                 <div className="min-w-0 flex-1 basis-[14rem]">
                   <p className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-[15px] font-semibold text-ink">{c.name}</span>
+                    <span className="truncate text-body font-semibold text-ink">{c.name}</span>
                     <span className={STATE[c.state].cls}>{STATE[c.state].label}</span>
                   </p>
-                  <p className="num text-[13px] text-muted">
+                  <p className="num text-meta text-muted">
                     {fmtWhen(c.startsAt)} – {fmtWhen(c.endsAt)}
                   </p>
-                  <p className="text-[13px] text-muted">
+                  <p className="text-meta text-muted">
                     {[c.showOnLanding && t('Halaman depan'), c.showInApp && t('Aplikasi merchant'), c.showOnRegister && t('Buka kasir'), plan && c.promoAmount !== null && t('Promo {0}: {1}', plan.name, formatRupiah(c.promoAmount))]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
                 </div>
-                <label className="flex cursor-pointer items-center gap-2 text-[14px] font-medium text-ink-soft">
+                <label className="flex cursor-pointer items-center gap-2 text-body-sm font-medium text-ink-soft">
                   <input
                     type="checkbox"
                     role="switch"
@@ -159,6 +174,7 @@ export function CampaignsPanel({ catalog, onChanged, onError }: Props) {
       )}
 
       {form}
+      {confirmRemove}
     </section>
   );
 }

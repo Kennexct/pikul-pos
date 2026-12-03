@@ -39,22 +39,22 @@ export function ShiftsDayCard({ shifts, selected, timeZone, onSelect }: ShiftsDa
               className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-2.5 text-left hover:bg-subtle ${s.shiftNo === selected ? 'bg-brand-50' : ''}`}
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold">{t('Shift {0}', s.shiftNo)}</span>
-                <span className="num block text-[13px] text-muted">
+                <span className="block text-body font-semibold">{t('Shift {0}', s.shiftNo)}</span>
+                <span className="num block text-meta text-muted">
                   {s.closing ? t('Ditutup {0}', formatClockTime(s.closing.closedAt, timeZone)) : t('Sedang berjalan')} · {t('{0} transaksi', s.drawer.transactions)}
                 </span>
               </span>
-              <span className="num text-[14px] font-semibold">{formatRupiah(s.drawer.netSales)}</span>
-              {s.closing ? <DifferenceBadge difference={s.closing.difference} /> : <span className="text-[12px] font-semibold text-muted">{t('Belum tutup')}</span>}
+              <span className="num text-body-sm font-semibold">{formatRupiah(s.drawer.netSales)}</span>
+              {s.closing ? <DifferenceBadge difference={s.closing.difference} /> : <span className="text-caption font-semibold text-muted">{t('Belum tutup')}</span>}
               <ChevronRight aria-hidden size={16} className="text-faint" />
             </button>
           </li>
         ))}
       </ul>
-      <dl className="mt-2 flex flex-col gap-1.5 border-t border-line pt-3 text-[14px]">
+      <dl className="mt-2 flex flex-col gap-1.5 border-t border-line pt-3 text-body-sm">
         <div className="flex items-center justify-between gap-3">
           <dt className="font-semibold">{t('Total hari ini')}</dt>
-          <dd className="num text-[18px] font-semibold">{formatRupiah(total.net)}</dd>
+          <dd className="num text-lead font-semibold">{formatRupiah(total.net)}</dd>
         </div>
         <div className="flex items-center justify-between gap-3 text-ink-soft">
           <dt>{t('Transaksi')}</dt>

@@ -56,18 +56,18 @@ export function OnboardingPage({ onComplete, defaultStoreName = '' }: Onboarding
         <header className="border-b border-line px-5 pb-4 pt-5">
           <div className="flex items-center gap-2">
             {step > 0 && (
-              <button type="button" aria-label={t('Kembali')} onClick={() => setStep(step - 1)} className="-ml-2 flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft hover:bg-subtle">
-                <ArrowLeft aria-hidden size={19} />
+              <button type="button" aria-label={t('Kembali')} onClick={() => setStep(step - 1)} className="-ml-2.5 flex h-11 w-11 items-center justify-center rounded-lg text-ink-soft hover:bg-subtle">
+                <ArrowLeft aria-hidden size={20} />
               </button>
             )}
-            <p className="num text-[13px] font-semibold text-muted">{t('Langkah')} {step + 1} {t('dari')} {STEP_TITLES.length}</p>
+            <p className="num text-meta font-semibold text-muted">{t('Langkah')} {step + 1} {t('dari')} {STEP_TITLES.length}</p>
           </div>
           <div aria-hidden className="mt-2.5 flex gap-1.5">
             {STEP_TITLES.map((title, index) => (
               <span key={title} className={`h-1 flex-1 rounded-full ${index <= step ? 'bg-brand-600' : 'bg-subtle'}`} />
             ))}
           </div>
-          <h1 className="mt-4 text-[22px] font-semibold tracking-[-0.02em]">{STEP_TITLES[step]}</h1>
+          <h1 className="mt-4 text-page font-semibold tracking-[-0.02em]">{STEP_TITLES[step]}</h1>
         </header>
 
         <div className="px-5 py-5">
@@ -103,10 +103,10 @@ export function OnboardingPage({ onComplete, defaultStoreName = '' }: Onboarding
                     <div className="mb-2 mt-1 flex items-center gap-3">
                       {setup.qrisImageUrl && <img src={setup.qrisImageUrl} alt={t('Gambar QRIS toko')} className="h-14 w-14 rounded-md border border-line object-cover" />}
                       <input ref={fileInput} type="file" accept="image/*" aria-label={t('Gambar QRIS')} className="sr-only" onChange={(e) => void pickQris(e.target.files?.[0])} />
-                      <button type="button" onClick={() => fileInput.current?.click()} className={`${btnSecondary} h-10 text-[14px]`}>
+                      <button type="button" onClick={() => fileInput.current?.click()} className={`${btnSecondary} h-10 text-body-sm`}>
                         <Upload aria-hidden size={16} /> {setup.qrisImageUrl ? t('Ganti gambar') : t('Unggah gambar QRIS')}
                       </button>
-                      {!setup.qrisImageUrl && <span className="text-[13px] text-muted">{t('Boleh nanti.')}</span>}
+                      {!setup.qrisImageUrl && <span className="text-meta text-muted">{t('Boleh nanti.')}</span>}
                     </div>
                   )}
                 </div>
@@ -129,11 +129,11 @@ export function OnboardingPage({ onComplete, defaultStoreName = '' }: Onboarding
             <button type="button" disabled={isBusy} onClick={() => void finish(setup)} className={`${btnPrimary} w-full`}>{t('Mulai jualan')}</button>
           )}
           {step <= 1 && (
-            <button type="button" disabled={isBusy} onClick={() => void finish()} className={`${btnGhost} w-full text-[14px]`}>{t('Lewati')}</button>
+            <button type="button" disabled={isBusy} onClick={() => void finish()} className={`${btnGhost} w-full text-body-sm`}>{t('Lewati')}</button>
           )}
         </footer>
       </div>
-      <p className="mt-4 max-w-[560px] text-center text-[13px] text-muted">{t('Tanpa akun dan tanpa internet. Data toko tersimpan di perangkat ini.')}</p>
+      <p className="mt-4 max-w-[560px] text-center text-meta text-muted">{t('Tanpa akun dan tanpa internet. Data toko tersimpan di perangkat ini.')}</p>
     </main>
   );
 }

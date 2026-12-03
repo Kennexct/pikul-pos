@@ -74,7 +74,7 @@ describe('closing helpers', () => {
     expect(buildClosingText({ storeName: 'Warung Bakso', closing, closedByName: 'Dika', timeZone: 'Asia/Jakarta' })).toBe(
       [
         'Tutup kasir Warung Bakso',
-        'Kamis, 19 Nov 2026, ditutup 21.30 oleh Dika',
+        'Kamis, 19 November 2026, ditutup 21.30 oleh Dika',
         '',
         'Penjualan bersih: Rp85.000 (3 transaksi)',
         '- Tunai: Rp70.000',

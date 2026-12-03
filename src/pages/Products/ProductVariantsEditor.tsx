@@ -90,10 +90,10 @@ export function ProductVariantsEditor({ variants, priceModes, unitSuffix, onChan
     <div className="flex flex-col gap-2">
       {isFresh && (
         <div className="mb-1">
-          <p className="mb-1.5 text-[13px] text-muted">{t('Isi cepat:')}</p>
+          <p className="mb-1.5 text-meta text-muted">{t('Isi cepat:')}</p>
           <div className="scroll-x -mx-1 flex gap-2 px-1 pb-1">
             {PRESETS.map((names) => (
-              <button key={names.join()} type="button" onClick={() => applyPreset(names)} className={`${option(false)} min-h-10 shrink-0 whitespace-nowrap text-[13px]`}>
+              <button key={names.join()} type="button" onClick={() => applyPreset(names)} className={`${option(false)} min-h-10 shrink-0 whitespace-nowrap text-meta`}>
                 {names.join(' · ')}
               </button>
             ))}
@@ -101,7 +101,7 @@ export function ProductVariantsEditor({ variants, priceModes, unitSuffix, onChan
         </div>
       )}
 
-      <div aria-hidden className="grid grid-cols-[1fr_8.5rem_2.75rem] gap-2 px-0.5 text-[12px] font-semibold text-muted sm:grid-cols-[1fr_10rem_2.75rem]">
+      <div aria-hidden className="grid grid-cols-[1fr_8.5rem_2.75rem] gap-2 px-0.5 text-caption font-semibold text-muted sm:grid-cols-[1fr_10rem_2.75rem]">
         <span>{t('Nama varian')}</span>
         <span>
           {t('Harga')} <span className="num normal-case tracking-normal">{unitSuffix}</span>
@@ -142,7 +142,7 @@ export function ProductVariantsEditor({ variants, priceModes, unitSuffix, onChan
                   onChange={(v) => patch(variant.id, { price: v ?? 0 })}
                 />
                 <button type="button" aria-label={t('Hapus varian {0}', label)} disabled={variants.length <= 1} onClick={() => onChange(variants.filter((v) => v.id !== variant.id))} className={`${btnIcon} border-transparent!`}>
-                  <Trash2 aria-hidden size={17} className="text-danger-600" />
+                  <Trash2 aria-hidden size={18} className="text-danger-600" />
                 </button>
               </div>
 
@@ -150,9 +150,9 @@ export function ProductVariantsEditor({ variants, priceModes, unitSuffix, onChan
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => toggleDetail(variant.id)}
-                className="mt-0.5 inline-flex h-9 items-center gap-1 rounded-md px-1 text-[13px] font-semibold text-muted hover:text-ink"
+                className="mt-0.5 inline-flex h-9 items-center gap-1 rounded-md px-1 text-meta font-semibold text-muted hover:text-ink"
               >
-                <ChevronDown aria-hidden size={15} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown aria-hidden size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 {hasExtra && !isOpen ? t('Detail (sudah diisi)') : t('Detail: harga lain, modal, urutan')}
               </button>
 
@@ -170,10 +170,10 @@ export function ProductVariantsEditor({ variants, priceModes, unitSuffix, onChan
                   </div>
                   <div className="flex items-end gap-2">
                     <button type="button" aria-label={t('Naikkan {0}', label)} disabled={index === 0} onClick={() => move(index, -1)} className={btnIcon}>
-                      <ArrowUp aria-hidden size={17} />
+                      <ArrowUp aria-hidden size={18} />
                     </button>
                     <button type="button" aria-label={t('Turunkan {0}', label)} disabled={index === variants.length - 1} onClick={() => move(index, 1)} className={btnIcon}>
-                      <ArrowDown aria-hidden size={17} />
+                      <ArrowDown aria-hidden size={18} />
                     </button>
                   </div>
                 </div>
@@ -187,9 +187,9 @@ export function ProductVariantsEditor({ variants, priceModes, unitSuffix, onChan
         type="button"
         disabled={variants.length >= MAX_VARIANTS}
         onClick={add}
-        className="flex h-12 items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong text-[14px] font-semibold text-brand-700 transition-colors hover:border-brand-600 hover:bg-brand-50 disabled:opacity-45"
+        className="flex h-12 items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong text-body-sm font-semibold text-brand-700 transition-colors hover:border-brand-600 hover:bg-brand-50 disabled:opacity-45"
       >
-        <Plus aria-hidden size={17} /> {t('Tambah varian')}
+        <Plus aria-hidden size={18} /> {t('Tambah varian')}
       </button>
     </div>
   );

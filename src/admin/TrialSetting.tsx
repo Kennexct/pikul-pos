@@ -40,10 +40,10 @@ export function TrialSetting({ onError }: { onError: (e: unknown) => Promise<voi
         <div className="flex min-w-0 items-center gap-3">
           <CalendarClock aria-hidden size={22} strokeWidth={1.75} className="shrink-0 text-brand-700" />
           <div className="min-w-0">
-            <h3 id="trial-title" className="text-[15px] font-semibold text-ink">
+            <h3 id="trial-title" className="text-body font-semibold text-ink">
               {t('Masa coba gratis')}
             </h3>
-            <p className="text-[14px] text-ink-soft">{data ? t('{0} hari untuk setiap pendaftar baru', data.trialDays) : t('Memuat…')}</p>
+            <p className="text-body-sm text-ink-soft">{data ? t('{0} hari untuk setiap pendaftar baru', data.trialDays) : t('Memuat…')}</p>
           </div>
         </div>
         {!editing && data && (

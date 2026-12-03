@@ -47,7 +47,7 @@ export function SignUpField({ id, label, value, onChange, autoComplete, type = '
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-lg bg-danger-50 px-3 py-2.5 text-[14px] text-danger-700">
+    <p role="alert" className="rounded-lg bg-danger-50 px-3 py-2.5 text-body-sm text-danger-700">
       {message}
     </p>
   );

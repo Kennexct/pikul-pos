@@ -10,12 +10,12 @@ import type { BackupFile } from '../../lib/backup';
 import { downloadBlob } from '../../lib/export/deliver';
 import { clearDeviceSession, createBackup, getLastBackupAt, markBackedUp, readBackupFile, restoreBackup } from '../../services/backup';
 import { SettingsSection } from './SettingsSection';
-import { DATE_LOCALE, t } from '../../i18n';
+import { t } from '../../i18n';
+import { fmtDateTime } from '../../lib/dates';
 
 const STALE_AFTER_DAYS = 7;
 const MS_PER_DAY = 86_400_000;
-const dateTime = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const formatWhen = (iso: string) => (iso ? dateTime.format(new Date(iso)) : t('waktu tidak diketahui'));
+const formatWhen = (iso: string) => (iso ? fmtDateTime(iso) : t('waktu tidak diketahui'));
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : t('Terjadi kesalahan.'));
 
 /** What a file (or this device) holds, in the merchant's words. */
@@ -78,7 +78,7 @@ export function BackupSettings() {
     <>
       <SettingsSection title={t('Cadangkan data')} description={t('Semua data toko ada di perangkat ini. Simpan salinannya agar tidak hilang kalau perangkat rusak, hilang, atau data browser terhapus.')}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="text-[14px] text-ink-soft">
+          <p className="text-body-sm text-ink-soft">
             {t('Terakhir dicadangkan:')} <span className="font-semibold text-ink">{lastBackupAt ? formatWhen(lastBackupAt) : t('belum pernah')}</span>
           </p>
           {isStale && <span className={badgeWarn}>{lastBackupAt ? t('Lebih dari {0} hari lalu', STALE_AFTER_DAYS) : t('Belum ada cadangan')}</span>}
@@ -112,9 +112,9 @@ export function BackupSettings() {
             </div>
           }
         >
-          <table className="w-full text-[14px]">
+          <table className="w-full text-body-sm">
             <thead>
-              <tr className="text-left text-[12px] font-semibold text-muted">
+              <tr className="text-left text-caption font-semibold text-muted">
                 <th className="pb-2 font-semibold">{t('Isi')}</th>
                 <th className="pb-2 text-right font-semibold">{t('Perangkat ini')}</th>
                 <th className="pb-2 text-right font-semibold">{t('Cadangan')}</th>
@@ -130,13 +130,13 @@ export function BackupSettings() {
               ))}
             </tbody>
           </table>
-          <p className="mt-3 rounded-lg border border-danger-200 bg-danger-50 px-3.5 py-2.5 text-[13px] text-danger-700">
+          <p className="mt-3 rounded-lg border border-danger-200 bg-danger-50 px-3.5 py-2.5 text-meta text-danger-700">
             {t('Semua data di perangkat ini dihapus dan diganti isi cadangan. Apa pun yang dicatat setelah cadangan dibuat akan hilang dan tidak bisa dikembalikan.')}
           </p>
-          <button type="button" disabled={isBusy} onClick={() => void save()} className={`${btnSecondary} mt-3 h-11 w-full text-[14px]`}>
-            <Download aria-hidden size={17} /> {t('Simpan data perangkat ini dulu')}
+          <button type="button" disabled={isBusy} onClick={() => void save()} className={`${btnSecondary} mt-3 h-11 w-full text-body-sm`}>
+            <Download aria-hidden size={18} /> {t('Simpan data perangkat ini dulu')}
           </button>
-          <label className="mt-4 flex cursor-pointer items-start gap-3 text-[14px] text-ink">
+          <label className="mt-4 flex cursor-pointer items-start gap-3 text-body-sm text-ink">
             <input type="checkbox" checked={hasConfirmed} onChange={(e) => setHasConfirmed(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" />
             {t('Saya mengerti data di perangkat ini akan diganti.')}
           </label>

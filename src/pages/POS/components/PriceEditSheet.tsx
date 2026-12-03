@@ -104,12 +104,12 @@ export function PriceEditSheet({ product, store, salesModes, access, onClose }: 
                   {isPromoOpen ? (
                     <div className="border-l-2 border-danger-200 pl-3">
                       <PromoPriceField draft={draft} update={update} variant={variant} />
-                      <button type="button" aria-label={t('Hapus promo {0}', variant.name)} onClick={() => closePromo(variant.id)} className={`${btnGhost} -ml-3 text-[14px] text-danger-700!`}>
+                      <button type="button" aria-label={t('Hapus promo {0}', variant.name)} onClick={() => closePromo(variant.id)} className={`${btnGhost} -ml-3 text-body-sm text-danger-700!`}>
                         {t('Hapus promo')}
                       </button>
                     </div>
                   ) : (
-                    <button type="button" aria-label={t('Atur harga promo {0}', variant.name)} onClick={() => openPromo(variant.id)} className={`${btnGhost} -ml-3 self-start text-[14px] text-brand-700!`}>
+                    <button type="button" aria-label={t('Atur harga promo {0}', variant.name)} onClick={() => openPromo(variant.id)} className={`${btnGhost} -ml-3 self-start text-body-sm text-brand-700!`}>
                       <Pencil aria-hidden size={16} /> {t('Atur harga promo')}
                     </button>
                   )}

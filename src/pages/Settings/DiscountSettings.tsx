@@ -38,7 +38,7 @@ export function DiscountSettings({ store, discounts, products }: { store: Store;
       <div>
         <h3 className={`${sectionTitle} mb-1`}>{title}</h3>
         {rows.length === 0 ? (
-          <p className="py-2 text-[14px] text-muted">{t('Belum ada.')}</p>
+          <p className="py-2 text-body-sm text-muted">{t('Belum ada.')}</p>
         ) : (
           <ul className="divide-y divide-line">
             {rows.map((discount) => (
@@ -67,11 +67,11 @@ export function DiscountSettings({ store, discounts, products }: { store: Store;
       <SettingsSection title={t('Promo tersimpan')} description={t('Muncul di sheet diskon kasir. Promo dari pemilik tidak perlu PIN, berapa pun besarnya.')}>
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
-            <p className="min-w-0 flex-1 text-[14px] text-muted">
+            <p className="min-w-0 flex-1 text-body-sm text-muted">
               {live.length === 0 ? t('Belum ada promo tersimpan.') : t('{0} dari {1} promo aktif.', live.filter((d) => d.isActive).length, live.length)}
             </p>
-            <button type="button" onClick={() => setEditing('new')} className={`${btnSecondary} h-11 shrink-0 text-[14px]`}>
-              <Plus aria-hidden size={17} /> {t('Tambah promo')}
+            <button type="button" onClick={() => setEditing('new')} className={`${btnSecondary} h-11 shrink-0 text-body-sm`}>
+              <Plus aria-hidden size={18} /> {t('Tambah promo')}
             </button>
           </div>
           {group('item', t('Untuk item'))}
@@ -96,10 +96,10 @@ export function DiscountSettings({ store, discounts, products }: { store: Store;
               return (
                 <li key={product.id} className="flex min-h-14 items-center gap-3 py-2">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-medium">{variant ? `${product.name} – ${variant.name}` : product.name}</span>
-                    <span className="num block text-[13px] text-muted">{when}</span>
+                    <span className="block truncate text-body font-medium">{variant ? `${product.name} – ${variant.name}` : product.name}</span>
+                    <span className="num block text-meta text-muted">{when}</span>
                   </span>
-                  {promo !== null && <PromoPrice price={promo} promoFrom={normal} className="flex-col items-end! gap-0! text-[15px] font-semibold" />}
+                  {promo !== null && <PromoPrice price={promo} promoFrom={normal} className="flex-col items-end! gap-0! text-body font-semibold" />}
                 </li>
               );
             })}

@@ -66,7 +66,7 @@ export function RowEditor({ idPrefix, fields, values, notice, onChange, onDone, 
         );
       })}
       {(notice || !isComplete) && (
-        <p role={notice ? 'alert' : undefined} className={`text-[13px] ${notice ? 'font-semibold text-warn-700' : 'text-muted'}`}>
+        <p role={notice ? 'alert' : undefined} className={`text-meta ${notice ? 'font-semibold text-warn-700' : 'text-muted'}`}>
           {notice ?? t('Isi semua kolom yang wajib.')}
         </p>
       )}
@@ -107,7 +107,7 @@ export function ContentRows({ name, items, fields, max, addLabel, openIndex, isL
   const [first, second] = fields;
   return (
     <div className="@container">
-      {items.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-4 text-[14px] text-muted">{t('Belum ada isi.')}</p>}
+      {items.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-4 text-body-sm text-muted">{t('Belum ada isi.')}</p>}
       <ol className="space-y-2">
         {items.map((it, i) => {
           if (openIndex === i) return <li key={i}>{editor(i)}</li>;
@@ -122,17 +122,17 @@ export function ContentRows({ name, items, fields, max, addLabel, openIndex, isL
                 aria-label={t('Ubah {0} {1}: {2}', name, i + 1, title)}
                 className="flex min-h-11 min-w-0 flex-1 items-start gap-3 rounded-md p-2 text-left transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:hover:bg-transparent"
               >
-                <span className="num w-5 shrink-0 pt-0.5 text-[13px] font-semibold text-muted">{i + 1}</span>
+                <span className="num w-5 shrink-0 pt-0.5 text-meta font-semibold text-muted">{i + 1}</span>
                 <span className={`min-w-0 flex-1 ${it.hidden ? 'opacity-60' : ''}`}>
-                  <span className="block truncate text-[15px] font-semibold text-ink">{title}</span>
-                  {sub && <span className="line-clamp-2 text-[13px] text-muted">{sub}</span>}
+                  <span className="block truncate text-body font-semibold text-ink">{title}</span>
+                  {sub && <span className="line-clamp-2 text-meta text-muted">{sub}</span>}
                 </span>
                 {it.hidden && <span className={`${badgeNeutral} shrink-0`}>{t('Disembunyikan')}</span>}
                 <Pencil aria-hidden size={16} className="mt-1 shrink-0 text-faint" />
               </button>
               {confirmDelete === i ? (
                 <div className="flex shrink-0 items-center justify-end gap-1 p-1">
-                  <span className="text-[13px] font-semibold text-danger-700">{t('Hapus?')}</span>
+                  <span className="text-meta font-semibold text-danger-700">{t('Hapus?')}</span>
                   <button type="button" className={`${btnIcon} text-danger-700`} aria-label={t('Ya, hapus')} onClick={() => (setConfirmDelete(null), onDelete(i))}>
                     <Check aria-hidden size={18} />
                   </button>

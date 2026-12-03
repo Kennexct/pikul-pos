@@ -83,7 +83,7 @@ export function EmailReceiptSheet({ order, token, cashierName, customer, onClose
             }}
             className={inputBase}
           />
-          {error ? <p className="mt-1.5 text-[13px] text-danger-700">{error}</p> : <p className={helperText}>{t('Struk dikirim sebagai gambar, dengan tautan untuk melihatnya di web.')}</p>}
+          {error ? <p className="mt-1.5 text-meta text-danger-700">{error}</p> : <p className={helperText}>{t('Struk dikirim sebagai gambar, dengan tautan untuk melihatnya di web.')}</p>}
         </div>
         {activeCustomer && isNewAddress && (
           <Switch checked={isSaveToCustomer} onChange={setIsSaveToCustomer} label={t('Simpan ke data {0}', activeCustomer.name)} />

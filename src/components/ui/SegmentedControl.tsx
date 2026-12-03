@@ -28,7 +28,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
             role="radio"
             aria-checked={isActive}
             onClick={() => onChange(opt.value)}
-            className={`${isFullWidth ? 'min-w-0 flex-1 truncate' : 'flex-none whitespace-nowrap'} rounded-md px-3.5 text-[14px] font-semibold transition-[background-color,color,box-shadow] duration-150 disabled:cursor-default disabled:opacity-60 ${
+            className={`${isFullWidth ? 'min-w-0 flex-1 truncate' : 'flex-none whitespace-nowrap'} rounded-md px-3.5 text-body-sm font-semibold transition-[background-color,color,box-shadow] duration-150 disabled:cursor-default disabled:opacity-60 ${
               isActive ? 'bg-surface text-ink shadow-xs ring-1 ring-line' : 'text-muted hover:text-ink'
             }`}
           >

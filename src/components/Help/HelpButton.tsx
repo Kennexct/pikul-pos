@@ -15,7 +15,7 @@ export function HelpButton({ topic: topicId }: { topic: HelpTopicId }) {
   return (
     <>
       <button type="button" aria-label={t('Bantuan untuk halaman ini')} title={t('Bantuan')} onClick={() => setIsOpen(true)} className={`${btnIcon} border-transparent! bg-transparent! text-muted`}>
-        <CircleHelp aria-hidden size={21} />
+        <CircleHelp aria-hidden size={20} />
       </button>
       {isOpen && (
         <Sheet
@@ -24,7 +24,7 @@ export function HelpButton({ topic: topicId }: { topic: HelpTopicId }) {
           isOpen
           onClose={() => setIsOpen(false)}
           footer={
-            <Link to={ROUTES.help} onClick={() => setIsOpen(false)} className={`${btnGhost} w-full text-[14px]`}>
+            <Link to={ROUTES.help} onClick={() => setIsOpen(false)} className={`${btnGhost} w-full text-body-sm`}>
               {t('Lihat semua topik bantuan')}
             </Link>
           }

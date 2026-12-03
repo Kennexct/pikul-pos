@@ -44,7 +44,7 @@ export function OptionSheet({ product, groups, mode, today, onClose, onConfirm }
     setSelection((prev) => ({ ...prev, [group.id]: toggleOption(group, prev[group.id] ?? [], optionId) }));
 
   const badge = (isRequired: boolean) => (
-    <span className={`rounded-md px-1.5 py-0.5 text-[12px] font-medium ${isRequired ? 'bg-subtle text-ink-soft' : 'text-muted'}`}>
+    <span className={`rounded-md px-1.5 py-0.5 text-caption font-medium ${isRequired ? 'bg-subtle text-ink-soft' : 'text-muted'}`}>
       {isRequired ? t('Wajib') : t('Opsional')}
     </span>
   );
@@ -71,7 +71,7 @@ export function OptionSheet({ product, groups, mode, today, onClose, onConfirm }
         {variants.length > 0 && (
           <fieldset>
             <legend className="mb-2.5 flex w-full items-center gap-2">
-              <span className="text-[15px] font-semibold">{t('Varian')}</span>
+              <span className="text-body font-semibold">{t('Varian')}</span>
               {badge(true)}
             </legend>
             <div role="radiogroup" aria-label={t('Varian')} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -93,9 +93,9 @@ export function OptionSheet({ product, groups, mode, today, onClose, onConfirm }
                       {v.name}
                     </span>
                     {isSoldOut ? (
-                      <span className="text-[12px] font-semibold opacity-80">{t('Habis')}</span>
+                      <span className="text-caption font-semibold opacity-80">{t('Habis')}</span>
                     ) : (
-                      <PromoPrice {...salePrice(product, v, mode, today)} suffix={perUnit(product.unit)} className="text-[12px] font-semibold" />
+                      <PromoPrice {...salePrice(product, v, mode, today)} suffix={perUnit(product.unit)} className="text-caption font-semibold" />
                     )}
                   </button>
                 );
@@ -106,9 +106,9 @@ export function OptionSheet({ product, groups, mode, today, onClose, onConfirm }
         {groups.map((group) => (
           <fieldset key={group.id}>
             <legend className="mb-2.5 flex w-full items-center gap-2">
-              <span className="text-[15px] font-semibold">{group.name}</span>
+              <span className="text-body font-semibold">{group.name}</span>
               {badge(group.isRequired)}
-              {group.selectType === 'multi' && <span className="text-[13px] text-muted">{t('maks')} {group.max}</span>}
+              {group.selectType === 'multi' && <span className="text-meta text-muted">{t('maks')} {group.max}</span>}
             </legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {group.options.map((option) => {
@@ -119,7 +119,7 @@ export function OptionSheet({ product, groups, mode, today, onClose, onConfirm }
                       {isSelected && <Check aria-hidden size={16} className="shrink-0" />}
                       {option.name}
                     </span>
-                    {option.priceDelta !== 0 && <span className="num text-[12px] font-semibold opacity-80">{priceDelta(option.priceDelta)}</span>}
+                    {option.priceDelta !== 0 && <span className="num text-caption font-semibold opacity-80">{priceDelta(option.priceDelta)}</span>}
                   </button>
                 );
               })}

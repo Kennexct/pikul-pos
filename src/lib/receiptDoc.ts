@@ -1,10 +1,11 @@
 import { REFUND_REASON_LABEL } from '../constants';
-import { DATE_LOCALE, lang, t } from '../i18n';
+import { lang, t } from '../i18n';
 import type { Order, Refund, Store } from '../types';
 import { formatRupiah } from './money';
 import { formatQuantity } from './quantity';
 import { totalRefunded } from './refunds';
 import { discountRows, itemDeductions, normalLineGross, normalUnitPrice, savedAmount } from './receiptParts';
+import { fmtDateTime } from './dates';
 
 /**
  * The receipt as rows of formatted text (ADR-028). One source for the PNG drawn on the device and for the copy
@@ -35,13 +36,13 @@ const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1
 const plain = (s: string, max: number) => clip(s.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim(), max);
 
 export function buildReceiptDoc(order: Order, store: Store, cashierName: string, refunds: readonly Refund[] = []): ReceiptDoc {
-  const dateTime = new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: 'medium', timeStyle: 'short', timeZone: store.timezone || undefined });
+  const tz = store.timezone || undefined;
   const lines: ReceiptLine[] = [];
   const add = (k: ReceiptLineKind, l: string, r?: string) => lines.push(r === undefined ? { k, l: plain(l, 200) } : { k, l: plain(l, 200), r: plain(r, 120) });
   const { totals } = order;
 
   add('meta', t('No'), order.receiptNo);
-  add('meta', t('Waktu'), dateTime.format(new Date(order.paidAt ?? order.openedAt)));
+  add('meta', t('Waktu'), fmtDateTime(order.paidAt ?? order.openedAt, tz));
   add('meta', t('Kasir::orang'), cashierName);
   add('meta', t('Mode'), order.salesModeNameSnapshot);
   if (order.label) add('meta', t('Pesanan::label'), order.label);
@@ -75,7 +76,7 @@ export function buildReceiptDoc(order: Order, store: Store, cashierName: string,
   if (refunds.length > 0) add('rule', '');
   for (const r of refunds) {
     add('alert', r.kind === 'void' ? t('VOID') : t('REFUND'), `-${formatRupiah(r.amount)}`);
-    add('note', `${dateTime.format(new Date(r.createdAt))} · ${REFUND_REASON_LABEL[r.reasonCode]}${r.reasonNote ? ` — ${r.reasonNote}` : ''}`);
+    add('note', `${fmtDateTime(r.createdAt, tz)} · ${REFUND_REASON_LABEL[r.reasonCode]}${r.reasonNote ? ` — ${r.reasonNote}` : ''}`);
   }
 
   return {

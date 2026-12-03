@@ -57,13 +57,13 @@ export function CloseDaySheet({ storeId, actorId, businessDate, shiftNo = null, 
     >
       <div className="flex flex-col gap-5">
         <div className="flex items-baseline justify-between gap-3 rounded-lg bg-subtle px-3.5 py-3">
-          <span className="text-[14px] text-ink-soft">{t('Uang di laci seharusnya')}</span>
-          <span className="num text-[18px] font-semibold">{formatRupiah(drawer.expectedCash)}</span>
+          <span className="text-body-sm text-ink-soft">{t('Uang di laci seharusnya')}</span>
+          <span className="num text-lead font-semibold">{formatRupiah(drawer.expectedCash)}</span>
         </div>
         <div>
           <label htmlFor="counted-cash" className={labelBase}>{t('Uang yang dihitung di laci')}</label>
           <RupiahInput id="counted-cash" value={counted} onChange={setCounted} autoFocus size="lg" />
-          <p aria-live="polite" className={`num mt-2 text-[14px] font-semibold ${difference === null ? 'text-muted' : difference === 0 ? 'text-brand-700' : difference < 0 ? 'text-danger-700' : 'text-warn-700'}`}>
+          <p aria-live="polite" className={`num mt-2 text-body-sm font-semibold ${difference === null ? 'text-muted' : difference === 0 ? 'text-brand-700' : difference < 0 ? 'text-danger-700' : 'text-warn-700'}`}>
             {difference === null ? t('Hitung uang tunai di laci, lalu ketik jumlahnya.') : difference === 0 ? t('Pas, tidak ada selisih.') : t('Selisih: {0}', describeDifference(difference))}
           </p>
         </div>
@@ -80,7 +80,7 @@ export function CloseDaySheet({ storeId, actorId, businessDate, shiftNo = null, 
           />
         )}
         {drawer.openOrderCount > 0 && (
-          <p className="rounded-lg border border-warn-200 bg-warn-50 px-3.5 py-2.5 text-[13px] text-warn-700">
+          <p className="rounded-lg border border-warn-200 bg-warn-50 px-3.5 py-2.5 text-meta text-warn-700">
             {drawer.openOrderCount} {t('pesanan belum dibayar (')}{formatRupiah(drawer.openOrderAmount)}{t('). Pesanan itu tetap tersimpan dan dihitung saat dibayar.')}
           </p>
         )}

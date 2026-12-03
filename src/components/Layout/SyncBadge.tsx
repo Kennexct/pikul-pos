@@ -36,13 +36,13 @@ export function SyncBadge({ variant = 'stacked' }: { variant?: 'stacked' | 'inli
 
   if (variant === 'inline') {
     return (
-      <span role="status" title={hint} className={`inline-flex items-center gap-1.5 text-[13px] font-medium ${tone}`}>
+      <span role="status" title={hint} className={`inline-flex items-center gap-1.5 text-meta font-medium ${tone}`}>
         <Icon aria-hidden size={16} /> {label}
       </span>
     );
   }
   return (
-    <div role="status" title={hint} className={`flex flex-col items-center gap-1 text-[11px] font-semibold ${tone}`}>
+    <div role="status" title={hint} className={`flex flex-col items-center gap-1 text-caption font-semibold ${tone}`}>
       <Icon aria-hidden size={18} />
       {label}
     </div>

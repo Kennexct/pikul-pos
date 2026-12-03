@@ -2,7 +2,8 @@ import type { ClosingMethodTotal, DayClosing, Expense, Id, Order, Refund } from 
 import { formatRupiah } from './money';
 import { formatClockTime, shiftNoOf } from './shifts';
 import { isCountedSale, summarize } from './reports';
-import { DATE_LOCALE, t } from '../i18n';
+import { t } from '../i18n';
+import { fmtDayFull } from './dates';
 
 /**
  * Drawer maths for one business day (ADR-007). Used by the live Kas screen AND stored by "Tutup kasir",
@@ -102,9 +103,7 @@ export function isClosingStale(closing: DayClosing, live: Drawer): boolean {
 /** Plain-text closing summary for WhatsApp. Pure, so the wording is tested. */
 export function buildClosingText(input: { storeName: string; closing: DayClosing; closedByName: string; timeZone: string }): string {
   const { closing } = input;
-  const day = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
-    new Date(`${closing.businessDate}T00:00:00Z`),
-  );
+  const day = fmtDayFull(closing.businessDate);
   const time = formatClockTime(closing.closedAt, input.timeZone);
   const shift = shiftNoOf(closing);
   const minus = (amount: number) => (amount === 0 ? formatRupiah(0) : `-${formatRupiah(amount)}`);

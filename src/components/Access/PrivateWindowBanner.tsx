@@ -43,7 +43,7 @@ export function PrivateWindowBanner({ variant = 'strip' }: { variant?: 'strip' |
       ? 'mb-4 w-full max-w-[440px] rounded-xl border border-warn-200 bg-warn-50 p-4'
       : 'border-b border-warn-200 bg-warn-50 px-4 py-2.5';
   return (
-    <div role="status" className={`flex items-start gap-3 text-[14px] text-warn-700 ${frame}`}>
+    <div role="status" className={`flex items-start gap-3 text-body-sm text-warn-700 ${frame}`}>
       <EyeOff aria-hidden size={18} className="mt-0.5 shrink-0" />
       <p className="min-w-0 flex-1">
         <span className="font-semibold">{t('Sepertinya ini jendela penyamaran.')}</span>{' '}

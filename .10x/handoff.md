@@ -1,3 +1,7 @@
+# Handoff — design consistency (2026-12-03)
+
+**Latest:** v0.30.0 on `claude/project-thread-5b5zt6` (ADR-038). Sizes: `text-caption|meta|body-sm|body|heading|title|lead|amount|page|amount-lg|display|display-lg|receipt` (`--text-*` in `index.css`); override a shared class size with `!`. Dates: `lib/dates.ts` only. Colours outside CSS: `lib/tokens.ts` (generated, run `node scripts/ds-map.mjs` after a token change). Text actions `btnLink`, sentence links `textLink`, confirms `ConfirmSheet`. `npm run ds:check` (CI) prints `Rule: file:line …` for breaks. e2e `v33.py` = screenshots of 16 screens for before/after; `v32.py` now ends by deleting the campaign. Next ADR: 039.
+
 # Handoff — campaign results (2026-12-01)
 
 **Latest:** v0.29.0 on `claude/project-thread-rfgetu` (ADR-035 revised). Receipt items: `lib/receiptParts.ts` `normalUnitPrice`, `normalLineGross`, `itemDeductions` (promo saving + item discount), `savedAmount(order)` counts promo savings. Settings lock: `pages/Settings/EditLock.tsx` + `SettingsSection action`; e2e must press "Ubah <section>" before typing. Receipt action tiles: `btnTile` in `ReceiptShareActions`. Product form: `Sheet isLarge`. Next ADR: 038.

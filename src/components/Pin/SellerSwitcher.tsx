@@ -22,8 +22,8 @@ export function SellerSwitcher({ onDone }: { onDone: () => void }) {
   if (selected) {
     return (
       <div className="flex flex-col items-center gap-1">
-        <p className="text-[15px] font-semibold">{selected.displayName}</p>
-        <p className="mb-2 text-[13px] text-muted">{ROLE_LABEL[selected.role]}</p>
+        <p className="text-body font-semibold">{selected.displayName}</p>
+        <p className="mb-2 text-meta text-muted">{ROLE_LABEL[selected.role]}</p>
         <PinPad
           label={t('PIN {0}', selected.displayName)}
           verify={(pin) => verifyMemberPin(selected.id, pin)}
@@ -32,7 +32,7 @@ export function SellerSwitcher({ onDone }: { onDone: () => void }) {
             onDone();
           }}
         />
-        <button type="button" onClick={() => setSelected(null)} className={`${btnGhost} text-[14px]`}>
+        <button type="button" onClick={() => setSelected(null)} className={`${btnGhost} text-body-sm`}>
           <ArrowLeft aria-hidden size={16} /> {t('Pilih nama lain')}
         </button>
       </div>
@@ -44,10 +44,10 @@ export function SellerSwitcher({ onDone }: { onDone: () => void }) {
       {members?.map((member) => (
         <li key={member.id}>
           <button type="button" onClick={() => setSelected(member)} className="flex min-h-16 w-full items-center gap-3 px-4 text-left hover:bg-subtle">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-white">{initialsOf(member.displayName)}</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-meta font-semibold text-white">{initialsOf(member.displayName)}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-semibold">{member.displayName}</span>
-              <span className="block text-[13px] text-muted">
+              <span className="block truncate text-body font-semibold">{member.displayName}</span>
+              <span className="block text-meta text-muted">
                 {ROLE_LABEL[member.role]}
                 {member.id === activeId ? t(' · sedang berjualan') : ''}
               </span>

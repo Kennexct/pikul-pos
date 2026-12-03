@@ -54,8 +54,8 @@ export function CampaignResults({ campaign, onBack, onEdit, onError }: Props) {
       </button>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[17px] font-semibold text-ink">{campaign.name}</h2>
-          <p className="text-[14px] text-muted">{s ? t('{0} – {1}, waktu Indonesia Barat.', fmtDayLong(s.span.from), fmtDayLong(s.span.to)) : t('Hasil kampanye')}</p>
+          <h2 className="text-title font-semibold text-ink">{campaign.name}</h2>
+          <p className="text-body-sm text-muted">{s ? t('{0} – {1}, waktu Indonesia Barat.', fmtDayLong(s.span.from), fmtDayLong(s.span.to)) : t('Hasil kampanye')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={btnSecondary} onClick={onEdit}>
@@ -87,7 +87,7 @@ function Results({ s }: { s: CampaignStats }) {
         <StatTile label={t('Dibayar dengan harga promo')} value={f ? num(f.paidCount) : '–'} hint={f ? t('{0} mulai bayar', num(f.started)) : t('Kampanye tanpa harga promo')} />
         <StatTile label={t('Pendapatan')} value={f ? rp(f.revenue) : '–'} />
       </div>
-      {tt.impressions === 0 && <p className="text-[14px] text-muted">{t('Belum ada data. Hasil muncul setelah pop-up tampil di halaman depan atau aplikasi.')}</p>}
+      {tt.impressions === 0 && <p className="text-body-sm text-muted">{t('Belum ada data. Hasil muncul setelah pop-up tampil di halaman depan atau aplikasi.')}</p>}
       <div className="grid gap-3 md:grid-cols-2">
         <BarChartCard
           title={t('Tayangan per hari')}
@@ -114,9 +114,9 @@ function Results({ s }: { s: CampaignStats }) {
       </div>
       <Section title={t('Per tempat tampil')}>
         <div className="scroll-x">
-          <table className="w-full min-w-[420px] text-[14px]">
+          <table className="w-full min-w-[420px] text-body-sm">
             <thead>
-              <tr className="border-b border-line text-left text-[13px] text-muted">
+              <tr className="border-b border-line text-left text-meta text-muted">
                 <th className="py-2 pr-2 font-medium">{t('Tempat')}</th>
                 <th className="py-2 pr-2 text-right font-medium">{t('Tayangan')}</th>
                 <th className="py-2 pr-2 text-right font-medium">{t('Jangkauan')}</th>
@@ -150,7 +150,7 @@ function Funnel({ steps }: { steps: { label: string; value: number }[] }) {
         const prev = i > 0 ? steps[i - 1]?.value ?? 0 : 0;
         return (
           <li key={st.label}>
-            <div className="mb-1 flex items-baseline justify-between gap-2 text-[14px]">
+            <div className="mb-1 flex items-baseline justify-between gap-2 text-body-sm">
               <span className="text-ink">{st.label}</span>
               <span className="num font-semibold text-ink">
                 {num(st.value)}

@@ -81,12 +81,12 @@ export function CustomerPicker({ storeId, selectedId, onSelect, onClose }: Custo
     >
       <SearchInput value={query} onChange={setQuery} placeholder={t('Cari nama atau nomor HP…')} label={t('Cari pelanggan')} />
       {selectedId && (
-        <button type="button" onClick={() => onSelect(null)} className={`${btnGhost} mt-2 text-[14px] text-danger-700!`}>
+        <button type="button" onClick={() => onSelect(null)} className={`${btnGhost} mt-2 text-body-sm text-danger-700!`}>
           <UserRoundX aria-hidden size={16} /> {t('Lepas pelanggan dari pesanan')}
         </button>
       )}
       {results.length === 0 ? (
-        <p className="py-8 text-center text-[14px] text-muted">
+        <p className="py-8 text-center text-body-sm text-muted">
           {customers && customers.length === 0 ? t('Belum ada pelanggan tersimpan.') : t('Tidak ditemukan.')}
         </p>
       ) : (
@@ -95,8 +95,8 @@ export function CustomerPicker({ storeId, selectedId, onSelect, onClose }: Custo
             <li key={customer.id}>
               <button type="button" onClick={() => onSelect(customer)} className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left hover:bg-subtle">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-semibold">{customer.name}</span>
-                  <span className="num block truncate text-[13px] text-muted">{customer.phone ? formatPhone(customer.phone) : t('Tanpa nomor HP')}</span>
+                  <span className="block truncate text-body font-semibold">{customer.name}</span>
+                  <span className="num block truncate text-meta text-muted">{customer.phone ? formatPhone(customer.phone) : t('Tanpa nomor HP')}</span>
                 </span>
                 {customer.id === selectedId && <Check aria-label={t('terpilih')} size={18} className="text-brand-600" />}
               </button>

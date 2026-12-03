@@ -34,33 +34,33 @@ export function QrisDisplay({ method, storeName, amount, reference, onReferenceC
         <button type="button" aria-label={t('Kembali ke pembayaran')} onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-soft hover:bg-subtle">
           <ArrowLeft aria-hidden size={20} />
         </button>
-        <p className="flex-1 text-[15px] font-semibold">{t('Pembayaran QRIS')}</p>
+        <p className="flex-1 text-body font-semibold">{t('Pembayaran QRIS')}</p>
       </header>
 
       <div className="flex flex-1 flex-col items-center overflow-y-auto px-4 py-5">
         <div className="w-full max-w-sm overflow-hidden rounded-xl border border-line bg-surface shadow-pop">
           <div className="flex items-center justify-between border-b border-line px-5 py-3">
-            <span className="truncate text-[14px] font-semibold">{storeName}</span>
-            <span className="rounded bg-ink px-1.5 py-0.5 text-[11px] font-semibold tracking-[0.08em] text-white">{t('QRIS')}</span>
+            <span className="truncate text-body-sm font-semibold">{storeName}</span>
+            <span className="rounded-sm bg-ink px-1.5 py-0.5 text-caption font-semibold text-white">{t('QRIS')}</span>
           </div>
           <div className="px-5 pt-4 text-center">
-            <p className="text-[13px] font-medium text-muted">{t('Total yang harus dibayar')}</p>
-            <p className="num text-[36px] font-semibold leading-tight tracking-[-0.03em]">{formatRupiah(amount)}</p>
+            <p className="text-meta font-medium text-muted">{t('Total yang harus dibayar')}</p>
+            <p className="num text-display-lg font-semibold leading-tight tracking-[-0.03em]">{formatRupiah(amount)}</p>
           </div>
           <div className="p-5 pt-3">
             {method.qrisImageUrl ? (
               <img src={method.qrisImageUrl} alt={t('Kode QRIS {0}', storeName)} className="mx-auto aspect-square w-full max-w-[300px] object-contain" />
             ) : (
               <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong bg-subtle p-6 text-center">
-                <QrCode aria-hidden size={36} className="text-faint" />
-                <p className="text-[14px] font-semibold">{t('Gambar QRIS belum diunggah')}</p>
-                <p className="text-[13px] text-muted">{t('Minta pelanggan scan QRIS cetak Anda, atau unggah di Pengaturan → Metode Pembayaran.')}</p>
+                <QrCode aria-hidden size={28} className="text-faint" />
+                <p className="text-body-sm font-semibold">{t('Gambar QRIS belum diunggah')}</p>
+                <p className="text-meta text-muted">{t('Minta pelanggan scan QRIS cetak Anda, atau unggah di Pengaturan → Metode Pembayaran.')}</p>
               </div>
             )}
           </div>
         </div>
-        <p className="mt-3 flex items-center gap-1.5 text-[13px] text-muted">
-          <SunMedium aria-hidden size={15} /> {t('Naikkan kecerahan layar agar mudah dipindai')}
+        <p className="mt-3 flex items-center gap-1.5 text-meta text-muted">
+          <SunMedium aria-hidden size={16} /> {t('Naikkan kecerahan layar agar mudah dipindai')}
         </p>
       </div>
 
@@ -74,11 +74,11 @@ export function QrisDisplay({ method, storeName, amount, reference, onReferenceC
             className={inputBase}
           />
         )}
-        {error && <p role="alert" className="rounded-md bg-danger-50 px-3 py-2 text-[13px] text-danger-700">{error}</p>}
+        {error && <p role="alert" className="rounded-md bg-danger-50 px-3 py-2 text-meta text-danger-700">{error}</p>}
         <div className="grid grid-cols-[auto_1fr] gap-2">
           <button type="button" onClick={onClose} className={btnSecondary}>{t('Batal')}</button>
           <button type="button" disabled={isSubmitting} onClick={onPaid} className={btnPrimary}>
-            <CircleCheck aria-hidden size={19} /> {isSubmitting ? t('Menyimpan…') : t('Sudah dibayar')}
+            <CircleCheck aria-hidden size={20} /> {isSubmitting ? t('Menyimpan…') : t('Sudah dibayar')}
           </button>
         </div>
       </footer>

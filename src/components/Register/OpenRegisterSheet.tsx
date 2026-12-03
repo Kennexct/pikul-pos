@@ -73,7 +73,7 @@ export function OpenRegisterSheet(props: OpenRegisterSheetProps) {
     >
       <div className="flex flex-col gap-4">
         {isNewShift && lastClosing && (
-          <p className="flex gap-2 rounded-lg border border-line bg-subtle px-3 py-2.5 text-[13px] text-ink-soft">
+          <p className="flex gap-2 rounded-lg border border-line bg-subtle px-3 py-2.5 text-meta text-ink-soft">
             <History aria-hidden size={16} className="mt-0.5 shrink-0" />
             <span>
               <span className="font-semibold text-ink">{t('Shift {0} ditutup {1}', shiftNoOf(lastClosing), formatClockTime(lastClosing.closedAt, timeZone))}</span>
@@ -82,9 +82,9 @@ export function OpenRegisterSheet(props: OpenRegisterSheetProps) {
             </span>
           </p>
         )}
-        {isOpening && !isNewShift && <p className="text-[14px] text-ink-soft">{t('Hitung uang di laci sebelum penjualan pertama hari ini. Angka ini jadi dasar hitungan saat tutup kasir.')}</p>}
+        {isOpening && !isNewShift && <p className="text-body-sm text-ink-soft">{t('Hitung uang di laci sebelum penjualan pertama hari ini. Angka ini jadi dasar hitungan saat tutup kasir.')}</p>}
         {isYesterdayUnclosed && (
-          <p className="flex gap-2 rounded-lg border border-warn-200 bg-warn-50 px-3 py-2.5 text-[13px] text-warn-700">
+          <p className="flex gap-2 rounded-lg border border-warn-200 bg-warn-50 px-3 py-2.5 text-meta text-warn-700">
             <TriangleAlert aria-hidden size={16} className="mt-0.5 shrink-0" />
             <span>
               {t('Kasir kemarin belum ditutup.')}{' '}

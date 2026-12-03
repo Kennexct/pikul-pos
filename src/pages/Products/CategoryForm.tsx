@@ -59,7 +59,7 @@ export function CategoryForm({ category, storeId, productCount, onClose }: Categ
           </div>
         }
       >
-        <p className="text-[14px] text-ink-soft">
+        <p className="text-body-sm text-ink-soft">
           {productCount > 0 ? t('{0} produk di kategori ini pindah ke "Tanpa kategori". Produknya tidak dihapus.', productCount) : t('Kategori ini tidak berisi produk.')}
         </p>
       </Sheet>
