@@ -87,7 +87,7 @@ export function DailyTotals() {
     >
       <div className="flex gap-3">
         <BarChart3 aria-hidden size={22} className="mt-0.5 shrink-0 text-brand-600" />
-        <div className="space-y-2 text-[15px] leading-relaxed text-ink-soft">
+        <div className="space-y-2 text-body leading-relaxed text-ink-soft">
           <p>{t('Saat online, Pikul menerima ringkasan total penjualan harian toko Anda: jumlah transaksi, nilai penjualan, refund, jenis pembayaran, mode penjualan, dan jam ramai.')}</p>
           <p>{t('Data toko (menu, penjualan, pelanggan, staf) juga disinkronkan ke server Pikul supaya bisa dipakai di perangkat lain. Hanya akun Anda yang bisa membukanya. Ringkasan harian dipakai untuk layanan dan laporan Pikul.')}</p>
         </div>

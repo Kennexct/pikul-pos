@@ -1,14 +1,10 @@
 import { DATE_LOCALE, t } from '../i18n';
+import * as dates from '../lib/dates';
 import { formatRupiah } from '../lib/money';
 import type { AccountView, Payment } from './api';
 
-/** Display helpers for the business console. Times are shown in Asia/Jakarta (WIB). */
+/** Display helpers for the business console. Times are shown in Asia/Jakarta (WIB); formats come from lib/dates. */
 const TZ = 'Asia/Jakarta';
-const dateFmt = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'short', year: 'numeric', timeZone: TZ });
-const dateTimeFmt = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ });
-const monthFmt = new Intl.DateTimeFormat(DATE_LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const shortDayFmt = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const longDayFmt = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const numFmt = new Intl.NumberFormat(DATE_LOCALE);
 const pctFmt = new Intl.NumberFormat(DATE_LOCALE, { style: 'percent', maximumFractionDigits: 0 });
 
@@ -18,13 +14,13 @@ export const pct = (part: number, whole: number) => (whole > 0 ? pctFmt.format(p
 const pct1Fmt = new Intl.NumberFormat(DATE_LOCALE, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 /** One decimal, for click rates ("4,9%"). */
 export const pct1 = (part: number, whole: number) => (whole > 0 ? pct1Fmt.format(part / whole) : '–');
-export const fmtDate = (ms: number) => dateFmt.format(ms);
-export const fmtDateTime = (ms: number) => dateTimeFmt.format(ms);
+export const fmtDate = (ms: number) => dates.fmtDate(ms, TZ);
+export const fmtDateTime = (ms: number) => dates.fmtDateTime(ms, TZ);
 /** YYYY-MM-DD → "21 Nov". */
-export const fmtDay = (d: string) => shortDayFmt.format(Date.parse(`${d}T00:00:00Z`));
-export const fmtDayLong = (d: string) => longDayFmt.format(Date.parse(`${d}T00:00:00Z`));
+export const fmtDay = dates.fmtDay;
+export const fmtDayLong = dates.fmtDayLong;
 /** YYYY-MM → "November 2026". */
-export const fmtMonth = (m: string) => monthFmt.format(Date.parse(`${m}-01T00:00:00Z`));
+export const fmtMonth = dates.fmtMonth;
 
 export function ago(ms: number | null, now: number): string {
   if (ms === null) return t('Belum pernah');

@@ -18,7 +18,7 @@ export function SearchInput({ value, onChange, placeholder, label }: SearchInput
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
-        className="h-11 w-full rounded-lg border border-line bg-subtle pl-10 pr-10 text-[15px] text-ink outline-none transition-[background-color,box-shadow] focus:border-brand-600 focus:bg-surface focus:ring-[3px] focus:ring-brand-600/15 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-lg border border-line bg-subtle pl-10 pr-10 text-body text-ink outline-none transition-[background-color,box-shadow] focus:border-brand-600 focus:bg-surface focus:ring-[3px] focus:ring-brand-600/15 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button

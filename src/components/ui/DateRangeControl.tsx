@@ -28,15 +28,15 @@ export function DateRangeControl({ state, today }: DateRangeControlProps) {
       {preset === 'custom' && (
         <div className="flex flex-wrap items-end gap-2">
           <CalendarRange aria-hidden size={18} className="mb-3.5 text-muted" />
-          <label className="flex flex-col text-[13px] font-semibold text-ink-soft">
+          <label className="flex flex-col text-meta font-semibold text-ink-soft">
             {t('Dari')}
             <input type="date" value={customRange.from} max={today} onChange={(e) => setCustomRange({ ...customRange, from: e.target.value })} className={`${inputBase} num mt-1 h-11 w-[170px]`} />
           </label>
-          <label className="flex flex-col text-[13px] font-semibold text-ink-soft">
+          <label className="flex flex-col text-meta font-semibold text-ink-soft">
             {t('Sampai')}
             <input type="date" value={customRange.to} max={today} onChange={(e) => setCustomRange({ ...customRange, to: e.target.value })} className={`${inputBase} num mt-1 h-11 w-[170px]`} />
           </label>
-          {rangeError && <p role="alert" className="mb-3 text-[13px] text-danger-700">{rangeError}</p>}
+          {rangeError && <p role="alert" className="mb-3 text-meta text-danger-700">{rangeError}</p>}
         </div>
       )}
     </div>

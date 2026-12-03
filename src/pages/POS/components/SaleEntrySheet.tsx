@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { RupiahInput } from '../../../components/ui/RupiahInput';
 import { SegmentedControl } from '../../../components/ui/SegmentedControl';
 import { Sheet } from '../../../components/ui/Sheet';
-import { btnPrimary, chip, helperText, inputBase, labelBase } from '../../../components/ui/styles';
+import { btnPrimary, chip, helperText, inputBase, labelBase, textLink } from '../../../components/ui/styles';
 import { t } from '../../../i18n';
 import { formatRupiah } from '../../../lib/money';
 import { lineGross } from '../../../lib/pricing';
@@ -99,13 +99,13 @@ export function SaleEntrySheet({ name, unit, isPriceEditable, normalPrice, initi
                     placeholder="0"
                     value={quantityText}
                     onChange={(event) => setQuantityText(event.target.value)}
-                    className={`${inputBase} num h-14 pr-14 text-right text-[22px] font-semibold`}
+                    className={`${inputBase} num h-14 pr-14 text-right text-page font-semibold`}
                   />
-                  <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[15px] font-semibold text-muted">{info.symbol}</span>
+                  <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-body font-semibold text-muted">{info.symbol}</span>
                 </div>
                 <div className="mt-2 flex gap-2">
                   {info.quick.map((value) => (
-                    <button key={value} type="button" onClick={() => setQuantityText(formatQuantity(value, undefined))} className={`${chip(parseQuantity(quantityText) === value)} num h-11 flex-1 text-[14px]`}>
+                    <button key={value} type="button" onClick={() => setQuantityText(formatQuantity(value, undefined))} className={`${chip(parseQuantity(quantityText) === value)} num h-11 flex-1 text-body-sm`}>
                       {formatQuantity(value, unit)}
                     </button>
                   ))}
@@ -117,7 +117,7 @@ export function SaleEntrySheet({ name, unit, isPriceEditable, normalPrice, initi
                 <RupiahInput id="entry-amount" value={amount} onChange={setAmount} autoFocus size="lg" />
                 <div className="mt-2 flex gap-2">
                   {QUICK_AMOUNTS.map((value) => (
-                    <button key={value} type="button" onClick={() => setAmount(value)} className={`${chip(amount === value)} num h-11 flex-1 text-[14px]`}>
+                    <button key={value} type="button" onClick={() => setAmount(value)} className={`${chip(amount === value)} num h-11 flex-1 text-body-sm`}>
                       {formatRupiah(value)}
                     </button>
                   ))}
@@ -127,14 +127,14 @@ export function SaleEntrySheet({ name, unit, isPriceEditable, normalPrice, initi
                   aria-live="polite"
                   className={`mt-3 flex min-h-[72px] items-center gap-3 rounded-xl px-4 py-3 ${qty !== null ? 'border-2 border-brand-600 bg-brand-50' : 'border border-dashed border-line-strong bg-subtle'}`}
                 >
-                  <Scale aria-hidden size={26} className={`shrink-0 ${qty !== null ? 'text-brand-700' : 'text-muted'}`} />
+                  <Scale aria-hidden size={28} className={`shrink-0 ${qty !== null ? 'text-brand-700' : 'text-muted'}`} />
                   {qty !== null ? (
                     <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                      <span className="text-[14px] font-semibold text-brand-800">{t('Timbang sebanyak')}</span>
-                      <span className="num text-[28px] font-semibold leading-none text-brand-800">{formatQuantity(qty, unit)}</span>
+                      <span className="text-body-sm font-semibold text-brand-800">{t('Timbang sebanyak')}</span>
+                      <span className="num text-display font-semibold leading-none text-brand-800">{formatQuantity(qty, unit)}</span>
                     </p>
                   ) : (
-                    <p className="text-[14px] text-muted">{t('Isi nominal untuk melihat beratnya.')}</p>
+                    <p className="text-body-sm text-muted">{t('Isi nominal untuk melihat beratnya.')}</p>
                   )}
                 </div>
               </div>
@@ -148,7 +148,7 @@ export function SaleEntrySheet({ name, unit, isPriceEditable, normalPrice, initi
             <RupiahInput id="entry-price" value={price} onChange={setPrice} autoFocus={!measured} size={measured ? 'md' : 'lg'} />
             <p className={helperText}>
               {isPriceChanged ? (
-                <button type="button" onClick={() => setPrice(normalPrice)} className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+                <button type="button" onClick={() => setPrice(normalPrice)} className={textLink}>
                   {t('Kembalikan ke harga normal')}
                 </button>
               ) : (

@@ -40,11 +40,11 @@ export function ReceiptSheet({ order, store, cashierName, onClose }: ReceiptShee
         <div data-tour="receipt" className="mb-4 flex items-center gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3">
           <CircleCheck aria-hidden size={28} className="shrink-0 text-brand-600" />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium text-brand-800">
+            <p className="text-meta font-medium text-brand-800">
               {t('Lunas ·')} {payment?.methodNameSnapshot} · {formatRupiah(order.totals.grandTotal)}
             </p>
             {payment?.methodType === 'cash' && (
-              <p className="num text-[22px] font-semibold tracking-[-0.02em] text-brand-900">{t('Kembalian')} {formatRupiah(change)}</p>
+              <p className="num text-page font-semibold tracking-[-0.02em] text-brand-900">{t('Kembalian')} {formatRupiah(change)}</p>
             )}
           </div>
         </div>

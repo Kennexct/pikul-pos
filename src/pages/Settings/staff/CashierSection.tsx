@@ -73,7 +73,7 @@ export function CashierSection({ storeId }: { storeId: Id }) {
   return (
     <SettingsSection title={t('Kasir::orang')} description={t('Setiap kasir punya PIN sendiri, sehingga penjualan tercatat atas namanya.')}>
       {!hasOwnerPin ? (
-        <p className="text-[14px] text-muted">{t('Atur PIN pemilik dulu untuk menambah kasir.')}</p>
+        <p className="text-body-sm text-muted">{t('Atur PIN pemilik dulu untuk menambah kasir.')}</p>
       ) : (
         <div className="flex flex-col gap-4">
           {cashiers.length === 0 ? (
@@ -82,12 +82,12 @@ export function CashierSection({ storeId }: { storeId: Id }) {
             <ul className="divide-y divide-line rounded-lg border border-line">
               {cashiers.map((member) => (
                 <li key={member.id} className="flex flex-wrap items-center gap-3 px-3.5 py-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-white">{initialsOf(member.displayName)}</span>
-                  <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{member.displayName}</span>
-                  <button type="button" onClick={() => setDialog({ kind: 'reset', member })} className={`${btnGhost} text-[14px]`}>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-caption font-semibold text-white">{initialsOf(member.displayName)}</span>
+                  <span className="min-w-0 flex-1 truncate text-body font-semibold">{member.displayName}</span>
+                  <button type="button" onClick={() => setDialog({ kind: 'reset', member })} className={`${btnGhost} text-body-sm`}>
                     <KeyRound aria-hidden size={16} /> {t('Reset PIN')}
                   </button>
-                  <button type="button" aria-label={t('Nonaktifkan {0}', member.displayName)} onClick={() => setDialog({ kind: 'deactivate', member })} className={`${btnGhost} text-[14px] text-danger-700!`}>
+                  <button type="button" aria-label={t('Nonaktifkan {0}', member.displayName)} onClick={() => setDialog({ kind: 'deactivate', member })} className={`${btnGhost} text-body-sm text-danger-700!`}>
                     <UserMinus aria-hidden size={16} /> {t('Nonaktifkan')}
                   </button>
                 </li>
@@ -96,7 +96,7 @@ export function CashierSection({ storeId }: { storeId: Id }) {
           )}
 
           <fieldset className={`${fieldGrid} items-end rounded-lg border border-dashed border-line-strong p-4`}>
-            <legend className="px-1 text-[13px] font-semibold text-ink-soft">{t('Tambah kasir')}</legend>
+            <legend className="px-1 text-meta font-semibold text-ink-soft">{t('Tambah kasir')}</legend>
             <div>
               <label htmlFor="cashier-name" className={labelBase}>{t('Nama')}</label>
               <input id="cashier-name" value={name} maxLength={MEMBER_NAME_MAX} placeholder={t('Contoh: Dika')} onChange={(e) => setName(e.target.value)} className={inputBase} />
@@ -143,7 +143,7 @@ export function CashierSection({ storeId }: { storeId: Id }) {
             </div>
           }
         >
-          <p className="text-[14px] text-ink-soft">{t('Kasir ini tidak bisa masuk lagi. Namanya tetap tampil di riwayat dan laporan penjualan yang sudah ada.')}</p>
+          <p className="text-body-sm text-ink-soft">{t('Kasir ini tidak bisa masuk lagi. Namanya tetap tampil di riwayat dan laporan penjualan yang sudah ada.')}</p>
         </Sheet>
       )}
     </SettingsSection>

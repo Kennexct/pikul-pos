@@ -1,7 +1,8 @@
 import type { Customer, Id, Order } from '../types';
 import { formatRupiah } from './money';
 import { isCountedSale } from './reports';
-import { DATE_LOCALE, t } from '../i18n';
+import { t } from '../i18n';
+import { fmtDate } from './dates';
 
 /** Customer helpers (ADR-005). Phones are stored canonically as `+628…`. */
 const CANONICAL_PHONE = /^\+628\d{7,12}$/;
@@ -88,8 +89,7 @@ export function customerStats(orders: readonly Order[]): Map<Id, CustomerStats> 
 /** WhatsApp text reminding a customer of their unpaid orders. Pure, so the wording is tested. */
 export function buildDebtReminder(input: { storeName: string; customerName: string; orders: readonly Order[]; timeZone: string }): string {
   const open = input.orders.filter((o) => o.status === 'open').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const format = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'short', year: 'numeric', timeZone: input.timeZone });
-  const lines = open.map((o) => `- ${format.format(new Date(o.createdAt))}${o.label ? ` · ${o.label}` : ''} · ${formatRupiah(o.totals.grandTotal)}`);
+  const lines = open.map((o) => `- ${fmtDate(o.createdAt, input.timeZone)}${o.label ? ` · ${o.label}` : ''} · ${formatRupiah(o.totals.grandTotal)}`);
   const total = open.reduce((sum, o) => sum + o.totals.grandTotal, 0);
   return [
     t('Halo {0}, ini dari {1}.', input.customerName, input.storeName),

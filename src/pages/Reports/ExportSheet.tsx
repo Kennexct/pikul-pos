@@ -83,7 +83,7 @@ export function ExportSheet({ storeName, report, ctx, onClose }: ExportSheetProp
             <Icon aria-hidden size={22} className="shrink-0" />
             <span>
               <span className="block font-semibold">{label}</span>
-              <span className="block text-[13px] font-normal opacity-80">{hint}</span>
+              <span className="block text-meta font-normal opacity-80">{hint}</span>
             </span>
           </button>
         ))}
@@ -96,7 +96,7 @@ export function ExportSheet({ storeName, report, ctx, onClose }: ExportSheetProp
         </div>
       )}
 
-      <p className="mt-4 text-[13px] text-muted">
+      <p className="mt-4 text-meta text-muted">
         {t('Berisi')} {report.summary.transactions} {t('transaksi dari perangkat ini. Refund dihitung pada tanggal refund dilakukan.')}
       </p>
     </Sheet>

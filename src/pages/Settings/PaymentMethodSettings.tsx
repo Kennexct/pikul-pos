@@ -40,11 +40,11 @@ export function PaymentMethodSettings({ storeId, methods }: { storeId: Id; metho
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <p className="min-w-0 flex-1 text-[14px] text-muted">
+        <p className="min-w-0 flex-1 text-body-sm text-muted">
           {isFull ? t('Sudah {0} metode (batas maksimal).', MAX_PAYMENT_METHODS) : t('Urutan di sini sama dengan urutan di layar pembayaran.')}
         </p>
-        <button type="button" data-tour="add-method" disabled={isFull} onClick={() => setIsAdding(true)} className={`${btnSecondary} h-11 shrink-0 text-[14px]`}>
-          <Plus aria-hidden size={17} /> {t('Tambah metode')}
+        <button type="button" data-tour="add-method" disabled={isFull} onClick={() => setIsAdding(true)} className={`${btnSecondary} h-11 shrink-0 text-body-sm`}>
+          <Plus aria-hidden size={18} /> {t('Tambah metode')}
         </button>
       </div>
       {methods.map((method) => (
@@ -140,15 +140,15 @@ function PaymentMethodCard({ method, isLastActive, onManage }: { method: Payment
                   <img src={method.qrisImageUrl} alt={t('QRIS statis')} className="h-28 w-28 rounded-lg border border-line bg-surface object-contain p-1" />
                 ) : (
                   <div className="flex h-28 w-28 items-center justify-center rounded-lg border border-dashed border-line-strong bg-subtle text-faint">
-                    <QrCode aria-hidden size={32} />
+                    <QrCode aria-hidden size={28} />
                   </div>
                 )}
                 <div className="flex flex-col gap-1.5">
                   <input ref={fileInput} type="file" accept="image/*" hidden onChange={(e) => void handleQris(e.target.files?.[0])} />
-                  <button type="button" data-tour="qris-upload" onClick={() => fileInput.current?.click()} className={`${btnSecondary} h-11 text-[14px]`}>
-                    <Upload aria-hidden size={17} /> {method.qrisImageUrl ? t('Ganti gambar') : t('Unggah QRIS')}
+                  <button type="button" data-tour="qris-upload" onClick={() => fileInput.current?.click()} className={`${btnSecondary} h-11 text-body-sm`}>
+                    <Upload aria-hidden size={18} /> {method.qrisImageUrl ? t('Ganti gambar') : t('Unggah QRIS')}
                   </button>
-                  <p className="max-w-[220px] text-[12px] text-muted">{t('Screenshot QRIS dari bank atau aplikasi merchant Anda.')}</p>
+                  <p className="max-w-[220px] text-caption text-muted">{t('Screenshot QRIS dari bank atau aplikasi merchant Anda.')}</p>
                 </div>
               </div>
             </div>

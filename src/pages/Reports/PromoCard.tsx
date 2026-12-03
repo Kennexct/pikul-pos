@@ -11,28 +11,28 @@ export function PromoCard({ summary, promos }: { summary: ReportSummary; promos:
   const saving = promos.reduce((sum, p) => sum + p.saving, 0);
   return (
     <section className={`${card} p-4 md:p-5`}>
-      <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{t('Promo & diskon')}</h2>
-      <p className="mb-3 text-[13px] text-muted">{t('Harga promo sudah termasuk di penjualan; diskon dikurangkan dari penjualan.')}</p>
-      <dl className="mb-3 grid grid-cols-3 gap-2 text-[13px]">
+      <h2 className="text-body font-semibold tracking-[-0.01em]">{t('Promo & diskon')}</h2>
+      <p className="mb-3 text-meta text-muted">{t('Harga promo sudah termasuk di penjualan; diskon dikurangkan dari penjualan.')}</p>
+      <dl className="mb-3 grid grid-cols-3 gap-2 text-meta">
         <div className="rounded-md bg-subtle p-2.5">
           <dt className="text-muted">{t('Diskon item')}</dt>
-          <dd className="num text-[15px] font-semibold">{formatRupiah(summary.itemDiscounts)}</dd>
+          <dd className="num text-body font-semibold">{formatRupiah(summary.itemDiscounts)}</dd>
         </div>
         <div className="rounded-md bg-subtle p-2.5">
           <dt className="text-muted">{t('Diskon pesanan')}</dt>
-          <dd className="num text-[15px] font-semibold">{formatRupiah(summary.orderDiscounts)}</dd>
+          <dd className="num text-body font-semibold">{formatRupiah(summary.orderDiscounts)}</dd>
         </div>
         <div className="rounded-md bg-subtle p-2.5">
           <dt className="text-muted">{t('Hemat promo')}</dt>
-          <dd className="num text-[15px] font-semibold text-danger-700">{formatRupiah(saving)}</dd>
+          <dd className="num text-body font-semibold text-danger-700">{formatRupiah(saving)}</dd>
         </div>
       </dl>
       {promos.length === 0 ? (
-        <p className="text-[14px] text-muted">{t('Belum ada menu terjual dengan harga promo.')}</p>
+        <p className="text-body-sm text-muted">{t('Belum ada menu terjual dengan harga promo.')}</p>
       ) : (
-        <table className="w-full text-[14px]">
+        <table className="w-full text-body-sm">
           <thead>
-            <tr className="text-left text-[13px] text-muted">
+            <tr className="text-left text-meta text-muted">
               <th className="pb-1.5 font-medium">{t('Menu promo')}</th>
               <th className="pb-1.5 text-right font-medium">{t('Qty')}</th>
               <th className="pb-1.5 text-right font-medium">{t('Pendapatan')}</th>

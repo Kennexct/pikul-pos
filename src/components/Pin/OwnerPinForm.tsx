@@ -26,7 +26,7 @@ export function OwnerPinForm({ onVerified }: { onVerified: () => void }) {
     return (
       <div className="flex flex-col items-center gap-2">
         <PinPad label={t('PIN pemilik')} verify={(pin) => verifyMemberPin(ownerId, pin)} onSuccess={onVerified} />
-        <button type="button" onClick={() => setStep('recovery')} className={`${btnGhost} text-[14px] text-brand-700!`}>
+        <button type="button" onClick={() => setStep('recovery')} className={`${btnGhost} text-body-sm text-brand-700!`}>
           {t('Lupa PIN?')}
         </button>
       </div>
@@ -60,7 +60,7 @@ export function OwnerPinForm({ onVerified }: { onVerified: () => void }) {
       <button type="button" disabled={isBusy || code.trim() === '' || !isValidPin(newPin)} onClick={() => void recover()} className={btnPrimary}>
         {isBusy ? t('Memeriksa…') : t('Atur ulang PIN')}
       </button>
-      <button type="button" onClick={() => setStep('pin')} className={`${btnGhost} text-[14px]`}>
+      <button type="button" onClick={() => setStep('pin')} className={`${btnGhost} text-body-sm`}>
         {t('Kembali ke PIN')}
       </button>
     </div>

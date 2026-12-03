@@ -1,5 +1,6 @@
 import type { BusinessDate } from '../types';
-import { DATE_LOCALE, t } from '../i18n';
+import { t } from '../i18n';
+import { fmtDay, fmtDayFull } from './dates';
 
 const DAY_MS = 86_400_000;
 
@@ -60,14 +61,12 @@ export function datesInRange(range: DateRange): BusinessDate[] {
   return Array.from({ length: Math.max(0, span + 1) }, (_, i) => addDays(range.to, -i));
 }
 
-const longDate = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const shortDate = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 export function formatBusinessDate(date: BusinessDate): string {
-  return longDate.format(new Date(toUtc(date)));
+  return fmtDayFull(date);
 }
 
 export function formatRange(range: DateRange): string {
   if (range.from === range.to) return formatBusinessDate(range.from);
-  return `${shortDate.format(new Date(toUtc(range.from)))} – ${shortDate.format(new Date(toUtc(range.to)))} ${range.to.slice(0, 4)}`;
+  return `${fmtDay(range.from)} – ${fmtDay(range.to)} ${range.to.slice(0, 4)}`;
 }

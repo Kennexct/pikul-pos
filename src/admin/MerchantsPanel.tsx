@@ -83,8 +83,8 @@ export function MerchantsPanel({ openId, onOpenChange, onError }: Props) {
                 }}
                 className={`${card} px-3 py-2.5 text-left transition-colors ${active ? 'border-brand-600 ring-1 ring-inset ring-brand-600' : 'hover:bg-subtle'}`}
               >
-                <span className="block truncate text-[13px] font-medium text-muted">{planLabel(p)}</span>
-                <span className="num block text-[20px] font-semibold text-ink">{num(p.count)}</span>
+                <span className="block truncate text-meta font-medium text-muted">{planLabel(p)}</span>
+                <span className="num block text-amount font-semibold text-ink">{num(p.count)}</span>
               </button>
             );
           })}
@@ -116,26 +116,26 @@ export function MerchantsPanel({ openId, onOpenChange, onError }: Props) {
         <EmptyState icon={Users} title={t('Tidak ada merchant')} description={query || filter !== 'all' || plan ? t('Coba ubah pencarian atau saringan.') : t('Merchant muncul di sini setelah mendaftar di aplikasi.')} />
       ) : (
         <>
-          <p className="num text-[13px] text-muted">{t('{0} merchant', num(data.total))}</p>
+          <p className="num text-meta text-muted">{t('{0} merchant', num(data.total))}</p>
           <ul className={`${card} divide-y divide-line`}>
             {data.rows.map((m) => (
               <li key={m.id}>
                 <button type="button" onClick={() => onOpenChange(m.id)} className="grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 px-4 py-3 text-left hover:bg-subtle md:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr_auto] md:items-center">
                   <span className="min-w-0">
-                    <span className="block truncate text-[15px] font-semibold text-ink">{m.storeName || m.email}</span>
-                    <span className="block truncate text-[13px] text-ink-soft">{[m.ownerName, m.storeName ? m.email : '', m.phone ? fmtPhone(m.phone) : '', m.city || m.address].filter(Boolean).join(' · ')}</span>
-                    <span className="text-[13px] text-muted">{t('Daftar {0}', fmtDate(m.createdAt))}</span>
+                    <span className="block truncate text-body font-semibold text-ink">{m.storeName || m.email}</span>
+                    <span className="block truncate text-meta text-ink-soft">{[m.ownerName, m.storeName ? m.email : '', m.phone ? fmtPhone(m.phone) : '', m.city || m.address].filter(Boolean).join(' · ')}</span>
+                    <span className="text-meta text-muted">{t('Daftar {0}', fmtDate(m.createdAt))}</span>
                   </span>
                   <span className="justify-self-end md:order-last">
                     <StatusChip status={m.status} />
                   </span>
-                  <span className="text-[13px] text-ink-soft md:text-[14px]">
+                  <span className="text-meta text-ink-soft md:text-body-sm">
                     {m.planName ?? (m.status === 'trial' ? t('Masa coba') : '–')} · {m.status === 'expired' ? t('Habis {0}', fmtDate(m.until)) : until(m.until, data.now)}
                   </span>
-                  <span className="num justify-self-end text-[13px] text-ink-soft md:justify-self-start md:text-[14px]">
+                  <span className="num justify-self-end text-meta text-ink-soft md:justify-self-start md:text-body-sm">
                     {t('{0} trx 30 hr', num(m.tx30))} · {rp(m.net30)}
                   </span>
-                  <span className={`text-[13px] md:text-[14px] ${m.inactive ? 'text-warn-700' : 'text-muted'}`}>{t('Aktif {0}', ago(m.lastSeenAt, data.now).toLowerCase())}</span>
+                  <span className={`text-meta md:text-body-sm ${m.inactive ? 'text-warn-700' : 'text-muted'}`}>{t('Aktif {0}', ago(m.lastSeenAt, data.now).toLowerCase())}</span>
                 </button>
               </li>
             ))}
@@ -145,7 +145,7 @@ export function MerchantsPanel({ openId, onOpenChange, onError }: Props) {
               <button type="button" className={btnIcon} onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0} aria-label={t('Halaman sebelumnya')}>
                 <ChevronLeft aria-hidden size={18} />
               </button>
-              <span className="num text-[14px] text-ink-soft">{t('Halaman {0} dari {1}', page + 1, pages)}</span>
+              <span className="num text-body-sm text-ink-soft">{t('Halaman {0} dari {1}', page + 1, pages)}</span>
               <button type="button" className={btnIcon} onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1} aria-label={t('Halaman berikutnya')}>
                 <ChevronRight aria-hidden size={18} />
               </button>

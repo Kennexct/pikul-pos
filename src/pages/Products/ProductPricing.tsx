@@ -75,8 +75,8 @@ export function ProductPricing({ draft, update, priceKind, onPriceKind, salesMod
                   onClick={() => update({ unit: value })}
                   className={`${option(unit === value)} h-14 flex-col gap-0! px-2 leading-tight`}
                 >
-                  <span className="truncate text-[14px] font-semibold">{name}</span>
-                  {hint && <span className="num truncate text-[12px] font-normal text-muted">{hint}</span>}
+                  <span className="truncate text-body-sm font-semibold">{name}</span>
+                  {hint && <span className="num truncate text-caption font-normal text-muted">{hint}</span>}
                 </button>
               );
             })}
@@ -87,7 +87,7 @@ export function ProductPricing({ draft, update, priceKind, onPriceKind, salesMod
 
       {priceKind === 'variants' ? (
         <>
-          <p className="mb-3 text-[13px] text-muted">{t('Misalnya Kopi: Latte, Americano, Espresso. Setiap varian punya harga sendiri.')}</p>
+          <p className="mb-3 text-meta text-muted">{t('Misalnya Kopi: Latte, Americano, Espresso. Setiap varian punya harga sendiri.')}</p>
           <ProductVariantsEditor variants={draft.variants ?? []} priceModes={priceModes} unitSuffix={perUnit(unit)} onChange={(variants) => update({ variants })} />
         </>
       ) : (

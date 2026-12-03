@@ -21,15 +21,15 @@ export function Sparkline({ values }: { values: number[] }) {
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-[12px] text-muted">{label}</p>
-      <p className="num text-[15px] font-semibold text-ink">{value}</p>
+      <p className="text-caption text-muted">{label}</p>
+      <p className="num text-body font-semibold text-ink">{value}</p>
     </div>
   );
 }
 
 /** Results under a campaign card in the list (ADR-037). */
 export function CampaignStatsStrip({ result, scheduledFrom }: { result: Result | undefined; scheduledFrom: string | null }) {
-  if (scheduledFrom) return <p className="border-t border-line px-4 py-3 text-[13px] text-muted">{t('Belum tayang. Hasil muncul mulai {0}.', scheduledFrom)}</p>;
+  if (scheduledFrom) return <p className="border-t border-line px-4 py-3 text-meta text-muted">{t('Belum tayang. Hasil muncul mulai {0}.', scheduledFrom)}</p>;
   if (!result) return null;
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-4 py-3">

@@ -94,11 +94,11 @@ export function CampaignForm({ campaign, plans, now, onClose, onSaved, onError }
       onClose={onClose}
       footer={
         <div className="flex gap-2">
-          <button type="button" className={`${btnPrimary} flex-1`} disabled={busy} onClick={save}>
-            {t('Simpan kampanye')}
-          </button>
           <button type="button" className={btnSecondary} onClick={onClose}>
             {t('Batal')}
+          </button>
+          <button type="button" className={`${btnPrimary} flex-1`} disabled={busy} onClick={save}>
+            {t('Simpan kampanye')}
           </button>
         </div>
       }
@@ -203,8 +203,8 @@ export function CampaignForm({ campaign, plans, now, onClose, onSaved, onError }
           ) : (
             <div className="mx-auto max-w-[360px] overflow-hidden rounded-xl border border-line bg-surface shadow-pop">
               <div className="p-4">
-                <p className="text-[16px] font-semibold text-ink">{d.title || t('Judul')}</p>
-                {d.body && <p className="mt-1 whitespace-pre-line text-[14px] text-ink-soft">{d.body}</p>}
+                <p className="text-heading font-semibold text-ink">{d.title || t('Judul')}</p>
+                {d.body && <p className="mt-1 whitespace-pre-line text-body-sm text-ink-soft">{d.body}</p>}
                 {d.linkUrl && <span className={`${btnPrimary} mt-3 h-11 w-full`}>{d.ctaLabel || t('Lihat promo')}</span>}
               </div>
             </div>

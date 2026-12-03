@@ -9,8 +9,9 @@ import { formatRupiah } from '../../lib/money';
 import { totalRefunded } from '../../lib/refunds';
 import type { Eligibility } from '../../services/refunds';
 import type { Order, Refund, Store } from '../../types';
-import { DATE_LOCALE, t } from '../../i18n';
+import { t } from '../../i18n';
 import { hasPriceChange, perUnit } from '../../lib/quantity';
+import { fmtDateTime } from '../../lib/dates';
 
 interface OrderDetailSheetProps {
   order: Order;
@@ -24,7 +25,6 @@ interface OrderDetailSheetProps {
   onClose: () => void;
 }
 
-const dateTime = new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** M10 detail: status, money summary, receipt (with refund lines), and allowed actions with reasons when not allowed. */
 export function OrderDetailSheet(props: OrderDetailSheetProps) {
@@ -42,7 +42,7 @@ export function OrderDetailSheet(props: OrderDetailSheetProps) {
   return (
     <Sheet
       title={order.receiptNo}
-      subtitle={dateTime.format(new Date(order.paidAt ?? order.updatedAt))}
+      subtitle={fmtDateTime(order.paidAt ?? order.updatedAt)}
       isOpen
       onClose={onClose}
       footer={
@@ -60,38 +60,38 @@ export function OrderDetailSheet(props: OrderDetailSheetProps) {
               </button>
             </div>
           )}
-          {blockedReason && order.status !== 'cancelled' && <p className="text-center text-[13px] text-muted">{blockedReason}</p>}
-          {voidHint && <p className="text-center text-[13px] text-muted">{voidHint}</p>}
+          {blockedReason && order.status !== 'cancelled' && <p className="text-center text-meta text-muted">{blockedReason}</p>}
+          {voidHint && <p className="text-center text-meta text-muted">{voidHint}</p>}
         </div>
       }
     >
-      <dl className="mb-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-line p-4 text-[14px]">
+      <dl className="mb-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-line p-4 text-body-sm">
         <div>
-          <dt className="text-[13px] text-muted">{t('Status')}</dt>
+          <dt className="text-meta text-muted">{t('Status')}</dt>
           <dd className="mt-0.5"><StatusBadge status={order.status} /></dd>
         </div>
         <div className="text-right">
-          <dt className="text-[13px] text-muted">{t('Total')}</dt>
-          <dd className={`num text-[20px] font-semibold tracking-[-0.02em] ${order.status === 'void' ? 'text-muted line-through' : ''}`}>
+          <dt className="text-meta text-muted">{t('Total')}</dt>
+          <dd className={`num text-amount font-semibold tracking-[-0.02em] ${order.status === 'void' ? 'text-muted line-through' : ''}`}>
             {formatRupiah(order.totals.grandTotal)}
           </dd>
         </div>
         <div>
-          <dt className="text-[13px] text-muted">{t('Pembayaran')}</dt>
+          <dt className="text-meta text-muted">{t('Pembayaran')}</dt>
           <dd className="font-medium">
             {order.payments[0]?.methodNameSnapshot ?? '—'}
-            {order.payments[0]?.reference && <span className="num block text-[13px] text-muted">{t('Ref')} {order.payments[0].reference}</span>}
+            {order.payments[0]?.reference && <span className="num block text-meta text-muted">{t('Ref')} {order.payments[0].reference}</span>}
           </dd>
         </div>
         <div className="text-right">
-          <dt className="text-[13px] text-muted">{refunded > 0 ? t('Sudah direfund') : t('Mode')}</dt>
+          <dt className="text-meta text-muted">{refunded > 0 ? t('Sudah direfund') : t('Mode')}</dt>
           <dd className={`num font-medium ${refunded > 0 ? 'text-warn-700' : ''}`}>
             {refunded > 0 ? `−${formatRupiah(refunded)}` : order.salesModeNameSnapshot}
           </dd>
         </div>
       </dl>
       {changedPrices.length > 0 && (
-        <div className="mb-3 rounded-lg border border-warn-200 bg-warn-50 px-3.5 py-2.5 text-[13px] text-warn-700">
+        <div className="mb-3 rounded-lg border border-warn-200 bg-warn-50 px-3.5 py-2.5 text-meta text-warn-700">
           <p className="font-semibold">{t('Harga diubah saat jual')}</p>
           <ul className="num mt-1 flex flex-col gap-0.5">
             {changedPrices.map((item) => (

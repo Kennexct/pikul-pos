@@ -103,15 +103,15 @@ export function ProductsPage() {
                 <button
                   type="button"
                   aria-label={isAllExpanded ? t('Tutup semua varian') : t('Buka semua varian')}
-                  onClick={() => setExpanded(isAllExpanded ? new Set() : new Set(withVariants.map((p) => p.id)))} className={`${btnGhost} shrink-0 text-[14px]`}>
-                  {isAllExpanded ? <ChevronsDownUp aria-hidden size={17} /> : <ChevronsUpDown aria-hidden size={17} />}
+                  onClick={() => setExpanded(isAllExpanded ? new Set() : new Set(withVariants.map((p) => p.id)))} className={`${btnGhost} shrink-0 text-body-sm`}>
+                  {isAllExpanded ? <ChevronsDownUp aria-hidden size={18} /> : <ChevronsUpDown aria-hidden size={18} />}
                   <span className="hidden sm:inline">{isAllExpanded ? t('Tutup semua varian') : t('Buka semua varian')}</span>
                 </button>
               )}
             </div>
             <div className={`${card} overflow-hidden`}>
               <div
-                className={`hidden items-center gap-4 border-b border-line bg-subtle py-2.5 pr-4 text-[12px] font-semibold text-muted @4xl/page:grid ${PRODUCT_COLUMNS} ${withVariants.length > 0 ? 'pl-[52px]' : 'pl-4'}`}
+                className={`hidden items-center gap-4 border-b border-line bg-subtle py-2.5 pr-4 text-caption font-semibold text-muted @4xl/page:grid ${PRODUCT_COLUMNS} ${withVariants.length > 0 ? 'pl-[52px]' : 'pl-4'}`}
               >
                 <span>{t('Produk')}</span>
                 <span>{t('Varian & add-on')}</span>
@@ -150,11 +150,11 @@ export function ProductsPage() {
                 <button type="button" onClick={() => setEditingGroup({ item: g })} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-subtle">
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="text-[15px] font-semibold">{g.name}</span>
+                      <span className="text-body font-semibold">{g.name}</span>
                       <span className={badgeNeutral}>{g.isRequired ? t('Wajib') : t('Opsional')}</span>
                       <span className={badgeNeutral}>{g.selectType === 'single' ? t('Pilih satu') : t('Maks {0}', g.max)}</span>
                     </span>
-                    <span className="num mt-0.5 block truncate text-[13px] text-muted">
+                    <span className="num mt-0.5 block truncate text-meta text-muted">
                       {g.options.map((o) => (o.priceDelta ? `${o.name} +${formatRupiah(o.priceDelta)}` : o.name)).join(' · ')}
                     </span>
                   </span>

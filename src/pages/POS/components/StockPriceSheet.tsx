@@ -99,7 +99,7 @@ export function StockPriceSheet({ products, salesModes, today, onClose }: StockP
             <div className="border-b border-line px-5 py-3">
               <SearchInput value={query} onChange={setQuery} placeholder={t('Cari menu…')} label={t('Cari menu untuk diubah harganya')} />
               {isLocked && (
-                <p className="mt-2 flex items-center gap-1.5 text-[13px] text-muted">
+                <p className="mt-2 flex items-center gap-1.5 text-meta text-muted">
                   <Lock aria-hidden size={14} /> {t('Butuh PIN pemilik untuk mengubah harga.')}
                 </p>
               )}
@@ -118,10 +118,10 @@ export function StockPriceSheet({ products, salesModes, today, onClose }: StockP
                         className="flex min-h-14 w-full items-center gap-3 py-2 text-left"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[15px] font-medium text-ink">{product.name}</span>
-                          {hasVariants(product) && <span className="block text-[13px] text-muted">{t('{0} varian', product.variants?.length ?? 0)}</span>}
+                          <span className="block truncate text-body font-medium text-ink">{product.name}</span>
+                          {hasVariants(product) && <span className="block text-meta text-muted">{t('{0} varian', product.variants?.length ?? 0)}</span>}
                         </span>
-                        <span className="text-right text-[15px] text-ink-soft">{priceLabel(product)}</span>
+                        <span className="text-right text-body text-ink-soft">{priceLabel(product)}</span>
                         <ChevronRight aria-hidden size={18} className="shrink-0 text-faint" />
                       </button>
                     </li>

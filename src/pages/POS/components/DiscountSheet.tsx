@@ -91,7 +91,7 @@ export function DiscountSheet({ scope, itemName, presets, current, maxPercent, b
                 className={`${option(current?.discountId === preset.id)} min-h-14 flex-col items-start! gap-0 py-2 text-left`}
               >
                 <span className="font-semibold">{preset.name}</span>
-                <span className="num text-[13px] opacity-80">{preset.type === 'percent' ? `${preset.value}%` : formatRupiah(preset.value)}</span>
+                <span className="num text-meta opacity-80">{preset.type === 'percent' ? `${preset.value}%` : formatRupiah(preset.value)}</span>
               </button>
             ))}
           </div>
@@ -120,7 +120,7 @@ export function DiscountSheet({ scope, itemName, presets, current, maxPercent, b
           )}
         </div>
         {preview !== null && (
-          <dl className="mt-3 flex flex-col gap-0.5 rounded-lg bg-subtle px-3 py-2.5 text-[14px]">
+          <dl className="mt-3 flex flex-col gap-0.5 rounded-lg bg-subtle px-3 py-2.5 text-body-sm">
             <div className="flex justify-between"><dt className="text-muted">{isItem ? t('Harga item') : t('Total sebelum diskon')}</dt><dd className="num">{formatRupiah(baseAmount)}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">{t('Diskon')}</dt><dd className="num text-brand-700">−{formatRupiah(preview)}</dd></div>
             <div className="flex justify-between font-semibold"><dt>{t('Jadi')}</dt><dd className="num">{formatRupiah(baseAmount - preview)}</dd></div>
@@ -128,8 +128,8 @@ export function DiscountSheet({ scope, itemName, presets, current, maxPercent, b
         )}
         {isOverLimit && !isBadValue && (
           <div role="alert" className="mt-3 rounded-lg border border-warn-200 bg-warn-50 p-3">
-            <p className="text-[13px] text-warn-700">{t('Melebihi batas diskon kasir (')}{maxPercent}%).</p>
-            <button type="button" onClick={() => void applyWithOwnerPin()} className={`${btnSecondary} mt-2 h-11 w-full text-[14px]`}>
+            <p className="text-meta text-warn-700">{t('Melebihi batas diskon kasir (')}{maxPercent}%).</p>
+            <button type="button" onClick={() => void applyWithOwnerPin()} className={`${btnSecondary} mt-2 h-11 w-full text-body-sm`}>
               <Lock aria-hidden size={16} /> {t('Setujui dengan PIN pemilik')}
             </button>
           </div>

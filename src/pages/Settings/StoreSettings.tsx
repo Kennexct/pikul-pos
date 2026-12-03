@@ -139,7 +139,7 @@ export function StoreSettings({ store }: { store: Store }) {
       {/* The save bar shows only once something changed (Kenny): nothing to save, nothing on screen. */}
       {isDirty && (
         <div className="sticky bottom-0 -mx-4 flex animate-fade items-center justify-end gap-3 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur md:mx-0 md:rounded-lg md:border">
-          <span className="mr-auto hidden text-[13px] text-muted sm:inline">{t('Ada perubahan yang belum disimpan')}</span>
+          <span className="mr-auto hidden text-meta text-muted sm:inline">{t('Ada perubahan yang belum disimpan')}</span>
           <button type="button" onClick={() => { setDraft(store); lockAll(); }} className={`${btnGhost} h-11`}>
             {t('Batal')}
           </button>

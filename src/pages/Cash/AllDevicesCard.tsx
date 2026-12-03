@@ -43,10 +43,10 @@ export function AllDevicesCard({ storeId, date }: { storeId: Id; date: BusinessD
       <ul className="mt-2 flex flex-col divide-y divide-line">
         {day.rows.map((r, i) => (
           <li key={r.deviceId} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-            <Smartphone aria-hidden size={17} className="shrink-0 text-muted" />
+            <Smartphone aria-hidden size={18} className="shrink-0 text-muted" />
             <span className="min-w-0 flex-1 font-semibold">{(i === 0 ? t('Perangkat ini') : r.name) || t('Perangkat lain')}</span>
-            <span className="num text-[14px]">{t('Tunai {0}', formatRupiah(r.cash))}</span>
-            <span className={`text-[13px] ${r.closing && !r.isRunning ? (r.closing.difference === 0 ? 'text-brand-700' : 'text-warn-700') : 'text-muted'}`}>
+            <span className="num text-body-sm">{t('Tunai {0}', formatRupiah(r.cash))}</span>
+            <span className={`text-meta ${r.closing && !r.isRunning ? (r.closing.difference === 0 ? 'text-brand-700' : 'text-warn-700') : 'text-muted'}`}>
               {!r.closing
                 ? t('Belum tutup')
                 : r.isRunning
@@ -58,7 +58,7 @@ export function AllDevicesCard({ storeId, date }: { storeId: Id; date: BusinessD
           </li>
         ))}
       </ul>
-      <p className="num mt-2 border-t border-line pt-2 text-[14px] font-semibold">
+      <p className="num mt-2 border-t border-line pt-2 text-body-sm font-semibold">
         {t('Total toko: {0} dari {1} transaksi, tunai {2}', formatRupiah(day.total.net), day.total.transactions, formatRupiah(day.total.cash))}
       </p>
     </section>

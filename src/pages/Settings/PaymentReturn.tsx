@@ -5,9 +5,9 @@ import { btnGhost, btnSecondary, card } from '../../components/ui/styles';
 import { formatRupiah } from '../../lib/money';
 import { ApiError, checkoutStatus, type CheckoutResult } from '../../services/account';
 import { useAccessStore } from '../../store/useAccessStore';
-import { DATE_LOCALE, t } from '../../i18n';
+import { t } from '../../i18n';
+import { fmtDateLong } from '../../lib/dates';
 
-const fmtDate = (ms: number) => new Date(ms).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 const POLL_MS = 5_000;
 const MAX_POLLS = 12;
 
@@ -65,7 +65,7 @@ export function PaymentReturn({ onPaid }: { onPaid: () => void }) {
   const title = !result
     ? (problem ?? t('Mengecek pembayaran…'))
     : result.status === 'paid'
-      ? t('Pembayaran diterima. Langganan aktif sampai {0}.', fmtDate(result.until))
+      ? t('Pembayaran diterima. Langganan aktif sampai {0}.', fmtDateLong(result.until))
       : result.status === 'pending'
         ? t('Menunggu pembayaran {0}.', formatRupiah(result.amount))
         : result.status === 'expired'
@@ -74,12 +74,12 @@ export function PaymentReturn({ onPaid }: { onPaid: () => void }) {
 
   return (
     <div role="status" className={`${card} mb-4 flex flex-col gap-3 p-4`}>
-      <p className="flex items-start gap-2 text-[15px] font-semibold text-ink">
+      <p className="flex items-start gap-2 text-body font-semibold text-ink">
         {icon}
         <span>{title}</span>
       </p>
-      {result && <p className="num text-[13px] text-muted">{t('{0} · {1} · no. {2}', result.planName, formatRupiah(result.amount), result.orderId)}</p>}
-      {result?.status === 'pending' && <p className="text-[13px] text-muted">{t('Sudah bayar? Biasanya terkonfirmasi dalam satu menit. Halaman ini mengecek sendiri.')}</p>}
+      {result && <p className="num text-meta text-muted">{t('{0} · {1} · no. {2}', result.planName, formatRupiah(result.amount), result.orderId)}</p>}
+      {result?.status === 'pending' && <p className="text-meta text-muted">{t('Sudah bayar? Biasanya terkonfirmasi dalam satu menit. Halaman ini mengecek sendiri.')}</p>}
       <div className="flex flex-wrap gap-2">
         {(result?.status === 'pending' || problem) && (
           <button type="button" className={btnSecondary} onClick={() => void check()}>

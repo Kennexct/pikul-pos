@@ -4,13 +4,18 @@ import { formatRange } from '../dateRange';
 import { formatRupiah } from '../money';
 import { profitLines, type Profit } from '../profit';
 import type { BreakdownRow, Report } from '../reports';
-import { DATE_LOCALE, t } from '../../i18n';
+import { t } from '../../i18n';
 import { formatQuantity } from '../quantity';
+import { fmtDateTime } from '../dates';
+import { COLOR, rgbOf } from '../tokens';
 
 /** A4 summary report (ADR-001). Loaded with `import()` only when exporting. Standard Helvetica (WinAnsi). */
-const BRAND: [number, number, number] = [11, 122, 90];
-const INK: [number, number, number] = [20, 32, 27];
-const MUTED: [number, number, number] = [94, 106, 101];
+const BRAND = rgbOf(COLOR.brand600);
+const INK = rgbOf(COLOR.ink);
+const MUTED = rgbOf(COLOR.muted);
+const LINE = rgbOf(COLOR.line);
+const SUBTLE = rgbOf(COLOR.subtle);
+const BRAND_50 = rgbOf(COLOR.brand50);
 const MARGIN = 14;
 const TOP_PRODUCTS = 10;
 
@@ -28,8 +33,8 @@ function section(doc: DocWithTable, title: string, y: number, head: string[], bo
     body: body.length > 0 ? body : [[{ content: t('Tidak ada data'), colSpan: head.length, styles: { textColor: MUTED } }]],
     margin: { left: MARGIN, right: MARGIN },
     theme: 'plain',
-    styles: { font: 'helvetica', fontSize: 9, cellPadding: { top: 1.6, bottom: 1.6, left: 2, right: 2 }, textColor: INK, lineColor: [226, 231, 228], lineWidth: { bottom: 0.2 } },
-    headStyles: { fontStyle: 'bold', textColor: MUTED, fillColor: [242, 245, 243] },
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: { top: 1.6, bottom: 1.6, left: 2, right: 2 }, textColor: INK, lineColor: LINE, lineWidth: { bottom: 0.2 } },
+    headStyles: { fontStyle: 'bold', textColor: MUTED, fillColor: SUBTLE },
     columnStyles: Object.fromEntries(moneyCols.map((i) => [i, { halign: 'right' as const }])),
     didParseCell: (data) => {
       if (data.section === 'head' && moneyCols.includes(data.column.index)) data.cell.styles.halign = 'right';
@@ -69,10 +74,10 @@ export function buildPdf(storeName: string, report: Report, generatedAt: Date, p
     body: [kpis.slice(0, 4).map(([l, v]) => `${l}\n${v}`), kpis.slice(4).map(([l, v]) => `${l}\n${v}`)],
     margin: { left: MARGIN, right: MARGIN },
     theme: 'grid',
-    styles: { font: 'helvetica', fontSize: 10, cellPadding: 3, textColor: INK, lineColor: [226, 231, 228], lineWidth: 0.2 },
+    styles: { font: 'helvetica', fontSize: 10, cellPadding: 3, textColor: INK, lineColor: LINE, lineWidth: 0.2 },
     didParseCell: (data) => {
       if (data.row.index === 0 && data.column.index === 0) {
-        data.cell.styles.fillColor = [235, 247, 242];
+        data.cell.styles.fillColor = BRAND_50;
         data.cell.styles.fontStyle = 'bold';
       }
     },
@@ -99,7 +104,7 @@ export function buildPdf(storeName: string, report: Report, generatedAt: Date, p
   const pages = doc.getNumberOfPages();
   for (let page = 1; page <= pages; page += 1) {
     doc.setPage(page).setFont('helvetica', 'normal').setFontSize(8).setTextColor(...MUTED);
-    doc.text(t('Dibuat {0} - Pikul', generatedAt.toLocaleString(DATE_LOCALE)), MARGIN, 290);
+    doc.text(t('Dibuat {0} - Pikul', fmtDateTime(generatedAt)), MARGIN, 290);
     doc.text(`${page}/${pages}`, 196, 290, { align: 'right' });
   }
   return doc.output('blob');

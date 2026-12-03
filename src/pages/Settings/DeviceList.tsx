@@ -74,7 +74,7 @@ export function DeviceList({ devices, me, onChange }: Props) {
           if (removing === d.deviceId) {
             return (
               <li key={d.deviceId} className="flex flex-col gap-2 py-3" role="group" aria-label={t('Hapus {0}', d.name)}>
-                <p className="text-[14px]">
+                <p className="text-body-sm">
                   <span className="font-semibold">{t('Hapus {0} dari daftar?', d.name)}</span> {t('Data toko tidak ikut terhapus. Kalau perangkat ini masih dipakai, ia muncul lagi saat sinkron berikutnya.')}
                 </p>
                 <div className="flex gap-2">
@@ -94,12 +94,12 @@ export function DeviceList({ devices, me, onChange }: Props) {
               <Icon aria-hidden size={20} className={`shrink-0 ${quiet ? 'text-muted' : 'text-ink-soft'}`} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className={`min-w-0 truncate text-[15px] font-semibold ${quiet ? 'text-ink-soft' : ''}`}>{d.name}</span>
+                  <span className={`min-w-0 truncate text-body font-semibold ${quiet ? 'text-ink-soft' : ''}`}>{d.name}</span>
                   {isMe && <span className={badgeBrand}>{t('Perangkat ini')}</span>}
                   {d.privateMode && <span className={badgeWarn}>{t('Jendela penyamaran')}</span>}
                   {quiet !== null && <span className={badgeNeutral}>{t('Tidak aktif {0} hari', quiet)}</span>}
                 </div>
-                <p className="mt-0.5 text-[13px] text-muted">{details.join(' · ')}</p>
+                <p className="mt-0.5 text-meta text-muted">{details.join(' · ')}</p>
               </div>
               <button
                 type="button"

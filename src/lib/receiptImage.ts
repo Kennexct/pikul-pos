@@ -1,4 +1,5 @@
 import type { ReceiptDoc } from './receiptDoc';
+import { COLOR } from './tokens';
 
 /**
  * Receipt PNG drawn on the device (ADR-028): works offline, no server rendering.
@@ -9,10 +10,10 @@ export const RECEIPT_WIDTH = 360;
 const PAD = 22;
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const SANS = '"Plus Jakarta Sans Variable", system-ui, sans-serif';
-const INK = '#0f1a16';
-const MUTED = '#5b6862';
-const SOFT = '#3d4843';
-const DANGER = '#b42318';
+const INK = COLOR.ink;
+const MUTED = COLOR.muted;
+const SOFT = COLOR.inkSoft;
+const DANGER = COLOR.danger700;
 const MAX_PNG_BYTES = 290_000;
 
 export type DrawOp =
@@ -99,7 +100,7 @@ export function layoutReceipt(doc: ReceiptDoc, measure: Measure): { ops: DrawOp[
     center(doc.footer, sans(12), SOFT, 17);
   }
   y += 10;
-  ops.push({ t: 'text', x: mid, y: y + 14, text: 'Pikul', font: sans(10, 500), color: '#9aa49f', align: 'center' });
+  ops.push({ t: 'text', x: mid, y: y + 14, text: 'Pikul', font: sans(10, 500), color: COLOR.faint, align: 'center' });
   return { ops, height: Math.ceil(y + 14 + PAD) };
 }
 
@@ -117,12 +118,12 @@ function paint(doc: ReceiptDoc, scale: number): HTMLCanvasElement {
   const g = canvas.getContext('2d');
   if (!g) throw new Error('no_canvas');
   g.scale(scale, scale);
-  g.fillStyle = '#ffffff';
+  g.fillStyle = COLOR.surface;
   g.fillRect(0, 0, RECEIPT_WIDTH, height);
   g.textBaseline = 'alphabetic';
   for (const op of ops) {
     if (op.t === 'rule') {
-      g.strokeStyle = '#b9c2bd';
+      g.strokeStyle = COLOR.lineStrong;
       g.lineWidth = 1;
       g.setLineDash([4, 3]);
       g.beginPath();
@@ -130,7 +131,7 @@ function paint(doc: ReceiptDoc, scale: number): HTMLCanvasElement {
       g.lineTo(RECEIPT_WIDTH - PAD, op.y + 0.5);
       g.stroke();
     } else if (op.t === 'banner') {
-      g.fillStyle = '#fdecea';
+      g.fillStyle = COLOR.danger50;
       g.beginPath();
       g.roundRect(PAD, op.y, RECEIPT_WIDTH - PAD * 2, op.h, 8);
       g.fill();

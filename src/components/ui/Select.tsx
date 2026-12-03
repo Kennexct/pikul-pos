@@ -22,7 +22,7 @@ export function Select({ label, value, options, onChange, isActive = false }: Se
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`h-11 appearance-none rounded-lg border pl-3.5 pr-9 text-[14px] font-semibold outline-none transition-colors focus:ring-[3px] focus:ring-brand-600/15 ${
+        className={`h-11 appearance-none rounded-lg border pl-3.5 pr-9 text-body-sm font-semibold outline-none transition-colors focus:ring-[3px] focus:ring-brand-600/15 ${
           isActive ? 'border-brand-600 bg-brand-50 text-brand-800' : 'border-line-strong bg-surface text-ink-soft hover:bg-subtle'
         }`}
       >

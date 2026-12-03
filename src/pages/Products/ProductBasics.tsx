@@ -36,7 +36,7 @@ function PhotoPicker({ draft, className, thumbClass }: PhotoPickerProps) {
     >
       <ProductThumb name={draft.name || '?'} photoUrl={draft.photoUrl} className={thumbClass} />
       <span className="absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-md bg-surface/95 text-ink-soft shadow-xs ring-1 ring-line transition-colors group-hover:text-ink md:bottom-1.5 md:right-1.5 md:h-8 md:w-8">
-        <Camera aria-hidden size={15} />
+        <Camera aria-hidden size={16} />
       </span>
     </button>
   );
@@ -56,16 +56,16 @@ export function ProductPreview({ draft, update, priceLabel }: ProductPreviewProp
       <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-xs">
         <PhotoPicker draft={draft} className="w-full border-b border-line" thumbClass="aspect-[4/3] w-full" />
         <div className="p-3">
-          <p className={`line-clamp-2 text-[14px] font-semibold leading-snug ${draft.name ? 'text-ink' : 'text-muted'}`}>{draft.name || t('Nama produk')}</p>
-          <p className="num mt-1 text-[14px] font-semibold text-ink-soft">{priceLabel}</p>
+          <p className={`line-clamp-2 text-body-sm font-semibold leading-snug ${draft.name ? 'text-ink' : 'text-muted'}`}>{draft.name || t('Nama produk')}</p>
+          <p className="num mt-1 text-body-sm font-semibold text-ink-soft">{priceLabel}</p>
         </div>
       </div>
       {draft.photoUrl ? (
-        <button type="button" onClick={() => update({ photoUrl: undefined })} className="mt-2 h-10 w-full rounded-lg text-[13px] font-semibold text-danger-700 hover:bg-danger-50">
+        <button type="button" onClick={() => update({ photoUrl: undefined })} className="mt-2 h-11 w-full rounded-lg text-meta font-semibold text-danger-700 hover:bg-danger-50">
           {t('Hapus foto')}
         </button>
       ) : (
-        <p className="mt-2 text-center text-[12px] text-muted">{t('Ketuk gambar untuk menambah foto')}</p>
+        <p className="mt-2 text-center text-caption text-muted">{t('Ketuk gambar untuk menambah foto')}</p>
       )}
     </aside>
   );
@@ -117,12 +117,12 @@ export function ProductBasics(props: ProductBasicsProps) {
                 }
               }}
               placeholder={t('Contoh: Bakso Urat')}
-              className={`${inputBase} h-14 text-[17px] font-semibold`}
+              className={`${inputBase} h-14 text-title font-semibold`}
             />
           </div>
         </div>
         {draft.photoUrl && (
-          <button type="button" onClick={() => update({ photoUrl: undefined })} className="-mt-3 self-start text-[13px] font-semibold text-danger-700 md:hidden">
+          <button type="button" onClick={() => update({ photoUrl: undefined })} className="-mt-3 self-start text-meta font-semibold text-danger-700 md:hidden">
             {t('Hapus foto')}
           </button>
         )}
@@ -173,7 +173,7 @@ export function ProductBasics(props: ProductBasicsProps) {
             </div>
           )}
           {pendingCategory !== null && pendingCategory.trim() !== '' && (
-            <p className="mt-1.5 text-[13px] text-muted">{t('Kategori ini ikut dibuat saat produk disimpan.')}</p>
+            <p className="mt-1.5 text-meta text-muted">{t('Kategori ini ikut dibuat saat produk disimpan.')}</p>
           )}
         </fieldset>
     </div>

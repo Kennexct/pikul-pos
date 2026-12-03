@@ -47,7 +47,7 @@ export function PaymentsPanel({ onOpenMerchant, onError }: { onOpenMerchant: (id
         <button type="button" className={btnIcon} onClick={() => setMonth((m) => shiftMonth(m, -1))} aria-label={t('Bulan sebelumnya')}>
           <ChevronLeft aria-hidden size={18} />
         </button>
-        <span className="min-w-[9rem] text-center text-[16px] font-semibold text-ink">{fmtMonth(month)}</span>
+        <span className="min-w-[9rem] text-center text-heading font-semibold text-ink">{fmtMonth(month)}</span>
         <button type="button" className={btnIcon} onClick={() => setMonth((m) => shiftMonth(m, 1))} disabled={month >= thisMonth} aria-label={t('Bulan berikutnya')}>
           <ChevronRight aria-hidden size={18} />
         </button>
@@ -72,12 +72,12 @@ export function PaymentsPanel({ onOpenMerchant, onError }: { onOpenMerchant: (id
                 return (
                   <li key={p.id}>
                     <button type="button" onClick={() => onOpenMerchant(p.accountId)} className="grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 px-4 py-3 text-left hover:bg-subtle">
-                      <span className="min-w-0 truncate text-[15px] font-semibold text-ink">{p.email}</span>
-                      <span className={`num text-[15px] font-semibold ${isCancelled ? 'text-muted line-through' : 'text-ink'}`}>{rp(p.amount)}</span>
-                      <span className="text-[13px] text-muted">
+                      <span className="min-w-0 truncate text-body font-semibold text-ink">{p.email}</span>
+                      <span className={`num text-body font-semibold ${isCancelled ? 'text-muted line-through' : 'text-ink'}`}>{rp(p.amount)}</span>
+                      <span className="text-meta text-muted">
                         {fmtDate(Date.parse(`${p.paidOn}T00:00:00+07:00`))} · {METHOD_LABEL[p.method]} · {p.planName ?? t('{0} hari', p.days)}
                       </span>
-                      <span className={`text-[13px] ${isCancelled ? 'text-danger-700' : 'text-muted'}`}>{isCancelled ? t('Dibatalkan') : p.reference}</span>
+                      <span className={`text-meta ${isCancelled ? 'text-danger-700' : 'text-muted'}`}>{isCancelled ? t('Dibatalkan') : p.reference}</span>
                     </button>
                   </li>
                 );

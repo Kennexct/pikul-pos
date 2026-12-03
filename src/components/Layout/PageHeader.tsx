@@ -26,7 +26,7 @@ export function PageHeader({ title, description, actions, helpTopic, isNarrow = 
         <div className={`flex items-start gap-3 ${children ? 'pb-3' : 'pb-4 md:pb-6'}`}>
           <div className="min-w-0 flex-1">
             <h1 className={pageTitle}>{title}</h1>
-            {description && <p className="mt-0.5 text-[14px] text-muted">{description}</p>}
+            {description && <p className="mt-0.5 text-body-sm text-muted">{description}</p>}
           </div>
           {helpTopic && <HelpButton topic={helpTopic} />}
           {actions}

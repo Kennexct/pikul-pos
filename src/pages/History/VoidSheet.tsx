@@ -34,7 +34,7 @@ export function VoidSheet({ order, isSubmitting, onConfirm, onClose }: VoidSheet
         </div>
       }
     >
-      <div className="mb-5 flex gap-3 rounded-lg border border-danger-200 bg-danger-50 p-3.5 text-[14px] text-danger-700">
+      <div className="mb-5 flex gap-3 rounded-lg border border-danger-200 bg-danger-50 p-3.5 text-body-sm text-danger-700">
         <TriangleAlert aria-hidden size={20} className="mt-0.5 shrink-0" />
         <p>
           {t('Seluruh transaksi dibatalkan dan')} <b className="num">{formatRupiah(order.totals.grandTotal)}</b> {t('dikembalikan via')} {method}{t('. Tindakan ini tidak bisa dibatalkan dan tercatat di log.')}

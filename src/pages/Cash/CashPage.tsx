@@ -126,16 +126,16 @@ export function CashPage() {
         {view === 'day' && (
           <div className="flex flex-col gap-4">
             {isToday && isYesterdayUnclosed && (
-              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warn-200 bg-warn-50 px-4 py-3 text-[14px] text-warn-700">
+              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warn-200 bg-warn-50 px-4 py-3 text-body-sm text-warn-700">
                 <TriangleAlert aria-hidden size={18} className="shrink-0" />
                 <span className="min-w-0 flex-1">{t('Kasir kemarin (')}{formatBusinessDate(yesterday)}{t(') belum ditutup.')}</span>
-                <button type="button" onClick={() => setDate(yesterday)} className={`${btnSecondary} h-10 text-[14px]`}>{t('Tutup kemarin')}</button>
+                <button type="button" onClick={() => setDate(yesterday)} className={`${btnSecondary} h-10 text-body-sm`}>{t('Tutup kemarin')}</button>
               </div>
             )}
             {!isToday && (
-              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-subtle px-4 py-3 text-[14px] text-ink-soft">
+              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-subtle px-4 py-3 text-body-sm text-ink-soft">
                 <span className="min-w-0 flex-1">{t('Menampilkan kasir kemarin,')} {formatBusinessDate(date)}.</span>
-                <button type="button" onClick={() => setDate(today)} className={`${btnSecondary} h-10 text-[14px]`}>{t('Kembali ke hari ini')}</button>
+                <button type="button" onClick={() => setDate(today)} className={`${btnSecondary} h-10 text-body-sm`}>{t('Kembali ke hari ini')}</button>
               </div>
             )}
             <TodayPanel
@@ -214,7 +214,7 @@ export function CashPage() {
             </div>
           }
         >
-          <p className="text-[14px] text-ink-soft">{t('Hasil tutup kasir ini dihapus dan harus dihitung ulang. Bisa selama shift berikutnya belum dibuka. Tindakan ini tercatat dan butuh izin pemilik.')}</p>
+          <p className="text-body-sm text-ink-soft">{t('Hasil tutup kasir ini dihapus dan harus dihitung ulang. Bisa selama shift berikutnya belum dibuka. Tindakan ini tercatat dan butuh izin pemilik.')}</p>
         </Sheet>
       )}
       {dialog?.kind === 'deleteExpense' && (
@@ -230,7 +230,7 @@ export function CashPage() {
             </div>
           }
         >
-          <p className="text-[14px] text-ink-soft">{t('Pengeluaran ini tidak lagi dihitung di kas dan laporan. Tindakan ini tercatat dan butuh izin pemilik.')}</p>
+          <p className="text-body-sm text-ink-soft">{t('Pengeluaran ini tidak lagi dihitung di kas dan laporan. Tindakan ini tercatat dan butuh izin pemilik.')}</p>
         </Sheet>
       )}
     </section>

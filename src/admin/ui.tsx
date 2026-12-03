@@ -11,8 +11,8 @@ export function PanelHead({ title, hint, actions }: { title: string; hint?: stri
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-[17px] font-semibold text-ink">{title}</h2>
-        {hint && <p className="text-[14px] text-muted">{hint}</p>}
+        <h2 className="text-title font-semibold text-ink">{title}</h2>
+        {hint && <p className="text-body-sm text-muted">{hint}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -20,13 +20,13 @@ export function PanelHead({ title, hint, actions }: { title: string; hint?: stri
 }
 
 export function StatusChip({ status }: { status: AccountView['status'] }) {
-  return <span className={`inline-flex h-6 shrink-0 items-center rounded-md px-2 text-[12px] font-semibold ${STATUS_CLASS[status]}`}>{STATUS_LABEL[status]}</span>;
+  return <span className={`inline-flex h-6 shrink-0 items-center rounded-md px-2 text-caption font-semibold ${STATUS_CLASS[status]}`}>{STATUS_LABEL[status]}</span>;
 }
 
 export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   return (
     <div className={`${card} flex flex-col items-start gap-3 p-4`} role="alert">
-      <p className="text-[15px] text-danger-700">{errorText(error)}</p>
+      <p className="text-body text-danger-700">{errorText(error)}</p>
       <button type="button" className={btnSecondary} onClick={onRetry}>
         <RefreshCw aria-hidden size={18} />
         {t('Coba lagi')}
@@ -38,8 +38,8 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => v
 export function Section({ title, hint, children, className = '' }: { title: string; hint?: string; children: ReactNode; className?: string }) {
   return (
     <section aria-label={title} className={`${card} p-4 md:p-5 ${className}`}>
-      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h3>
-      {hint && <p className="text-[13px] text-muted">{hint}</p>}
+      <h3 className="text-body font-semibold tracking-[-0.01em] text-ink">{title}</h3>
+      {hint && <p className="text-meta text-muted">{hint}</p>}
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -49,12 +49,12 @@ export function Section({ title, hint, children, className = '' }: { title: stri
 export function ShareBars({ rows, format }: { rows: { label: string; value: number; sub?: string }[]; format: (n: number) => string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   const total = rows.reduce((s, r) => s + Math.max(0, r.value), 0);
-  if (rows.length === 0 || total === 0) return <p className="text-[14px] text-muted">{t('Belum ada data.')}</p>;
+  if (rows.length === 0 || total === 0) return <p className="text-body-sm text-muted">{t('Belum ada data.')}</p>;
   return (
     <ul className="space-y-3">
       {rows.map((r) => (
         <li key={r.label}>
-          <div className="flex items-baseline justify-between gap-3 text-[14px]">
+          <div className="flex items-baseline justify-between gap-3 text-body-sm">
             <span className="truncate font-medium text-ink">{r.label}</span>
             <span className="num shrink-0 text-ink-soft">
               {format(r.value)} <span className="text-muted">· {Math.round((Math.max(0, r.value) / total) * 100)}%</span>
@@ -63,7 +63,7 @@ export function ShareBars({ rows, format }: { rows: { label: string; value: numb
           <div className="mt-1 h-2 rounded-full bg-subtle" aria-hidden>
             <div className="h-2 rounded-full bg-brand-600" style={{ width: `${(Math.max(0, r.value) / max) * 100}%` }} />
           </div>
-          {r.sub && <p className="num mt-0.5 text-[12px] text-muted">{r.sub}</p>}
+          {r.sub && <p className="num mt-0.5 text-caption text-muted">{r.sub}</p>}
         </li>
       ))}
     </ul>

@@ -13,8 +13,8 @@ export function Switch({ checked, onChange, label, description, disabled = false
   return (
     <label className={`relative flex min-h-12 items-center gap-4 ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium text-ink">{label}</span>
-        {description && <span className="block text-[13px] text-muted">{description}</span>}
+        <span className="block text-body font-medium text-ink">{label}</span>
+        {description && <span className="block text-meta text-muted">{description}</span>}
       </span>
       <input
         type="checkbox"

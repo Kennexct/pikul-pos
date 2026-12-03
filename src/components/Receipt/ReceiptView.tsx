@@ -1,9 +1,10 @@
 import { formatRupiah } from '../../lib/money';
 import { REFUND_REASON_LABEL } from '../../constants';
 import type { Order, Refund, Store } from '../../types';
-import { DATE_LOCALE, t } from '../../i18n';
+import { t } from '../../i18n';
 import { formatQuantity } from '../../lib/quantity';
 import { discountRows, itemDeductions, normalLineGross, normalUnitPrice, savedAmount } from '../../lib/receiptParts';
+import { fmtDateTime } from '../../lib/dates';
 
 interface ReceiptViewProps {
   order: Order;
@@ -12,7 +13,6 @@ interface ReceiptViewProps {
   refunds?: readonly Refund[];
 }
 
-const dateTime = new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** M9 receipt layout styled as thermal paper; `.receipt` is what @media print shows (58/80 mm). */
 export function ReceiptView({ order, store, cashierName, refunds = [] }: ReceiptViewProps) {
@@ -21,20 +21,20 @@ export function ReceiptView({ order, store, cashierName, refunds = [] }: Receipt
 
   return (
     <article
-      className="receipt relative mx-auto w-full max-w-[300px] bg-surface px-5 pb-6 pt-5 font-mono text-[12.5px] leading-[1.55] text-ink shadow-xs [mask:conic-gradient(from_-45deg_at_bottom,#0000,#000_1deg_89deg,#0000_90deg)_50%/12px_100%]"
+      className="receipt relative mx-auto w-full max-w-[300px] bg-surface px-5 pb-6 pt-5 font-mono text-receipt leading-[1.55] text-ink shadow-xs [mask:conic-gradient(from_-45deg_at_bottom,#0000,#000_1deg_89deg,#0000_90deg)_50%/12px_100%]"
       data-paper={store.receiptPaperMm}
     >
       <header className="mb-3 text-center font-sans">
-        <p className="text-[15px] font-semibold tracking-[-0.01em]">{store.name}</p>
-        {store.address && <p className="text-[12px] text-muted">{store.address}</p>}
-        {store.phone && <p className="text-[12px] text-muted">{store.phone}</p>}
-        {store.receiptHeader && <p className="mt-1 text-[12px] text-ink-soft">{store.receiptHeader}</p>}
+        <p className="text-body font-semibold tracking-[-0.01em]">{store.name}</p>
+        {store.address && <p className="text-caption text-muted">{store.address}</p>}
+        {store.phone && <p className="text-caption text-muted">{store.phone}</p>}
+        {store.receiptHeader && <p className="mt-1 text-caption text-ink-soft">{store.receiptHeader}</p>}
       </header>
 
       <Divider />
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-ink-soft">
         <dt>{t('No')}</dt><dd className="text-right">{order.receiptNo}</dd>
-        <dt>{t('Waktu')}</dt><dd className="text-right">{dateTime.format(new Date(order.paidAt ?? order.openedAt))}</dd>
+        <dt>{t('Waktu')}</dt><dd className="text-right">{fmtDateTime(order.paidAt ?? order.openedAt)}</dd>
         <dt>{t('Kasir::orang')}</dt><dd className="text-right">{cashierName}</dd>
         <dt>{t('Mode')}</dt><dd className="text-right">{order.salesModeNameSnapshot}</dd>
         {order.label && (<><dt>{t('Pesanan::label')}</dt><dd className="text-right">{order.label}</dd></>)}
@@ -67,7 +67,7 @@ export function ReceiptView({ order, store, cashierName, refunds = [] }: Receipt
       {discountRows(order).map((row) => <Line key={row.label} label={row.label} value={`-${formatRupiah(row.amount)}`} />)}
       {totals.serviceTotal > 0 && <Line label={t('Service {0}%', store.servicePct)} value={formatRupiah(totals.serviceTotal)} />}
       {totals.taxTotal > 0 && <Line label={t('Pajak {0}%{1}', store.taxPct, store.isTaxInclusive ? t(' (termasuk)') : '')} value={formatRupiah(totals.taxTotal)} />}
-      <p className="mt-1 flex justify-between text-[14px] font-semibold">
+      <p className="mt-1 flex justify-between text-body-sm font-semibold">
         <span>{t('TOTAL')}</span>
         <span>{formatRupiah(totals.grandTotal)}</span>
       </p>
@@ -86,8 +86,8 @@ export function ReceiptView({ order, store, cashierName, refunds = [] }: Receipt
       {refunds.map((refund) => (
         <div key={refund.id} className="text-danger-700">
           <Line label={refund.kind === 'void' ? t('VOID') : t('REFUND')} value={`-${formatRupiah(refund.amount)}`} />
-          <p className="pl-2 text-[11.5px]">
-            {dateTime.format(new Date(refund.createdAt))} · {REFUND_REASON_LABEL[refund.reasonCode]}
+          <p className="pl-2 text-caption">
+            {fmtDateTime(refund.createdAt)} · {REFUND_REASON_LABEL[refund.reasonCode]}
             {refund.reasonNote ? ` — ${refund.reasonNote}` : ''}
           </p>
         </div>
@@ -98,7 +98,7 @@ export function ReceiptView({ order, store, cashierName, refunds = [] }: Receipt
       {store.receiptFooter && (
         <>
           <Divider />
-          <p className="text-center font-sans text-[12px] text-ink-soft">{store.receiptFooter}</p>
+          <p className="text-center font-sans text-caption text-ink-soft">{store.receiptFooter}</p>
         </>
       )}
     </article>

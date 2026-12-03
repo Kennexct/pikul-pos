@@ -36,7 +36,7 @@ export function ProductMoreOptions({ draft, update, variantGroups }: ProductMore
           {t('Add-on')} <span className="font-normal text-muted">{t('(opsional)')}</span>
         </legend>
         {variantGroups.length === 0 ? (
-          <p className="text-[14px] text-muted">{t('Belum ada grup add-on. Buat di tab Add-on (mis. Es, Gula, Ukuran).')}</p>
+          <p className="text-body-sm text-muted">{t('Belum ada grup add-on. Buat di tab Add-on (mis. Es, Gula, Ukuran).')}</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {variantGroups.map((g) => {
@@ -60,8 +60,8 @@ export function ProductMoreOptions({ draft, update, variantGroups }: ProductMore
           className="flex min-h-14 w-full items-center gap-3 rounded-xl px-4 text-left hover:bg-subtle"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold text-ink">{t('Pengaturan lain')}</span>
-            <span className="block truncate text-[13px] text-muted">{summary}</span>
+            <span className="block text-body font-semibold text-ink">{t('Pengaturan lain')}</span>
+            <span className="block truncate text-meta text-muted">{summary}</span>
           </span>
           <ChevronDown aria-hidden size={18} className={`shrink-0 text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
         </button>

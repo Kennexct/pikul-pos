@@ -165,12 +165,12 @@ export function ContentPanel({ onError }: { onError: (e: unknown) => Promise<voi
         <dl className="min-w-0 flex-1 space-y-2">
           {FIELDS[s].map((f) => (
             <div key={f.key}>
-              <dt className="text-[12px] font-semibold text-muted">{f.label}</dt>
-              <dd className="text-[15px] break-words text-ink">{(draft as unknown as Values)[f.key] || <span className="text-muted">{t('(kosong)')}</span>}</dd>
+              <dt className="text-caption font-semibold text-muted">{f.label}</dt>
+              <dd className="text-body break-words text-ink">{(draft as unknown as Values)[f.key] || <span className="text-muted">{t('(kosong)')}</span>}</dd>
             </div>
           ))}
         </dl>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[14px] font-semibold text-brand-700">
+        <span className="inline-flex shrink-0 items-center gap-1 text-body-sm font-semibold text-brand-700">
           <Pencil aria-hidden size={16} />
           {t('Ubah')}
         </span>
@@ -208,7 +208,7 @@ export function ContentPanel({ onError }: { onError: (e: unknown) => Promise<voi
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <section className={`${card} min-w-0 p-4 md:p-5`} aria-label={t('Ubah isi')}>
-          <p className="mb-3 text-[13px] text-muted">{HINT[section]} {t('Ketuk baris untuk mengubah.')}</p>
+          <p className="mb-3 text-meta text-muted">{HINT[section]} {t('Ketuk baris untuk mengubah.')}</p>
           {section === 'hero' && single('hero')}
           {section === 'features' && <ContentRows name={t('keunggulan')} max={LIMITS.features} addLabel={t('Tambah keunggulan')} {...listProps('features')} />}
           {section === 'faqs' && <ContentRows name={t('pertanyaan')} max={LIMITS.faqs} addLabel={t('Tambah pertanyaan')} {...listProps('faqs')} />}
@@ -219,7 +219,7 @@ export function ContentPanel({ onError }: { onError: (e: unknown) => Promise<voi
         </div>
       </div>
       <section className={`${card} flex flex-col gap-3 p-4 md:flex-row md:items-center md:p-5`}>
-        <p className="flex-1 text-[14px] text-ink-soft">{t('Kembalikan semua teks ke bawaan aplikasi.')}</p>
+        <p className="flex-1 text-body-sm text-ink-soft">{t('Kembalikan semua teks ke bawaan aplikasi.')}</p>
         {confirmReset ? (
           <div className="flex gap-2">
             <button type="button" className={btnSecondary} onClick={() => setConfirmReset(false)}>
@@ -238,7 +238,7 @@ export function ContentPanel({ onError }: { onError: (e: unknown) => Promise<voi
       </section>
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur md:left-[240px]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-x-3 gap-y-2 md:px-4">
-          <span className="text-[13px] text-muted">
+          <span className="text-meta text-muted">
             {edit ? t('Selesaikan baris yang sedang diubah dulu.') : dirty ? t('Ada perubahan belum disimpan.') : t('Semua tersimpan.')}
           </span>
           <div className="flex gap-2">

@@ -46,9 +46,9 @@ export function ForgotPassword({ emailReset, initialEmail, onBack }: { emailRese
         <ArrowLeft aria-hidden size={18} />
         {t('Kembali ke masuk')}
       </button>
-      <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{t('Lupa kata sandi')}</h1>
+      <h1 className="text-page font-semibold tracking-[-0.02em]">{t('Lupa kata sandi')}</h1>
       {!emailReset ? (
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{t('Hubungi admin Pikul lewat WhatsApp atau email dengan menyebut email akun Anda. Admin akan mengirim kata sandi sementara; setelah masuk, ganti di Pengaturan → Langganan & akun.')}</p>
+        <p className="mt-2 text-body leading-relaxed text-ink-soft">{t('Hubungi admin Pikul lewat WhatsApp atau email dengan menyebut email akun Anda. Admin akan mengirim kata sandi sementara; setelah masuk, ganti di Pengaturan → Langganan & akun.')}</p>
       ) : step === 'email' ? (
         <form onSubmit={send} noValidate className="mt-4">
           <label htmlFor="forgot-email" className={labelBase}>
@@ -62,12 +62,12 @@ export function ForgotPassword({ emailReset, initialEmail, onBack }: { emailRese
         </form>
       ) : (
         <form onSubmit={reset} noValidate className="mt-4 space-y-4">
-          <p className="text-[15px] text-ink-soft">{t('Jika email terdaftar, kami mengirim kode 6 angka ke {0}.', email.trim())}</p>
+          <p className="text-body text-ink-soft">{t('Jika email terdaftar, kami mengirim kode 6 angka ke {0}.', email.trim())}</p>
           <div>
             <label htmlFor="forgot-code" className={labelBase}>
               {t('Kode')}
             </label>
-            <input id="forgot-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={`${inputBase} text-center text-[24px] font-semibold tracking-[0.4em]`} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+            <input id="forgot-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={`${inputBase} text-center text-amount-lg font-semibold tracking-[0.4em]`} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
             <p className={helperText}>{t('Tidak ada di kotak masuk? Periksa folder spam.')}</p>
           </div>
           <div>
@@ -86,7 +86,7 @@ export function ForgotPassword({ emailReset, initialEmail, onBack }: { emailRese
         </form>
       )}
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-danger-50 px-3 py-2.5 text-[14px] text-danger-700">
+        <p role="alert" className="mt-4 rounded-lg bg-danger-50 px-3 py-2.5 text-body-sm text-danger-700">
           {error}
         </p>
       )}

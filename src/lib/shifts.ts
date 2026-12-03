@@ -1,5 +1,5 @@
 import type { DayClosing, IsoDateTime, Order } from '../types';
-import { DATE_LOCALE } from '../i18n';
+import { fmtTime } from './dates';
 
 /**
  * Shifts within one business day on one device (ADR-027). Pure, so the rules are tested.
@@ -43,4 +43,4 @@ export const saleTime = (order: Pick<Order, 'paidAt' | 'createdAt'>): IsoDateTim
 
 /** "14:05" in the store's time zone. */
 export const formatClockTime = (at: IsoDateTime, timeZone: string): string =>
-  new Intl.DateTimeFormat(DATE_LOCALE, { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date(at));
+  fmtTime(at, timeZone);

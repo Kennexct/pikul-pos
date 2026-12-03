@@ -78,11 +78,11 @@ export function AdminApp() {
     return () => window.removeEventListener(SIGNED_OUT_EVENT, out);
   }, [open]);
 
-  const toaster = <Toaster position="top-center" toastOptions={{ className: '!rounded-lg !border !border-line !bg-surface !text-[14px] !text-ink' }} />;
+  const toaster = <Toaster position="top-center" toastOptions={{ className: '!rounded-lg !border !border-line !bg-surface !text-body-sm !text-ink' }} />;
   if (!gate)
     return notice ? (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-canvas p-4 text-center">
-        <p role="alert" className="text-[15px] text-danger-700">
+        <p role="alert" className="text-body text-danger-700">
           {notice}
         </p>
         <button type="button" className={btnSecondary} onClick={() => void open()}>
@@ -138,7 +138,7 @@ export function AdminApp() {
         >
           <Menu aria-hidden size={22} />
         </button>
-        <p className="min-w-0 flex-1 truncate text-[17px] font-semibold tracking-[-0.01em] text-ink">{sectionLabel(tab)}</p>
+        <p className="min-w-0 flex-1 truncate text-title font-semibold tracking-[-0.01em] text-ink">{sectionLabel(tab)}</p>
         <button
           type="button"
           aria-label={t('Keluar')}
@@ -151,7 +151,7 @@ export function AdminApp() {
       <main className="mx-auto max-w-6xl px-4 py-5 md:px-8 md:py-6">
         <h1 className="sr-only">{sectionLabel(tab)}</h1>
         {notice && (
-          <p role="alert" className="mb-4 text-[14px] text-danger-700">
+          <p role="alert" className="mb-4 text-body-sm text-danger-700">
             {notice}
           </p>
         )}

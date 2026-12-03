@@ -119,12 +119,12 @@ export function PaymentForm({ detail, onDone, onCancel, onError }: Props) {
         <input id="pay-note" className={inputBase} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
       {valid && (
-        <p className="rounded-lg bg-brand-50 px-3 py-2.5 text-[14px] text-brand-800">
+        <p className="rounded-lg bg-brand-50 px-3 py-2.5 text-body-sm text-brand-800">
           {t('Aktif dari {0} sampai {1}.', fmtDate(base), fmtDate(base + n * DAY))} {base > detail.now && t('Sisa masa coba/langganan tidak hilang.')}
         </p>
       )}
       {error && (
-        <p role="alert" className="text-[14px] text-danger-700">
+        <p role="alert" className="text-body-sm text-danger-700">
           {error}
         </p>
       )}
@@ -176,7 +176,7 @@ export function GrantForm({ detail, onDone, onCancel, onError }: Props) {
   };
   return (
     <div className="space-y-4">
-      <p className="text-[14px] text-ink-soft">{t('Masa coba sekarang sampai {0}.', fmtDate(m.trialEndsAt))}</p>
+      <p className="text-body-sm text-ink-soft">{t('Masa coba sekarang sampai {0}.', fmtDate(m.trialEndsAt))}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={option(mode === 'add')} aria-pressed={mode === 'add'} onClick={() => setMode('add')}>
           {t('Tambah hari')}
@@ -207,9 +207,9 @@ export function GrantForm({ detail, onDone, onCancel, onError }: Props) {
         </label>
         <input id="grant-reason" className={inputBase} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('Contoh: promo pameran UMKM')} />
       </div>
-      {validWhen && <p className="rounded-lg bg-brand-50 px-3 py-2.5 text-[14px] text-brand-800">{t('Masa coba baru sampai {0}.', fmtDate(newEnd))}</p>}
+      {validWhen && <p className="rounded-lg bg-brand-50 px-3 py-2.5 text-body-sm text-brand-800">{t('Masa coba baru sampai {0}.', fmtDate(newEnd))}</p>}
       {error && (
-        <p role="alert" className="text-[14px] text-danger-700">
+        <p role="alert" className="text-body-sm text-danger-700">
           {error}
         </p>
       )}

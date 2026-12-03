@@ -1,4 +1,5 @@
 import { AdminError } from './api';
+import { COLOR } from '../lib/tokens';
 
 /**
  * Campaign banner formats. The admin picks one; the uploaded image is centre-cropped and resized to it in the
@@ -57,7 +58,7 @@ export async function fitBanner(file: Blob, format: BannerFormat): Promise<Blob>
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new AdminError('image_unreadable', 400);
-    ctx.fillStyle = '#ffffff'; // transparent PNGs get a white background instead of black
+    ctx.fillStyle = COLOR.surface; // transparent PNGs get a white background instead of black
     ctx.fillRect(0, 0, width, height);
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, width, height);

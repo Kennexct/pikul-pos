@@ -1,6 +1,6 @@
 import { CircleCheck, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { btnPrimary, helperText, labelBase } from '../../components/ui/styles';
+import { btnLink, btnPrimary, helperText, labelBase } from '../../components/ui/styles';
 import { t } from '../../i18n';
 import { PasswordInput } from './PasswordInput';
 import { FormError, SignUpField } from './SignUpField';
@@ -35,10 +35,10 @@ export function SignUpDetails({ verifiedEmail, trialDays, busy, error, onSubmit,
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       {verifiedEmail && (
-        <div className="flex items-center gap-2.5 rounded-lg bg-brand-50 px-3 py-2.5 text-[14px] text-ink">
+        <div className="flex items-center gap-2.5 rounded-lg bg-brand-50 px-3 py-2.5 text-body-sm text-ink">
           <CircleCheck aria-hidden size={18} strokeWidth={1.75} className="shrink-0 text-brand-700" />
           <p className="min-w-0 flex-1 truncate">{t('{0} terverifikasi', verifiedEmail)}</p>
-          <button type="button" className="h-9 shrink-0 rounded-md px-2 text-[13px] font-semibold text-brand-700 hover:bg-brand-100" onClick={onChangeEmail} disabled={busy}>
+          <button type="button" className={`${btnLink} shrink-0`} onClick={onChangeEmail} disabled={busy}>
             {t('Ganti')}
           </button>
         </div>
@@ -84,7 +84,7 @@ export function SignUpDetails({ verifiedEmail, trialDays, busy, error, onSubmit,
         <UserPlus aria-hidden size={18} />
         {busy ? t('Membuat akun…') : t('Buat akun, mulai {0} hari gratis', trialDays)}
       </button>
-      <p className="text-center text-[13px] text-muted">{t('Data ini dipakai tim Pikul untuk menghubungi Anda soal akun dan langganan.')}</p>
+      <p className="text-center text-meta text-muted">{t('Data ini dipakai tim Pikul untuk menghubungi Anda soal akun dan langganan.')}</p>
     </form>
   );
 }

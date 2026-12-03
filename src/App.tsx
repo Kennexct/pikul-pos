@@ -29,6 +29,7 @@ import { useSessionStore } from './store/useSessionStore';
 import { useAccessRefresh } from './hooks/useAccessRefresh';
 import { SignInPage } from './pages/Auth/SignInPage';
 import { t } from './i18n';
+import { COLOR } from './lib/tokens';
 
 // ADR-001: charts + export code load only when Reports is opened.
 const ReportsPage = lazy(() => import('./pages/Reports/ReportsPage'));
@@ -62,9 +63,9 @@ export default function App() {
       position="top-center"
       toastOptions={{
         duration: 2500,
-        className: '!rounded-lg !border !border-line !bg-surface !px-4 !py-3 !text-[14px] !font-medium !text-ink !shadow-pop',
-        success: { iconTheme: { primary: '#0b7a5a', secondary: '#ffffff' } },
-        error: { iconTheme: { primary: '#c2281d', secondary: '#ffffff' } },
+        className: '!rounded-lg !border !border-line !bg-surface !px-4 !py-3 !text-body-sm !font-medium !text-ink !shadow-pop',
+        success: { iconTheme: { primary: COLOR.brand600, secondary: COLOR.surface } },
+        error: { iconTheme: { primary: COLOR.danger600, secondary: COLOR.surface } },
       }}
     />
   );

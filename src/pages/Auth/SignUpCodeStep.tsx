@@ -43,7 +43,7 @@ export function SignUpCodeStep({ email, sentAt, busy, error, onVerify, onResend,
   };
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <div className="flex items-start gap-3 rounded-lg bg-brand-50 px-4 py-3 text-[15px] text-ink">
+      <div className="flex items-start gap-3 rounded-lg bg-brand-50 px-4 py-3 text-body text-ink">
         <MailCheck aria-hidden size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-brand-700" />
         <p>{t('Kode 6 angka sudah dikirim ke {0}.', email)}</p>
       </div>
@@ -58,7 +58,7 @@ export function SignUpCodeStep({ email, sentAt, busy, error, onVerify, onResend,
           maxLength={6}
           autoFocus
           aria-describedby="signup-code-help"
-          className={`${inputBase} num text-center text-[24px] font-semibold tracking-[0.4em]`}
+          className={`${inputBase} num text-center text-amount-lg font-semibold tracking-[0.4em]`}
           value={code}
           onChange={(e) => type(e.target.value)}
         />
