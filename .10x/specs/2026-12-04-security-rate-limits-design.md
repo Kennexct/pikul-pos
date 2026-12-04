@@ -1,4 +1,4 @@
-# Security fixes from the 2026-12-04 audit — design (draft, awaiting Kenny)
+# Security fixes from the 2026-12-04 audit — design (approved 2026-12-04: Kenny chose #1, #2, #4, #5)
 
 Source: audit report `security-audit/2026-12-04-security-audit.md` (project files). Findings #1, #2, #4, #5 in this PR; #3 (storage quotas) and #6 (campaign stat noise) are separate decisions.
 
@@ -11,7 +11,7 @@ Every limit does `countRate` → work → `addRate` in separate statements, so N
 - Neon: one transaction `[select pg_advisory_xact_lock(hashtext(key)), insert into rate_events (key, at) select key, at where (select count(*) from rate_events where key = $1 and at >= $since) < $max returning 1]`. The lock serialises callers on the same key; the second statement runs after the lock with a fresh snapshot (READ COMMITTED), so it sees every earlier committed take. Returns true when a row was inserted.
 - Memory repo: same check-and-push synchronously.
 - Uses the existing `rate_events` table and index. **No migration.**
-- `countRate`/`addRate` stay for "count failures only" cases (password login, admin login), where a success must not use up the budget. Those also get an atomic per-IP *attempt* limit with `takeRate`, so parallel guesses are bounded (see C).
+- `countRate`/`addRate` stay for "count failures only" cases (password login, admin login), where a success must not use up the budget. Admin login also gets an atomic per-IP *attempt* limit with `takeRate`, so parallel guesses are bounded (see C).
 
 ### B. Sign-in / reset / sign-up codes (finding #1)
 - `repo.claimCodeAttempt(email, now) → { codeHash } | null`: `update login_codes set attempts = attempts + 1 where email = $1 and attempts < 5 and expires_at >= $now returning code_hash`. Compare only after a claim succeeds; a correct code deletes the row. Parallel guesses can never exceed 5 per code.
@@ -24,7 +24,7 @@ Every limit does `countRate` → work → `addRate` in separate statements, so N
 ### C. Admin login (finding #4)
 - Remove the global hard lock (`admin_fail:all` ≥ 20 → 429) that lets anyone lock Kenny out. Keep 5 failures / 15 min per IP.
 - Add an atomic per-IP attempt limit (`takeRate('admin_try:ip', 15 min, 10)`) so parallel guesses can't pass the per-IP check.
-- Global safety net instead of a lock: if global failures in 15 min ≥ 200, still allow the attempt but log `admin_login_flood` (password is ≥ 12 chars; 200 guesses / 15 min is not a practical threat).
+- No global limit: the password is ≥ 12 characters, so a distributed guess at 10 tries per IP per 15 min is not a practical threat, while a global lock is a free denial of service.
 
 ### D. Change password (finding #5)
 - `takeRate('pw_change:<account>', 1 h, 5)` before checking the current password, same as `syncReplace`. Wrong-password answers unchanged.
@@ -36,7 +36,7 @@ Every limit does `countRate` → work → `addRate` in separate statements, so N
 - From name: shop name stays for paid accounts; trial accounts send as plain `Pikul` with the shop name only in the subject.
 
 ### Also switched to `takeRate` (same race, no behaviour change)
-signup code per IP, sign-up per IP, checkout per account, campaign events, daily totals, sync replace, password login per IP/email check.
+signup code per IP, checkout per account, campaign events, daily totals, sync replace. Password login and sign-up per IP keep counting only failures/successes (finding #4b, out of scope).
 
 ## Errors and UI
 No new error codes: existing `too_soon`, `too_many`, `too_many_signups`, `locked` (429). The app already shows a message for 429 on these screens; verify copy for code screens.
