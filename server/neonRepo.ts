@@ -120,9 +120,11 @@ export function neonRepo(databaseUrl: string): Repo {
         values (${c.email}, ${c.codeHash}, ${iso(c.expiresAt)}, 0, ${iso(c.sentAt)})
         on conflict (email) do update set code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0, sent_at = excluded.sent_at`;
     },
-    async bumpLoginAttempts(email) {
-      await sql`update login_codes set attempts = attempts + 1 where email = ${email}`;
-    },
+    claimCodeAttempt: (email, now, maxAttempts) =>
+      one(
+        sql`update login_codes set attempts = attempts + 1 where email = ${email} and attempts < ${maxAttempts} and expires_at >= ${iso(now)} returning code_hash` as Promise<Row[]>,
+        (r) => ({ codeHash: r.code_hash as string }),
+      ),
     async deleteLoginCode(email) {
       await sql`delete from login_codes where email = ${email}`;
     },

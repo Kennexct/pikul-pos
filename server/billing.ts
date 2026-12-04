@@ -55,8 +55,7 @@ export async function checkout(deps: Deps, auth: string | null, body: unknown): 
   if (open) return { status: 200, body: { orderId: open.orderId, redirectUrl: open.redirectUrl } };
 
   const rateKey = `checkout:${a.id}`;
-  if ((await deps.repo.countRate(rateKey, now - HOUR_MS)) >= CHECKOUTS_PER_HOUR) return bad('too_many_requests', 429);
-  await deps.repo.addRate(rateKey, now);
+  if (!(await deps.repo.takeRate(rateKey, now - HOUR_MS, CHECKOUTS_PER_HOUR, now))) return bad('too_many_requests', 429);
 
   const orderId = `PKL-${now.toString(36)}-${randomToken(4)}`.toUpperCase();
   let snap: { redirectUrl: string };

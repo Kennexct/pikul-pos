@@ -1,3 +1,7 @@
+# Handoff — security rate limits (2026-12-04)
+
+**Latest:** v0.31.1 on `claude/project-thread-drvt83` (ADR-039), PR open. Use `repo.takeRate(key, since, max, at)` for any new limit (never `countRate` then `addRate`). Codes: `server/codeLimits.ts` (`mayIssueCode`, `mayCheckCode`), `repo.claimCodeAttempt`. New client error `too_many_codes`. e2e: v18 needs the API without `DEV_EMAIL_CODES`, v28 with it. Next ADR: 040.
+
 # Handoff — design consistency (2026-12-03)
 
 **Latest:** v0.30.0 on `claude/project-thread-5b5zt6` (ADR-038). Sizes: `text-caption|meta|body-sm|body|heading|title|lead|amount|page|amount-lg|display|display-lg|receipt` (`--text-*` in `index.css`); override a shared class size with `!`. Dates: `lib/dates.ts` only. Colours outside CSS: `lib/tokens.ts` (generated, run `node scripts/ds-map.mjs` after a token change). Text actions `btnLink`, sentence links `textLink`, confirms `ConfirmSheet`. `npm run ds:check` (CI) prints `Rule: file:line …` for breaks. e2e `v33.py` = screenshots of 16 screens for before/after; `v32.py` now ends by deleting the campaign. Next ADR: 039.

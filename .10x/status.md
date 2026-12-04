@@ -1,5 +1,16 @@
 # Status
 
+## Security fixes: atomic rate limits (v0.31.1) — Merged (PR #37, 2026-12-04)
+Branch `claude/project-thread-drvt83` from `main` `f43fe03`. Kenny ran a security audit (project files `security-audit/`), then chose findings #1, #2, #4, #5. ADR-039. Next ADR: 040. No migration.
+- [x] `takeRate` + `claimCodeAttempt` (Neon + memory); SQL checked concurrently on Postgres 16
+- [x] #1 email codes: attempts claimed atomically, 5/h + 10/day codes per email, 30 checks / 15 min per IP
+- [x] #4 admin login: no global lock, atomic per-IP tries
+- [x] #5 change password: 5 tries/h
+- [x] #2 receipt email: 20/day trial, 100/day paid, 5/day per recipient, trial From = "Pikul"
+- [x] Checks: typecheck, i18n, 405 tests, build, build:vercel; e2e v28 + v18 phone + tablet
+- [x] Kenny: "push to live" → merged to main (Vercel production deploy)
+- Later: #3 storage quotas, #4b password-login race, #7 confirm Resend always on with Google
+
 ## Clearer "Ubah harga" form (v0.31.0) — Merged (2026-12-04)
 Branch `claude/project-thread-kwe4oo` from `main` `63cab1a`. Kenny: "improve ui/ux of stock & price form > specific for price changes". UI only, no data change, no ADR.
 - [x] Variant prices as a price list: name left, price right, promo right under it with a Promo label and an X to remove

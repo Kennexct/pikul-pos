@@ -998,6 +998,7 @@ export const EN = {
   'Terjadi kesalahan di server. Coba lagi sebentar.': 'Something went wrong on the server. Try again shortly.',
   'Terlalu banyak percobaan. Minta kode baru.': 'Too many attempts. Ask for a new code.',
   'Tidak ada di kotak masuk? Periksa folder spam.': 'Not in your inbox? Check your spam folder.',
+  'Terlalu banyak kode diminta untuk email ini. Coba lagi nanti, atau masuk dengan kata sandi.': 'Too many codes asked for this email. Try again later, or sign in with your password.',
   'Tunggu 1 menit sebelum meminta kode baru.': 'Wait 1 minute before asking for a new code.',
   'atau dengan email': 'or with email',
   // v0.15 admin console, plans and campaigns (ADR-014)

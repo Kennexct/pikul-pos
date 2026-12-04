@@ -5,7 +5,8 @@ import type { ApiResponse, Deps, RequestCtx } from './types';
 export const ADMIN_SESSION_MS = 12 * 3_600_000;
 export const LOCK_WINDOW_MS = 15 * 60_000;
 export const MAX_FAILS_PER_IP = 5;
-export const MAX_FAILS_ALL = 20;
+/** Tries (right or wrong) per IP per window, checked atomically so parallel guesses can't pass the failure limit (ADR-039). */
+export const MAX_TRIES_PER_IP = 10;
 export const MIN_PASSWORD = 12;
 
 const bad = (error: string, status = 400): ApiResponse => ({ status, body: { error } });
@@ -19,14 +20,16 @@ export async function adminLogin(deps: Deps, body: unknown, ctx: RequestCtx): Pr
   if (!enabled(deps)) return bad('admin_disabled', 503);
   const now = deps.now();
   const since = now - LOCK_WINDOW_MS;
-  const ipKey = `admin_fail:ip:${ctx.ip || 'unknown'}`;
-  const [ipFails, allFails] = await Promise.all([deps.repo.countRate(ipKey, since), deps.repo.countRate('admin_fail:all', since)]);
-  if (ipFails >= MAX_FAILS_PER_IP || allFails >= MAX_FAILS_ALL) return bad('locked', 429);
+  const ip = ctx.ip || 'unknown';
+  const ipKey = `admin_fail:ip:${ip}`;
+  // ADR-039: no global lock (anyone could lock Kenny out); the ≥ 12-character password carries the rest.
+  if ((await deps.repo.countRate(ipKey, since)) >= MAX_FAILS_PER_IP) return bad('locked', 429);
+  if (!(await deps.repo.takeRate(`admin_try:ip:${ip}`, since, MAX_TRIES_PER_IP, now))) return bad('locked', 429);
   const password = (body as { password?: unknown })?.password;
   const given = typeof password === 'string' && password.length <= 256 ? password : '';
   const ok = safeEqual(await sha256(given), await sha256(deps.adminPassword!));
   if (!ok) {
-    await Promise.all([deps.repo.addRate(ipKey, now), deps.repo.addRate('admin_fail:all', now)]);
+    await deps.repo.addRate(ipKey, now);
     return bad('wrong_password', 401);
   }
   const token = randomToken();

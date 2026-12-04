@@ -116,7 +116,8 @@ export interface Repo extends AdminRepo, SyncRepo, ReceiptRepo, CheckoutRepo, Ca
 
   getLoginCode(email: string): Promise<LoginCode | null>;
   putLoginCode(c: LoginCode): Promise<void>;
-  bumpLoginAttempts(email: string): Promise<void>;
+  /** Uses one of the code's attempts atomically (ADR-039). Null when there is no live code or no attempt left. */
+  claimCodeAttempt(email: string, now: number, maxAttempts: number): Promise<{ codeHash: string } | null>;
   deleteLoginCode(email: string): Promise<void>;
 
   putRefreshToken(t: RefreshToken): Promise<void>;

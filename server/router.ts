@@ -51,19 +51,19 @@ export async function route(deps: Deps, method: string, path: string, auth: stri
     case 'POST /api/auth/signup/code':
       return requestSignupCode(deps, body, ctx);
     case 'POST /api/auth/signup/verify':
-      return verifySignupCode(deps, body);
+      return verifySignupCode(deps, body, ctx);
     case 'POST /api/auth/signup':
       return signUp(deps, body, ctx);
     case 'POST /api/auth/login':
       return passwordLogin(deps, body, ctx);
     case 'POST /api/auth/reset':
-      return resetPassword(deps, body);
+      return resetPassword(deps, body, ctx);
     case 'POST /api/auth/password':
       return changePassword(deps, auth, body);
     case 'POST /api/auth/code':
       return requestCode(deps, body);
     case 'POST /api/auth/verify':
-      return verifyCode(deps, body);
+      return verifyCode(deps, body, ctx);
     case 'POST /api/auth/google':
       return googleSignIn(deps, body);
     case 'POST /api/auth/refresh':

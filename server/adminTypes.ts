@@ -148,6 +148,8 @@ export interface AdminRepo {
   deleteAdminSession(tokenHash: string): Promise<void>;
   countRate(key: string, since: number): Promise<number>;
   addRate(key: string, at: number): Promise<void>;
+  /** Records one event for `key` only if fewer than `max` happened since `since`, atomically per key (ADR-039). True = allowed. */
+  takeRate(key: string, since: number, max: number, at: number): Promise<boolean>;
 
   upsertDaily(accountId: string, rows: DailyRow[], receivedAt: number): Promise<void>;
   dailySeries(span: DateSpan, accountId?: string): Promise<DaySeriesRow[]>;

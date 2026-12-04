@@ -1,5 +1,6 @@
 import { isResponse, requireAdmin } from './adminAuth';
-import { accountFromBearer, checkCode, CODE_RESEND_MS, issueCode, normalizeEmail, session } from './auth';
+import { accountFromBearer, checkCode, CODE_MAX_ATTEMPTS, CODE_RESEND_MS, issueCode, normalizeEmail, session } from './auth';
+import { mayCheckCode, mayIssueCode } from './codeLimits';
 import { randomToken, safeEqual, sha256 } from './crypto';
 import { hashPassword, isValidPassword, temporaryPassword, verifyPassword } from './password';
 import { trialDays } from './settings';
@@ -14,6 +15,8 @@ export const MAX_SIGNUPS_PER_IP = 10;
 export const MAX_SIGNUP_CODES_PER_IP = 20;
 /** How long a confirmed email stays confirmed: the merchant can close the tab after the code and finish later (ADR-030). */
 export const SIGNUP_TICKET_TTL_MS = 24 * 60 * 60_000;
+export const PW_CHANGE_WINDOW_MS = 60 * 60_000;
+export const MAX_PW_CHANGE_TRIES = 5;
 
 const bad = (error: string, status = 400): ApiResponse => ({ status, body: { error } });
 const CONTROL = /[\u0000-\u001f\u007f]/;
@@ -81,8 +84,9 @@ export async function requestSignupCode(deps: Deps, body: unknown, ctx: RequestC
   const prev = await deps.repo.getLoginCode(email);
   if (prev && now - prev.sentAt < CODE_RESEND_MS) return bad('too_soon', 429);
   const ipKey = `signup_code:ip:${ctx.ip || 'unknown'}`;
-  if ((await deps.repo.countRate(ipKey, now - SIGNUP_WINDOW_MS)) >= MAX_SIGNUP_CODES_PER_IP) return bad('too_many_signups', 429);
-  await deps.repo.addRate(ipKey, now);
+  if (!(await deps.repo.takeRate(ipKey, now - SIGNUP_WINDOW_MS, MAX_SIGNUP_CODES_PER_IP, now))) return bad('too_many_signups', 429);
+  const capped = await mayIssueCode(deps, email);
+  if (capped) return capped;
   await issueCode(deps, email, 'signup');
   return { status: 200, body: { ok: true } };
 }
@@ -93,11 +97,13 @@ const ticketHash = (email: string, ticket: string) => sha256(`ticket:${email}:${
  * Sign-up step 2 (ADR-030): the code proves the email. It is swapped for a ticket that stays valid for 24 hours,
  * so step 3 (shop details and password) can be finished later on this device. Still no account.
  */
-export async function verifySignupCode(deps: Deps, body: unknown): Promise<ApiResponse> {
+export async function verifySignupCode(deps: Deps, body: unknown, ctx: RequestCtx): Promise<ApiResponse> {
   if (!deps.emailEnabled) return bad('email_disabled', 404);
   const b = (body ?? {}) as Record<string, unknown>;
   const email = normalizeEmail(b.email);
   if (!email) return bad('invalid_code');
+  const limited = await mayCheckCode(deps, ctx);
+  if (limited) return limited;
   if (await deps.repo.findAccountByEmail(email)) return bad('email_taken', 409);
   const failed = await checkCode(deps, email, typeof b.code === 'string' ? b.code.trim() : '');
   if (failed) return failed;
@@ -111,10 +117,8 @@ export async function verifySignupCode(deps: Deps, body: unknown): Promise<ApiRe
 /** Null = the ticket from step 2 is valid for this email. */
 async function checkTicket(deps: Deps, email: string, ticket: unknown): Promise<ApiResponse | null> {
   if (typeof ticket !== 'string' || !/^[0-9a-f]{64}$/.test(ticket)) return bad('ticket_expired');
-  const row = await deps.repo.getLoginCode(email);
-  if (!row || row.expiresAt < deps.now() || row.attempts >= 5) return bad('ticket_expired');
-  if (safeEqual(row.codeHash, await ticketHash(email, ticket))) return null;
-  await deps.repo.bumpLoginAttempts(email);
+  const claim = await deps.repo.claimCodeAttempt(email, deps.now(), CODE_MAX_ATTEMPTS);
+  if (claim && safeEqual(claim.codeHash, await ticketHash(email, ticket))) return null;
   return bad('ticket_expired');
 }
 
@@ -128,6 +132,8 @@ export async function signUp(deps: Deps, body: unknown, ctx: RequestCtx): Promis
   if ((await deps.repo.countRate(ipKey, now - SIGNUP_WINDOW_MS)) >= MAX_SIGNUPS_PER_IP) return bad('too_many_signups', 429);
   if (await deps.repo.findAccountByEmail(email)) return bad('email_taken', 409);
   if (deps.emailEnabled) {
+    const limited = await mayCheckCode(deps, ctx);
+    if (limited) return limited;
     // ADR-030: the ticket from step 2. ADR-029 clients (one form + code) still send the code itself.
     const code = typeof b.code === 'string' ? b.code.trim() : '';
     if (!code && b.ticket === undefined) return bad('code_required');
@@ -163,12 +169,14 @@ export async function passwordLogin(deps: Deps, body: unknown, ctx: RequestCtx):
 }
 
 /** Forgot password: the code from /api/auth/code plus a new password. Signs out every other device. */
-export async function resetPassword(deps: Deps, body: unknown): Promise<ApiResponse> {
+export async function resetPassword(deps: Deps, body: unknown, ctx: RequestCtx): Promise<ApiResponse> {
   if (!deps.emailEnabled) return bad('email_disabled', 404);
   const b = (body ?? {}) as { email?: unknown; code?: unknown; password?: unknown };
   const email = normalizeEmail(b.email);
   if (!email) return bad('invalid_code');
   if (!isValidPassword(b.password)) return bad('weak_password');
+  const limited = await mayCheckCode(deps, ctx);
+  if (limited) return limited;
   const failed = await checkCode(deps, email, typeof b.code === 'string' ? b.code.trim() : '');
   if (failed) return failed;
   const a = await deps.repo.findAccountByEmail(email);
@@ -184,6 +192,9 @@ export async function changePassword(deps: Deps, auth: string | null, body: unkn
   if (!a) return bad('signed_out', 401);
   const b = (body ?? {}) as { current?: unknown; password?: unknown };
   if (!isValidPassword(b.password)) return bad('weak_password');
+  const now = deps.now();
+  // ADR-039: a device's token must not allow unlimited guesses at the owner's password.
+  if (!(await deps.repo.takeRate(`pw_change:${a.id}`, now - PW_CHANGE_WINDOW_MS, MAX_PW_CHANGE_TRIES, now))) return bad('locked', 429);
   const current = typeof b.current === 'string' && b.current.length <= 256 ? b.current : '';
   if (!(await verifyPassword(current, await deps.repo.getPasswordHash(a.id)))) return bad('wrong_password', 400);
   await deps.repo.setPasswordHash(a.id, await hashPassword(b.password), deps.now());

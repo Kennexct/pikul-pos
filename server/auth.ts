@@ -1,5 +1,6 @@
+import { mayCheckCode, mayIssueCode } from './codeLimits';
 import { randomCode, randomToken, safeEqual, sha256 } from './crypto';
-import { DAY_MS, type Account, type CodePurpose, type ApiResponse, type Deps, type RefreshToken } from './types';
+import { DAY_MS, type Account, type CodePurpose, type ApiResponse, type Deps, type RefreshToken, type RequestCtx } from './types';
 
 export const CODE_TTL_MS = 10 * 60_000;
 export const CODE_RESEND_MS = 60_000;
@@ -38,6 +39,8 @@ export async function requestCode(deps: Deps, body: unknown): Promise<ApiRespons
   const now = deps.now();
   const prev = await deps.repo.getLoginCode(email);
   if (prev && now - prev.sentAt < CODE_RESEND_MS) return bad('too_soon', 429);
+  const capped = await mayIssueCode(deps, email);
+  if (capped) return capped;
   if (!(await deps.repo.findAccountByEmail(email))) return { status: 200, body: { ok: true } };
   await issueCode(deps, email, 'signin');
   return { status: 200, body: { ok: true } };
@@ -56,24 +59,25 @@ export async function checkCode(deps: Deps, email: string, code: string): Promis
   if (!/^\d{6}$/.test(code)) return bad('invalid_code');
   const row = await deps.repo.getLoginCode(email);
   if (!row || row.expiresAt < deps.now()) return bad('code_expired');
-  if (row.attempts >= CODE_MAX_ATTEMPTS) {
+  // ADR-039: the attempt is used up before the compare, in one statement, so parallel guesses can't pass 5.
+  const claim = await deps.repo.claimCodeAttempt(email, deps.now(), CODE_MAX_ATTEMPTS);
+  if (!claim) {
     await deps.repo.deleteLoginCode(email);
     return bad('too_many_attempts', 429);
   }
-  if (!safeEqual(row.codeHash, await sha256(`${email}:${code}`))) {
-    await deps.repo.bumpLoginAttempts(email);
-    return bad('invalid_code');
-  }
+  if (!safeEqual(claim.codeHash, await sha256(`${email}:${code}`))) return bad('invalid_code');
   await deps.repo.deleteLoginCode(email);
   return null;
 }
 
 /** Email-code sign-in for an existing account. Accounts are created only by sign-up (ADR-023). */
-export async function verifyCode(deps: Deps, body: unknown): Promise<ApiResponse> {
+export async function verifyCode(deps: Deps, body: unknown, ctx: RequestCtx): Promise<ApiResponse> {
   const b = body as { email?: unknown; code?: unknown };
   const email = normalizeEmail(b?.email);
   const code = typeof b?.code === 'string' ? b.code.trim() : '';
   if (!email) return bad('invalid_code');
+  const limited = await mayCheckCode(deps, ctx);
+  if (limited) return limited;
   const failed = await checkCode(deps, email, code);
   if (failed) return failed;
   const a = await deps.repo.findAccountByEmail(email);
