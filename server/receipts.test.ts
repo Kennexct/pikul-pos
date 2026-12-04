@@ -4,10 +4,10 @@ import { receiptFrom } from './mailer';
 import { memoryRepo } from './memoryRepo';
 import { passSigner } from './pass';
 import { checkEmailAddress, checkReceiptDoc, RECEIPT_TTL_MS } from './receiptCheck';
-import { MAX_RECEIPT_EMAILS_PER_DAY } from './receipts';
+import { MAX_RECEIPT_EMAILS_PER_DAY, MAX_RECEIPT_EMAILS_PER_RECIPIENT, MAX_TRIAL_RECEIPT_EMAILS_PER_DAY } from './receipts';
 import { route } from './router';
 import { signUpOrIn } from './testSignup';
-import type { Deps, ReceiptMail } from './types';
+import { DAY_MS, type Deps, type ReceiptMail } from './types';
 
 const T0 = Date.UTC(2026, 10, 28, 3);
 const ORDER = '0193a000-0000-7000-8000-000000000201';
@@ -57,6 +57,11 @@ beforeEach(async () => {
 const call = (method: string, path: string, token: string | null, body?: unknown) =>
   route(deps, method, path, token ? `Bearer ${token}` : null, body === undefined ? '' : JSON.stringify(body), { ip: '10.0.0.1', query: new URLSearchParams() });
 const tokenFor = async (email: string) => ((await signUpOrIn(deps, email)).body as { refreshToken: string }).refreshToken;
+/** Gives the account a paid period past its trial. */
+const makePaid = async (email: string) => {
+  const a = (await deps.repo.findAccountByEmail(email))!;
+  await deps.repo.setPaidUntil(a.id, a.trialEndsAt + 30 * DAY_MS);
+};
 const share = (t: string | null, over: Record<string, unknown> = {}) => call('POST', '/api/receipts/share', t, { token: TOKEN, orderId: ORDER, doc: doc(), png: PNG, ...over });
 
 describe('receipt share', () => {
@@ -117,6 +122,7 @@ describe('receipt share', () => {
 describe('receipt email', () => {
   it('sends the receipt with the PNG attached, from the shop via Pikul, reply-to the owner', async () => {
     const t = await tokenFor('owner@x.id');
+    await makePaid('owner@x.id');
     await share(t);
     const res = await call('POST', '/api/receipts/email', t, { token: TOKEN, to: ' Budi@Mail.com ' });
     expect(res.status).toBe(200);
@@ -133,11 +139,33 @@ describe('receipt email', () => {
     const b = await tokenFor('b@x.id');
     expect((await call('POST', '/api/receipts/email', b, { token: TOKEN, to: 'c@x.id' })).status).toBe(404);
     expect((await call('POST', '/api/receipts/email', a, { token: TOKEN, to: 'a@x.id, b@x.id' })).body).toEqual({ error: 'invalid_email' });
-    for (let i = 0; i < MAX_RECEIPT_EMAILS_PER_DAY; i++) await call('POST', '/api/receipts/email', a, { token: TOKEN, to: 'c@x.id' });
-    expect((await call('POST', '/api/receipts/email', a, { token: TOKEN, to: 'c@x.id' })).status).toBe(429);
+    await makePaid('a@x.id');
+    for (let i = 0; i < MAX_RECEIPT_EMAILS_PER_DAY; i++) await call('POST', '/api/receipts/email', a, { token: TOKEN, to: `c${i}@x.id` });
+    expect((await call('POST', '/api/receipts/email', a, { token: TOKEN, to: 'new@x.id' })).status).toBe(429);
     deps.mailer = { sendLoginCode: async () => undefined };
     expect((await call('POST', '/api/receipts/email', a, { token: TOKEN, to: 'c@x.id' })).status).toBe(503);
     expect((await call('GET', '/api/auth/options', null)).body).toMatchObject({ receiptEmail: false });
+  });
+});
+
+describe('receipt email limits (ADR-039)', () => {
+  it('a trial sends as plain Pikul, at most 20 a day', async () => {
+    const t = await tokenFor('trial@x.id');
+    await share(t);
+    expect((await call('POST', '/api/receipts/email', t, { token: TOKEN, to: 'b@x.id' })).status).toBe(200);
+    expect(sent[0]).toMatchObject({ fromName: '', subject: 'Struk INV-20261128-A001 · Kopi <Sari>' });
+    for (let i = 1; i < MAX_TRIAL_RECEIPT_EMAILS_PER_DAY; i++) await call('POST', '/api/receipts/email', t, { token: TOKEN, to: `c${i}@x.id` });
+    expect((await call('POST', '/api/receipts/email', t, { token: TOKEN, to: 'z@x.id' })).status).toBe(429);
+    expect(sent).toHaveLength(MAX_TRIAL_RECEIPT_EMAILS_PER_DAY);
+  });
+
+  it('one recipient gets at most 5 a day, even in parallel', async () => {
+    const t = await tokenFor('owner@x.id');
+    await makePaid('owner@x.id');
+    await share(t);
+    const all = await Promise.all(Array.from({ length: 12 }, () => call('POST', '/api/receipts/email', t, { token: TOKEN, to: 'same@x.id' })));
+    expect(all.filter((r) => r.status === 200)).toHaveLength(MAX_RECEIPT_EMAILS_PER_RECIPIENT);
+    expect((await call('POST', '/api/receipts/email', t, { token: TOKEN, to: 'other@x.id' })).status).toBe(200);
   });
 });
 

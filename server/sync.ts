@@ -148,8 +148,7 @@ export async function syncReplace(deps: Deps, auth: string | null, body: unknown
   if (!isUuid(b.storeId)) return bad('invalid_store');
   const now = deps.now();
   const key = `sync-replace:${a.account.id}`;
-  if ((await deps.repo.countRate(key, now - HOUR_MS)) >= MAX_REPLACE_TRIES_PER_HOUR) return { status: 429, body: { error: 'too_many' } };
-  await deps.repo.addRate(key, now);
+  if (!(await deps.repo.takeRate(key, now - HOUR_MS, MAX_REPLACE_TRIES_PER_HOUR, now))) return { status: 429, body: { error: 'too_many' } };
   const hash = await deps.repo.getPasswordHash(a.account.id);
   if (typeof b.password !== 'string' || !(await verifyPassword(b.password, hash))) return { status: 403, body: { error: 'wrong_password' } };
   await deps.repo.rebindStore(a.account.id, b.storeId, now);

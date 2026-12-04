@@ -17,6 +17,7 @@ const ERRORS: Record<string, string> = {
   too_many_signups: t('Terlalu banyak pendaftaran dari jaringan ini. Coba lagi dalam 1 jam.'),
   no_account: t('Belum ada akun dengan email ini. Daftar dulu.'),
   email_disabled: t('Reset lewat email belum tersedia. Hubungi admin Pikul.'),
+  too_many_codes: t('Terlalu banyak kode diminta untuk email ini. Coba lagi nanti, atau masuk dengan kata sandi.'),
   too_soon: t('Tunggu 1 menit sebelum meminta kode baru.'),
   invalid_code: t('Kode salah. Periksa lagi email Anda.'),
   code_required: t('Masukkan kode verifikasi dari email Anda.'),

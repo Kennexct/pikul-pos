@@ -74,9 +74,11 @@ export function memoryRepo(): Repo & { accounts: Map<string, Account>; campaigns
     async putLoginCode(c) {
       codes.set(c.email, structuredClone(c));
     },
-    async bumpLoginAttempts(email) {
+    async claimCodeAttempt(email, now, maxAttempts) {
       const c = codes.get(email);
-      if (c) c.attempts++;
+      if (!c || c.attempts >= maxAttempts || c.expiresAt < now) return null;
+      c.attempts++;
+      return { codeHash: c.codeHash };
     },
     async deleteLoginCode(email) {
       codes.delete(email);

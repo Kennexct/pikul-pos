@@ -1,4 +1,5 @@
-import { accountFromBearer } from './auth';
+import { accountFromBearer, entitledUntil, planOf } from './auth';
+import { sha256 } from './crypto';
 import { checkEmailAddress, checkReceiptDoc, checkReceiptPng, isReceiptToken, RECEIPT_TTL_MS } from './receiptCheck';
 import { missingReceiptPage, receiptEmailHtml, receiptEmailText, receiptPage } from './receiptHtml';
 import { isUuid } from './syncCheck';
@@ -9,7 +10,10 @@ import type { ApiResponse, Deps } from './types';
  * (never on the sell path); anyone with the unguessable link sees it for 90 days. Email goes through Resend.
  */
 
+/** ADR-039: a free trial can't be used as a mail relay; paid shops keep the old limit. */
 export const MAX_RECEIPT_EMAILS_PER_DAY = 100;
+export const MAX_TRIAL_RECEIPT_EMAILS_PER_DAY = 20;
+export const MAX_RECEIPT_EMAILS_PER_RECIPIENT = 5;
 const DAY_MS = 86_400_000;
 const bad = (error: string, status = 400): ApiResponse => ({ status, body: { error } });
 const signedOut = bad('signed_out', 401);
@@ -50,15 +54,16 @@ export async function emailReceipt(deps: Deps, auth: string | null, body: unknow
   const now = deps.now();
   const share = await deps.repo.getReceiptShare(b.token);
   if (!share || share.accountId !== account.id || share.expiresAt < now) return bad('not_found', 404);
-  const key = `receipt_mail:${account.id}`;
-  if ((await deps.repo.countRate(key, now - DAY_MS)) >= MAX_RECEIPT_EMAILS_PER_DAY) return bad('too_many', 429);
-  await deps.repo.addRate(key, now);
+  const paid = planOf(account) === 'paid' && entitledUntil(account) >= now;
+  const perDay = paid ? MAX_RECEIPT_EMAILS_PER_DAY : MAX_TRIAL_RECEIPT_EMAILS_PER_DAY;
+  if (!(await deps.repo.takeRate(`receipt_mail:${account.id}:to:${await sha256(to)}`, now - DAY_MS, MAX_RECEIPT_EMAILS_PER_RECIPIENT, now))) return bad('too_many', 429);
+  if (!(await deps.repo.takeRate(`receipt_mail:${account.id}`, now - DAY_MS, perDay, now))) return bad('too_many', 429);
   const link = receiptLink(deps, share.token);
   const doc = share.doc;
   const word = doc.lang === 'en' ? 'Receipt' : 'Struk';
   await deps.mailer.sendReceipt({
     to,
-    fromName: doc.shop.name,
+    fromName: paid ? doc.shop.name : '', // trial mail comes from plain "Pikul"; the shop name stays in the subject
     replyTo: account.email || null,
     subject: `${word} ${doc.receiptNo} · ${doc.shop.name}${doc.banner ? ` (${doc.banner})` : ''}`,
     html: receiptEmailHtml(doc, link),

@@ -87,6 +87,11 @@ export function memoryAdminRepo(accounts: Map<string, Account>) {
     async addRate(key, at) {
       rates.push({ key, at });
     },
+    async takeRate(key, since, max, at) {
+      if (rates.filter((r) => r.key === key && r.at >= since).length >= max) return false;
+      rates.push({ key, at });
+      return true;
+    },
     async upsertDaily(accountId, rows) {
       for (const r of rows) {
         const k = `${accountId}|${r.businessDate}`;

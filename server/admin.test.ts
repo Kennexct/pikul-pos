@@ -1,6 +1,6 @@
 import { exportJWK, generateKeyPair } from 'jose';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ADMIN_SESSION_MS, MAX_FAILS_ALL, MAX_FAILS_PER_IP } from './adminAuth';
+import { ADMIN_SESSION_MS, MAX_FAILS_PER_IP, MAX_TRIES_PER_IP } from './adminAuth';
 import { memoryRepo } from './memoryRepo';
 import { passSigner } from './pass';
 import { route } from './router';
@@ -77,14 +77,20 @@ describe('admin access (ADR-020)', () => {
     expect((await call('GET', '/api/admin/me', undefined, admin)).status).toBe(401);
   });
 
-  it('locks an IP after 5 wrong passwords for 15 minutes, and everyone after 20', async () => {
+  it('locks an IP after 5 wrong passwords for 15 minutes, but never everyone', async () => {
     for (let i = 0; i < MAX_FAILS_PER_IP; i++) await call('POST', '/api/admin/login', { password: 'x' }, undefined, '1.1.1.1');
     expect((await call('POST', '/api/admin/login', { password: PASSWORD }, undefined, '1.1.1.1')).body).toEqual({ error: 'locked' });
     expect(await adminLogin('2.2.2.2')).toMatch(/^[0-9a-f]{64}$/);
     now += 15 * 60_000 + 1;
     expect(await adminLogin('1.1.1.1')).toMatch(/^[0-9a-f]{64}$/);
-    for (let i = 0; i < MAX_FAILS_ALL; i++) await call('POST', '/api/admin/login', { password: 'x' }, undefined, `3.3.3.${i}`);
-    expect((await call('POST', '/api/admin/login', { password: PASSWORD }, undefined, '4.4.4.4')).body).toEqual({ error: 'locked' });
+    for (let i = 0; i < 50; i++) await call('POST', '/api/admin/login', { password: 'x' }, undefined, `3.3.${i}.1`);
+    expect(await adminLogin('4.4.4.4')).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('parallel guesses from one IP cannot pass the limit', async () => {
+    const all = await Promise.all(Array.from({ length: 30 }, () => call('POST', '/api/admin/login', { password: 'x' }, undefined, '5.5.5.5')));
+    expect(all.filter((r) => r.status === 401).length).toBeLessThanOrEqual(MAX_TRIES_PER_IP);
+    expect(all.filter((r) => r.status === 429).length).toBeGreaterThan(0);
   });
 
   it('is closed when ADMIN_PASSWORD is missing or short', async () => {

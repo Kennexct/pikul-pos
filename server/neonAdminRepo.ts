@@ -129,6 +129,15 @@ export function neonAdminRepo(sql: Sql): AdminRepo {
       await sql`insert into rate_events (key, at) values (${key}, ${iso(at)})`;
       if (Math.random() < 0.02) await sql`delete from rate_events where at < ${iso(at - 86_400_000)}`;
     },
+    async takeRate(key, since, max, at) {
+      const [, inserted] = (await sql.transaction([
+        sql`select pg_advisory_xact_lock(hashtext(${key}))`,
+        sql`insert into rate_events (key, at) select ${key}, ${iso(at)}
+          where (select count(*) from rate_events where key = ${key} and at >= ${iso(since)}) < ${max} returning 1 as ok`,
+      ])) as Row[][];
+      if (Math.random() < 0.02) await sql`delete from rate_events where at < ${iso(at - 86_400_000)}`;
+      return (inserted?.length ?? 0) > 0;
+    },
     async upsertDaily(accountId, list, receivedAt) {
       if (list.length === 0) return;
       await sql.transaction(
