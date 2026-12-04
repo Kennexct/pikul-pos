@@ -1,5 +1,16 @@
 # Status
 
+## Clearer "Ubah harga" form (v0.31.0) — Merged (2026-12-04)
+Branch `claude/project-thread-kwe4oo` from `main` `63cab1a`. Kenny: "improve ui/ux of stock & price form > specific for price changes". UI only, no data change, no ADR.
+- [x] Variant prices as a price list: name left, price right, promo right under it with a Promo label and an X to remove
+- [x] A changed price says what it was: "Sebelumnya Rp18.000 · naik Rp2.000 (+11%)"; unchanged fields have no helper line (old "Sekarang …" removed)
+- [x] Wrong prices flagged at the field (red border, aria-invalid): empty price, promo not below normal, missing promo price
+- [x] Footer counts changes ("3 harga berubah · berlaku untuk pesanan berikutnya"); "Simpan harga" off until something changed and nothing is wrong
+- [x] "Lama promo" quick periods: Tanpa batas, Hari ini saja, 7 hari, Sampai akhir bulan (dates still editable)
+- [x] Price list: pencil instead of ">", red "Promo" under items on promo
+- [x] Checks: typecheck, i18n, 392 tests (new `lib/priceDraft.test.ts`), build; e2e v34 (new, was v33 before the merge) and v31 on phone + tablet
+- [x] Updated with main after PR #35 (design consistency): list text moved onto the type-scale tokens, e2e renamed v34, version 0.31.0; merged to main
+
 ## Design consistency: type scale, icon sizes, dates, colour mirror (v0.30.0) — In review (2026-12-03)
 Branch `claude/project-thread-5b5zt6` from `main` `63cab1a`. Kenny asked for an audit of components/design/format consistency (Claude Doc "Pikul design consistency audit"), then chose "Quick wins plus tokens". ADR-038. Next ADR: 039.
 - [x] Type-scale tokens `--text-*` (19 inline sizes → 13 names, nothing under 12px, every page h1 22px)

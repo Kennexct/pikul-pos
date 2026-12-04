@@ -14,6 +14,10 @@ interface RupiahInputProps {
   /** Enter / "next" key on the phone keypad. */
   onEnter?: () => void;
   enterKeyHint?: 'next' | 'done';
+  /** Red border and aria-invalid; pair with an error line linked by `describedBy`. */
+  isInvalid?: boolean;
+  /** Id of the helper or error line under the field. */
+  describedBy?: string;
 }
 
 const groupFormatter = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
@@ -24,7 +28,7 @@ const groupFormatter = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 
  * (typing 10.000 used to become 100.000). A zero shows as the grey "0" placeholder; with any other
  * placeholder ("Ikut harga dasar") a typed 0 stays visible because it means something.
  */
-export function RupiahInput({ id, value, onChange, placeholder = '0', autoFocus, ariaLabel, size = 'md', onEnter, enterKeyHint }: RupiahInputProps) {
+export function RupiahInput({ id, value, onChange, placeholder = '0', autoFocus, ariaLabel, size = 'md', onEnter, enterKeyHint, isInvalid = false, describedBy }: RupiahInputProps) {
   /** Safari/iOS collapse the selection on the mouseup that follows focus; skip that one. */
   const justFocused = useRef(false);
   const sizeClass = size === 'lg' ? 'h-14 text-page font-semibold' : 'font-semibold';
@@ -34,6 +38,8 @@ export function RupiahInput({ id, value, onChange, placeholder = '0', autoFocus,
       <input
         id={id}
         aria-label={ariaLabel}
+        aria-invalid={isInvalid || undefined}
+        aria-describedby={describedBy}
         inputMode="numeric"
         autoComplete="off"
         autoFocus={autoFocus}
@@ -59,7 +65,7 @@ export function RupiahInput({ id, value, onChange, placeholder = '0', autoFocus,
           }
         }}
         onChange={(event) => onChange(parseRupiah(event.target.value))}
-        className={`${inputBase} num pl-11 text-right ${sizeClass}`}
+        className={`${inputBase} num pl-11 text-right ${sizeClass} ${isInvalid ? 'border-danger-600! focus:ring-danger-600/15!' : ''}`}
       />
     </div>
   );
