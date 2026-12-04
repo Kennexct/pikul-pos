@@ -36,7 +36,7 @@ Every limit does `countRate` → work → `addRate` in separate statements, so N
 - From name: shop name stays for paid accounts; trial accounts send as plain `Pikul` with the shop name only in the subject.
 
 ### Also switched to `takeRate` (same race, no behaviour change)
-signup code per IP, checkout per account, campaign events, daily totals, sync replace. Password login and sign-up per IP keep counting only failures/successes (finding #4b, out of scope).
+signup code per IP, checkout per account, sync replace. Campaign events and daily totals keep counting only valid posts (analytics, no security effect). Password login and sign-up per IP keep counting only failures/successes (finding #4b, out of scope).
 
 ## Errors and UI
 No new error codes: existing `too_soon`, `too_many`, `too_many_signups`, `locked` (429). The app already shows a message for 429 on these screens; verify copy for code screens.

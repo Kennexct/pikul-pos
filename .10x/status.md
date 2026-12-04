@@ -1,14 +1,15 @@
 # Status
 
-## Security fixes: atomic rate limits (v0.31.1) — Building (2026-12-04)
-Branch `claude/project-thread-drvt83` from `main` `f43fe03`. Kenny ran a security audit (project files `security-audit/`), then chose findings #1, #2, #4, #5. ADR-039. Next ADR: 040.
-- [ ] `takeRate` + `claimCodeAttempt` (Neon + memory)
-- [ ] #1 email codes: attempts claimed atomically, 5/h + 10/day codes per email, 30 checks / 15 min per IP
-- [ ] #4 admin login: no global lock, atomic per-IP tries
-- [ ] #5 change password: 5 tries/h
-- [ ] #2 receipt email: 20/day trial, 100/day paid, 5/day per recipient, trial From = "Pikul"
-- [ ] Checks
-- Later: #3 storage quotas, #7 confirm Resend always on with Google
+## Security fixes: atomic rate limits (v0.31.1) — In review (2026-12-04)
+Branch `claude/project-thread-drvt83` from `main` `f43fe03`. Kenny ran a security audit (project files `security-audit/`), then chose findings #1, #2, #4, #5. ADR-039. Next ADR: 040. No migration.
+- [x] `takeRate` + `claimCodeAttempt` (Neon + memory); SQL checked concurrently on Postgres 16
+- [x] #1 email codes: attempts claimed atomically, 5/h + 10/day codes per email, 30 checks / 15 min per IP
+- [x] #4 admin login: no global lock, atomic per-IP tries
+- [x] #5 change password: 5 tries/h
+- [x] #2 receipt email: 20/day trial, 100/day paid, 5/day per recipient, trial From = "Pikul"
+- [x] Checks: typecheck, i18n, 405 tests, build, build:vercel; e2e v28 + v18 phone + tablet
+- [ ] Kenny: review the PR and merge
+- Later: #3 storage quotas, #4b password-login race, #7 confirm Resend always on with Google
 
 ## Clearer "Ubah harga" form (v0.31.0) — Merged (2026-12-04)
 Branch `claude/project-thread-kwe4oo` from `main` `63cab1a`. Kenny: "improve ui/ux of stock & price form > specific for price changes". UI only, no data change, no ADR.

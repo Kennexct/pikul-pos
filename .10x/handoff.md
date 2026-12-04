@@ -1,6 +1,6 @@
 # Handoff — security rate limits (2026-12-04)
 
-**Latest:** building on `claude/project-thread-drvt83` (ADR-039). Plan in `decisions/engineering-manager/security-rate-limits.md`. Spec `specs/2026-12-04-security-rate-limits-design.md`. Next ADR: 040.
+**Latest:** v0.31.1 on `claude/project-thread-drvt83` (ADR-039), PR open. Use `repo.takeRate(key, since, max, at)` for any new limit (never `countRate` then `addRate`). Codes: `server/codeLimits.ts` (`mayIssueCode`, `mayCheckCode`), `repo.claimCodeAttempt`. New client error `too_many_codes`. e2e: v18 needs the API without `DEV_EMAIL_CODES`, v28 with it. Next ADR: 040.
 
 # Handoff — design consistency (2026-12-03)
 

@@ -15,7 +15,7 @@ Every server limit read `rate_events` with `countRate`, did the work, then wrote
 4. Admin login: no global lock; 5 failures per IP per 15 min (unchanged) plus an atomic 10 tries per IP per 15 min.
 5. Change password: 5 tries per hour per account.
 6. Receipt email: 100/day paid, 20/day trial or expired; 5/day per recipient; trial accounts send as "Pikul" (shop name only in the subject).
-7. Other count-then-add sites with no semantic change (signup code per IP, checkout, campaign events, daily totals, sync replace) switch to `takeRate`.
+7. Other count-then-add sites with no semantic change (signup code per IP, checkout, sync replace) switch to `takeRate`.
 
 ## Alternatives Considered
 | Alternative | Pros | Cons | Why not |
