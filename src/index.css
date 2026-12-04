@@ -45,6 +45,24 @@
   --color-warn-200: #fcdda4;
   --color-warn-700: #9a5b05;
 
+  /*
+   * Type scale (MASTER.md Typography). Use text-<name>, never text-[Npx]; `ds-map --check` fails on other sizes.
+   * Weights stop at 600. Line height comes from the element or a leading-* class, as before.
+   */
+  --text-caption: 12px; /* badges, nav labels, tile captions — the smallest allowed size */
+  --text-meta: 13px; /* labels, helper text, section labels, table headers */
+  --text-body-sm: 14px; /* secondary text, list rows, options */
+  --text-body: 15px; /* body, inputs, buttons */
+  --text-heading: 16px; /* card and settings-section titles */
+  --text-title: 17px; /* sheet titles */
+  --text-lead: 18px; /* emphasised amounts in a row */
+  --text-amount: 20px; /* totals in a card, names in a detail header */
+  --text-page: 22px; /* page titles (every h1) */
+  --text-amount-lg: 24px; /* big money in a panel, PIN digits */
+  --text-display: 30px; /* amount to pay, weight entry */
+  --text-display-lg: 36px; /* QRIS amount */
+  --text-receipt: 12.5px; /* on-screen receipt (system monospace) */
+
   /* Shape */
   --radius-sm: 6px;
   --radius-md: 8px;

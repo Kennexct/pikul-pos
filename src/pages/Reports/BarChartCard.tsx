@@ -3,6 +3,7 @@ import { card } from '../../components/ui/styles';
 import { formatRupiah } from '../../lib/money';
 import { niceTicks } from '../../lib/niceTicks';
 import { DATE_LOCALE, t } from '../../i18n';
+import { COLOR } from '../../lib/tokens';
 
 export interface BarDatum {
   label: string;
@@ -25,16 +26,16 @@ interface BarChartCardProps {
 
 /* dataviz spec: single series = one brand hue, no legend; bars ≤ 24px with 4px rounded data-end;
    hairline solid grid; text in text tokens; hover tooltip. Tokens mirrored from index.css. */
-const BRAND = '#0b7a5a';
-const GRID = '#e2e7e4';
-const MUTED = '#5e6a65';
+const BRAND = COLOR.brand600;
+const GRID = COLOR.line;
+const MUTED = COLOR.muted;
 const compact = new Intl.NumberFormat(DATE_LOCALE, { notation: 'compact', maximumFractionDigits: 1 });
 
 function ChartTooltip({ active, payload }: Pick<TooltipContentProps, 'active' | 'payload'>) {
   const datum = payload?.[0]?.payload as BarDatum | undefined;
   if (!active || !datum) return null;
   return (
-    <div className="rounded-lg border border-line bg-surface px-3 py-2 text-[13px] shadow-pop">
+    <div className="rounded-lg border border-line bg-surface px-3 py-2 text-meta shadow-pop">
       <p className="font-semibold text-ink">{datum.detail}</p>
       <p className="num text-ink-soft">{datum.isCount ? compact.format(datum.value) : formatRupiah(datum.value)}</p>
       {datum.count !== undefined && <p className="num text-muted">{t('{0} transaksi', datum.count)}</p>}
@@ -46,8 +47,8 @@ export function BarChartCard({ title, subtitle, data, summary }: BarChartCardPro
   const ticks = niceTicks(Math.max(0, ...data.map((d) => d.value)));
   return (
     <section className={`${card} p-4 md:p-5`}>
-      <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{title}</h2>
-      <p className="mb-3 min-h-[1px] text-[13px] text-muted">{subtitle}</p>
+      <h2 className="text-body font-semibold tracking-[-0.01em]">{title}</h2>
+      <p className="mb-3 min-h-[1px] text-meta text-muted">{subtitle}</p>
       <div role="img" aria-label={summary} className="h-[220px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} barCategoryGap={2}>

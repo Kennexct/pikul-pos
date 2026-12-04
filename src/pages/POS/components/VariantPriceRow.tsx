@@ -34,7 +34,7 @@ export function VariantPriceRow({ variant, savedPrice, promo, isPromoOpen, onPri
     <li className="flex flex-col gap-2 py-3">
       <div className={ROW}>
         <div className="flex min-h-12 flex-col justify-center">
-          <label htmlFor={priceId} className="text-[15px] font-medium text-ink">{variant.name}</label>
+          <label htmlFor={priceId} className="text-body font-medium text-ink">{variant.name}</label>
         </div>
         <div>
           <RupiahInput id={priceId} value={variant.price || null} onChange={(v) => onPrice(v ?? 0)} isInvalid={priceError !== null} describedBy={`${priceId}-hint`} />
@@ -44,8 +44,8 @@ export function VariantPriceRow({ variant, savedPrice, promo, isPromoOpen, onPri
       {isPromoOpen ? (
         <div className={ROW}>
           <div className="flex min-h-12 items-center gap-1">
-            <label htmlFor={promoId} className="flex items-center gap-1.5 text-[14px] font-semibold text-danger-700">
-              <Tag aria-hidden size={15} strokeWidth={1.75} /> {t('Promo')}
+            <label htmlFor={promoId} className="flex items-center gap-1.5 text-body-sm font-semibold text-danger-700">
+              <Tag aria-hidden size={16} strokeWidth={1.75} /> {t('Promo')}
             </label>
             <button type="button" aria-label={t('Hapus promo {0}', variant.name)} onClick={onRemovePromo} className={`${btnGhost} w-11 px-0! text-muted`}>
               <X aria-hidden size={18} strokeWidth={1.75} />
@@ -57,7 +57,7 @@ export function VariantPriceRow({ variant, savedPrice, promo, isPromoOpen, onPri
           </div>
         </div>
       ) : (
-        <button type="button" aria-label={t('Atur harga promo {0}', variant.name)} onClick={onOpenPromo} className={`${btnGhost} -ml-3 self-start text-[14px] text-brand-700!`}>
+        <button type="button" aria-label={t('Atur harga promo {0}', variant.name)} onClick={onOpenPromo} className={`${btnGhost} -ml-3 self-start text-body-sm! text-brand-700!`}>
           <Plus aria-hidden size={16} strokeWidth={1.75} /> {t('Atur harga promo')}
         </button>
       )}

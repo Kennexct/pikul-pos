@@ -57,7 +57,7 @@ export function MerchantContactForm({ m, onDone, onCancel, onError }: Props) {
         <p className={helperText}>{t('Nomor yang dipakai tim Pikul untuk menghubungi merchant. Nomor di struk tetap diatur merchant di aplikasi.')}</p>
       </div>
       {error && (
-        <p role="alert" className="text-[14px] text-danger-700">
+        <p role="alert" className="text-body-sm text-danger-700">
           {error}
         </p>
       )}

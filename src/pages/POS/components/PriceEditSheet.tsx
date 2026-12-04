@@ -123,7 +123,7 @@ export function PriceEditSheet({ product, store, salesModes, access, today, onCl
       onClose={onClose}
       footer={
         <div className="flex flex-col gap-2">
-          <p aria-live="polite" className="text-center text-[13px] text-muted">{summary}</p>
+          <p aria-live="polite" className="text-center text-meta text-muted">{summary}</p>
           <button type="button" disabled={isSaving || changeCount === 0 || problems.length > 0} onClick={() => void save()} className={`${btnPrimary} w-full`}>
             {isSaving ? t('Menyimpan…') : t('Simpan harga')}
           </button>

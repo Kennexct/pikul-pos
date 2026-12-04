@@ -99,7 +99,7 @@ export function StockPriceSheet({ products, salesModes, today, onClose }: StockP
             <div className="border-b border-line px-5 py-3">
               <SearchInput value={query} onChange={setQuery} placeholder={t('Cari menu…')} label={t('Cari menu untuk diubah harganya')} />
               {isLocked && (
-                <p className="mt-2 flex items-center gap-1.5 text-[13px] text-muted">
+                <p className="mt-2 flex items-center gap-1.5 text-meta text-muted">
                   <Lock aria-hidden size={14} /> {t('Butuh PIN pemilik untuk mengubah harga.')}
                 </p>
               )}
@@ -118,13 +118,13 @@ export function StockPriceSheet({ products, salesModes, today, onClose }: StockP
                         className="flex min-h-14 w-full items-center gap-3 py-2 text-left"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[15px] font-medium text-ink">{product.name}</span>
-                          <span className="flex items-center gap-2 text-[13px] text-muted">
+                          <span className="block truncate text-body font-medium text-ink">{product.name}</span>
+                          <span className="flex items-center gap-2 text-meta text-muted">
                             {hasVariants(product) && t('{0} varian', product.variants?.length ?? 0)}
                             {hasRunningPromo(product, today) && <span className="font-semibold text-danger-700">{t('Promo')}</span>}
                           </span>
                         </span>
-                        <span className="text-right text-[15px] text-ink-soft">{priceLabel(product)}</span>
+                        <span className="text-right text-body text-ink-soft">{priceLabel(product)}</span>
                         <span aria-hidden className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-soft">
                           <Pencil size={18} strokeWidth={1.75} />
                         </span>

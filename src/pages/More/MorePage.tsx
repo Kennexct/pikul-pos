@@ -27,21 +27,21 @@ export function MorePage() {
       <div className="flex flex-col gap-4 p-4">
         <div className={`${card} p-4`}>
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-meta font-semibold text-white">
               {initialsOf(cashier?.displayName ?? '')}
             </span>
             <div className="flex-1">
-              <p className="text-[15px] font-semibold">{cashier?.displayName}</p>
-              <p className="text-[13px] text-muted">{cashier?.role === 'owner' ? t('Pemilik') : t('Kasir::orang')}</p>
+              <p className="text-body font-semibold">{cashier?.displayName}</p>
+              <p className="text-meta text-muted">{cashier?.role === 'owner' ? t('Pemilik') : t('Kasir::orang')}</p>
             </div>
             <SyncBadge variant="inline" />
           </div>
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => setIsAccountOpen(true)} className={`${btnSecondary} h-11 flex-1 text-[14px]`}>
+            <button type="button" onClick={() => setIsAccountOpen(true)} className={`${btnSecondary} h-11 flex-1 text-body-sm`}>
               <Repeat aria-hidden size={16} /> {hasOwnerPin ? t('Ganti kasir') : t('Akun')}
             </button>
             {access.kind === 'unlocked' && (
-              <button type="button" onClick={lockOwner} className={`${btnSecondary} h-11 text-[14px]`}>
+              <button type="button" onClick={lockOwner} className={`${btnSecondary} h-11 text-body-sm`}>
                 <LockOpen aria-hidden size={16} /> {t('Kunci')}
               </button>
             )}
@@ -53,10 +53,10 @@ export function MorePage() {
             const { to, label, icon: Icon } = item;
             return (
             <li key={to}>
-              <Link to={to} viewTransition className="flex min-h-14 items-center gap-3 px-4 text-[15px] font-medium hover:bg-subtle">
+              <Link to={to} viewTransition className="flex min-h-14 items-center gap-3 px-4 text-body font-medium hover:bg-subtle">
                 <Icon aria-hidden size={20} className="text-muted" />
                 <span className="flex-1">{label}</span>
-                {access.kind === 'locked' && 'isOwnerOnly' in item && <Lock aria-label={t('terkunci, butuh PIN pemilik')} size={15} className="text-faint" />}
+                {access.kind === 'locked' && 'isOwnerOnly' in item && <Lock aria-label={t('terkunci, butuh PIN pemilik')} size={16} className="text-faint" />}
                 <ChevronRight aria-hidden size={18} className="text-faint" />
               </Link>
             </li>

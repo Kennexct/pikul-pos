@@ -31,22 +31,22 @@ export function DebtList({ debtors, hasQuery, onOpen }: DebtListProps) {
     <>
       <div className={`${card} mb-3 flex items-end justify-between gap-4 px-4 py-3.5`}>
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-ink-soft">{t('Total belum dibayar')}</p>
-          <p className="num text-[13px] text-muted">{t('{0} pelanggan · {1} pesanan', debtors.length, orderCount)}</p>
+          <p className="text-meta font-semibold text-ink-soft">{t('Total belum dibayar')}</p>
+          <p className="num text-meta text-muted">{t('{0} pelanggan · {1} pesanan', debtors.length, orderCount)}</p>
         </div>
-        <p className="num text-[24px] font-semibold leading-none tracking-[-0.02em]">{formatRupiah(total)}</p>
+        <p className="num text-amount-lg font-semibold leading-none tracking-[-0.02em]">{formatRupiah(total)}</p>
       </div>
       <ul className={`${card} divide-y divide-line overflow-hidden`}>
         {debtors.map(({ customer, stats }) => (
           <li key={customer.id}>
             <button type="button" onClick={() => onOpen(customer.id)} className="grid w-full grid-cols-[1fr_auto_20px] items-center gap-3 px-4 py-3 text-left hover:bg-subtle">
               <span className="min-w-0">
-                <span className="block truncate text-[15px] font-semibold">{customer.name}</span>
-                <span className="num block truncate text-[13px] text-muted">
+                <span className="block truncate text-body font-semibold">{customer.name}</span>
+                <span className="num block truncate text-meta text-muted">
                   {stats.openOrders} {t('pesanan · sejak')} {formatVisit(stats.oldestOpenAt)}
                 </span>
               </span>
-              <span className="num text-right text-[15px] font-semibold">{formatRupiah(stats.openAmount)}</span>
+              <span className="num text-right text-body font-semibold">{formatRupiah(stats.openAmount)}</span>
               <ChevronRight aria-hidden size={18} className="text-faint" />
             </button>
           </li>

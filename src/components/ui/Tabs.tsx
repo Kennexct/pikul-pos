@@ -24,13 +24,13 @@ export function Tabs<T extends string>({ label, items, value, onChange }: TabsPr
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(item.value)}
-            className={`relative flex h-11 shrink-0 items-center gap-1.5 px-3 text-[14px] font-semibold transition-colors ${
+            className={`relative flex h-11 shrink-0 items-center gap-1.5 px-3 text-body-sm font-semibold transition-colors ${
               isActive ? 'text-brand-700' : 'text-muted hover:text-ink'
             }`}
           >
             {item.label}
             {item.count !== undefined && (
-              <span className={`num rounded px-1.5 text-[12px] ${isActive ? 'bg-brand-50 text-brand-700' : 'bg-subtle text-muted'}`}>
+              <span className={`num rounded px-1.5 text-caption ${isActive ? 'bg-brand-50 text-brand-700' : 'bg-subtle text-muted'}`}>
                 {item.count}
               </span>
             )}

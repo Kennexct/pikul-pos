@@ -2,7 +2,7 @@
 admin makes a live campaign (landing + first register opening) → a landing visitor sees it and clicks, another closes it
 (one beacon each) → a merchant opens the register OFFLINE, sees the cached banner, closes it; nothing is sent until back
 online, then the queued events go out → console: the campaign card shows views, clicks, CTR; "Lihat hasil" shows totals,
-per day, per placement, per device and the CSV. Phone and tablet.
+per day, per placement, per device and the CSV; then the campaign is deleted through the confirm sheet (v0.30). Phone and tablet.
 Usage: python3 e2e/v32.py http://localhost:4173 OUT ADMIN_PASSWORD"""
 import os
 import re
@@ -138,6 +138,20 @@ def check_results(page, name, title):
     page.get_by_role('button', name='Kampanye baru').wait_for()
 
 
+def delete_campaign(page, name, title):
+    """v0.30: deleting asks in a ConfirmSheet (Batal left, Hapus kampanye right), not the browser's confirm."""
+    page.get_by_role('button', name=f'Hapus Hasil {title}').click()
+    dialog = page.get_by_role('dialog', name='Hapus kampanye?')
+    dialog.wait_for()
+    shot(page, f'{name}-a3-delete-confirm')
+    dialog.get_by_role('button', name='Batal').click()
+    dialog.wait_for(state='detached')
+    page.get_by_role('button', name=f'Hapus Hasil {title}').click()
+    page.get_by_role('dialog', name='Hapus kampanye?').get_by_role('button', name='Hapus kampanye').click()
+    page.get_by_text('Kampanye dihapus.').wait_for()
+    page.get_by_text(f'Hasil {title}', exact=True).wait_for(state='detached')
+
+
 def run(p, name, viewport, is_mobile):
     browser = p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--no-sandbox'])
     title = f'Promo hasil {name} {int(time.time())}'
@@ -147,6 +161,7 @@ def run(p, name, viewport, is_mobile):
     landing_visit(browser, name, viewport, is_mobile, title, click=False)
     merchant_offline(browser, name, viewport, is_mobile, title)
     check_results(admin, name, title)
+    delete_campaign(admin, name, title)
     browser.close()
 
 

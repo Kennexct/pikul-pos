@@ -24,7 +24,7 @@ export function ClosingHistory({ closings, memberNames }: ClosingHistoryProps) {
   }
   return (
     <div className={`${card} overflow-hidden`}>
-      <div className={`hidden gap-3 border-b border-line bg-subtle px-4 py-2 text-[12px] font-semibold text-muted md:grid ${COLUMNS}`}>
+      <div className={`hidden gap-3 border-b border-line bg-subtle px-4 py-2 text-caption font-semibold text-muted md:grid ${COLUMNS}`}>
         <span>{t('Hari')}</span>
         <span className="text-right">{t('Penjualan bersih')}</span>
         <span className="text-right">{t('Seharusnya')}</span>
@@ -35,19 +35,19 @@ export function ClosingHistory({ closings, memberNames }: ClosingHistoryProps) {
         {closings.map((closing) => (
           <li key={closing.id} className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-3 ${COLUMNS}`}>
             <div className="min-w-0">
-              <p className="truncate text-[15px] font-semibold">
+              <p className="truncate text-body font-semibold">
                 {formatBusinessDate(closing.businessDate)}
                 {shiftDays.has(closing.businessDate) && <span className="font-normal text-muted"> · {t('Shift {0}', shiftNoOf(closing))}</span>}
               </p>
-              <p className="truncate text-[13px] text-muted">
+              <p className="truncate text-meta text-muted">
                 {memberNames.get(closing.closedById) ?? t('Kasir::orang')}
                 <span className="num md:hidden"> {t('· jual')} {formatRupiah(closing.netSales)} {t('· laci')} {formatRupiah(closing.countedCash)}</span>
                 {closing.note ? ` · ${closing.note}` : ''}
               </p>
             </div>
-            <span className="num hidden text-right text-[14px] md:block">{formatRupiah(closing.netSales)}</span>
-            <span className="num hidden text-right text-[14px] md:block">{formatRupiah(closing.expectedCash)}</span>
-            <span className="num hidden text-right text-[14px] font-semibold md:block">{formatRupiah(closing.countedCash)}</span>
+            <span className="num hidden text-right text-body-sm md:block">{formatRupiah(closing.netSales)}</span>
+            <span className="num hidden text-right text-body-sm md:block">{formatRupiah(closing.expectedCash)}</span>
+            <span className="num hidden text-right text-body-sm font-semibold md:block">{formatRupiah(closing.countedCash)}</span>
             <span className="flex justify-end md:w-[130px]"><DifferenceBadge difference={closing.difference} /></span>
           </li>
         ))}

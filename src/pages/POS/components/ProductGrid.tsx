@@ -64,31 +64,31 @@ export function ProductGrid({ products, salesMode, today, qtyByProduct, matchedV
             >
               <ProductThumb name={product.name} photoUrl={product.photoUrl} className={`aspect-[3/2] w-full border-b border-line md:aspect-[4/3] ${isSoldOut ? 'opacity-40 grayscale' : ''}`} />
               <span className="flex flex-1 flex-col gap-1 p-2.5 md:p-3">
-                <span className={`line-clamp-2 text-[13px] font-semibold leading-snug md:text-[14px] ${isSoldOut ? 'text-muted' : 'text-ink'}`}>{product.name}</span>
+                <span className={`line-clamp-2 text-meta font-semibold leading-snug md:text-body-sm ${isSoldOut ? 'text-muted' : 'text-ink'}`}>{product.name}</span>
                 {variantHits.length > 0 && (
-                  <span className="line-clamp-2 text-[12px] font-medium leading-snug text-brand-700 md:text-[13px]">{t('Varian: {0}', variantHits.join(', '))}</span>
+                  <span className="line-clamp-2 text-caption font-medium leading-snug text-brand-700 md:text-meta">{t('Varian: {0}', variantHits.join(', '))}</span>
                 )}
                 <span className="mt-auto flex items-center gap-1.5">
-                  <span className={`text-[13px] font-semibold md:text-[14px] ${isSoldOut ? 'text-faint' : 'text-ink-soft'}`}>
+                  <span className={`text-meta font-semibold md:text-body-sm ${isSoldOut ? 'text-faint' : 'text-ink-soft'}`}>
                     {hasVariants(product) && <span className="font-medium text-muted">{t('Mulai')} </span>}
                     <PromoPrice price={price.price} promoFrom={isSoldOut ? undefined : price.promoFrom} suffix={perUnit(product.unit)} />
                   </span>
                   {hasChoices && <Layers aria-label={t('Ada pilihan')} size={14} className="text-faint" />}
                   {!hasVariants(product) && isUsingFallbackPrice(product, salesMode) && (
-                    <span title={t('Harga mode ini belum diatur — memakai harga dasar')} className="h-[18px] rounded bg-warn-50 px-1 text-[10px] font-semibold leading-[18px] text-warn-700">
+                    <span title={t('Harga mode ini belum diatur — memakai harga dasar')} className="h-5 rounded-sm bg-warn-50 px-1 text-caption font-semibold leading-5 text-warn-700">
                       {t('Dasar')}
                     </span>
                   )}
                 </span>
               </span>
               {isPromo && (
-                <span className="absolute left-1.5 top-1.5 flex h-6 items-center rounded-md bg-surface px-2 text-[12px] font-semibold text-danger-700 shadow-xs">{t('Promo')}</span>
+                <span className="absolute left-1.5 top-1.5 flex h-6 items-center rounded-md bg-surface px-2 text-caption font-semibold text-danger-700 shadow-xs">{t('Promo')}</span>
               )}
               {isSoldOut && (
-                <span className="absolute left-1.5 top-1.5 flex h-6 items-center rounded-md bg-danger-600 px-2 text-[12px] font-semibold text-white">{t('Habis')}</span>
+                <span className="absolute left-1.5 top-1.5 flex h-6 items-center rounded-md bg-danger-600 px-2 text-caption font-semibold text-white">{t('Habis')}</span>
               )}
               {isSelected && (
-                <span key={qty} className="num animate-pop absolute right-1.5 top-1.5 flex h-6 min-w-6 items-center justify-center rounded-md bg-brand-600 px-1.5 text-[13px] font-semibold text-white shadow-xs">
+                <span key={qty} className="num animate-pop absolute right-1.5 top-1.5 flex h-6 min-w-6 items-center justify-center rounded-md bg-brand-600 px-1.5 text-meta font-semibold text-white shadow-xs">
                   {qty}
                 </span>
               )}

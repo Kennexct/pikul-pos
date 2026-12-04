@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Logo } from '../../components/Brand/Logo';
 import { LanguagePicker } from '../../components/LanguagePicker';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
-import { btnPrimary, inputBase, labelBase } from '../../components/ui/styles';
+import { btnLink, btnPrimary, inputBase, labelBase } from '../../components/ui/styles';
 import { authOptions, GOOGLE_CLIENT_ID, googleSignIn, passwordSignIn } from '../../services/account';
 import { readDraft } from '../../services/signupDraft';
 import { useAccessStore } from '../../store/useAccessStore';
@@ -64,7 +64,7 @@ function GoogleButton({ onError }: { onError: (m: string) => void }) {
   return (
     <>
       <div ref={el} className="flex min-h-11 justify-center" />
-      <div className="my-5 flex items-center gap-3 text-[13px] text-muted">
+      <div className="my-5 flex items-center gap-3 text-meta text-muted">
         <span className="h-px flex-1 bg-line" />
         {t('atau dengan email')}
         <span className="h-px flex-1 bg-line" />
@@ -105,14 +105,14 @@ function SignInForm({ email, setEmail, onForgot }: { email: string; setEmail: (v
             <label htmlFor="signin-password" className={labelBase}>
               {t('Kata sandi')}
             </label>
-            <button type="button" onClick={onForgot} className="mb-1 min-h-11 px-1 text-[13px] font-semibold text-brand-700 hover:underline">
+            <button type="button" onClick={onForgot} className={`${btnLink} -mr-2 mb-1`}>
               {t('Lupa kata sandi?')}
             </button>
           </div>
           <PasswordInput id="signin-password" value={password} onChange={setPassword} autoComplete="current-password" />
         </div>
         {error && (
-          <p role="alert" className="rounded-lg bg-danger-50 px-3 py-2.5 text-[14px] text-danger-700">
+          <p role="alert" className="rounded-lg bg-danger-50 px-3 py-2.5 text-body-sm text-danger-700">
             {error}
           </p>
         )}
@@ -150,7 +150,7 @@ export function SignInPage() {
       </a>
       <PrivateWindowBanner variant="card" />
       {sessionEnded && (
-        <p role="status" className="mb-4 flex w-full max-w-[440px] items-start gap-2.5 rounded-lg border border-warn-200 bg-warn-50 px-4 py-3 text-[14px] text-warn-700">
+        <p role="status" className="mb-4 flex w-full max-w-[440px] items-start gap-2.5 rounded-lg border border-warn-200 bg-warn-50 px-4 py-3 text-body-sm text-warn-700">
           <KeyRound aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0" />
           {t('Sesi di perangkat ini sudah berakhir, misalnya karena kata sandi diganti atau perangkat dikeluarkan. Masuk lagi untuk melanjutkan; data toko di perangkat ini tetap ada.')}
         </p>
@@ -170,8 +170,8 @@ export function SignInPage() {
                 { value: 'signup', label: t('Daftar') },
               ]}
             />
-            <h1 className="mt-5 text-[22px] font-semibold tracking-[-0.02em]">{view === 'signup' ? t('Daftar akun Pikul') : t('Masuk ke Pikul')}</h1>
-            <p className="mb-5 mt-1.5 text-[15px] text-ink-soft">{view === 'signup' ? t('Akun baru langsung dapat {0} hari gratis. Tanpa kartu kredit.', trialDays) : t('Masuk dengan email dan kata sandi akun toko Anda.')}</p>
+            <h1 className="mt-5 text-page font-semibold tracking-[-0.02em]">{view === 'signup' ? t('Daftar akun Pikul') : t('Masuk ke Pikul')}</h1>
+            <p className="mb-5 mt-1.5 text-body text-ink-soft">{view === 'signup' ? t('Akun baru langsung dapat {0} hari gratis. Tanpa kartu kredit.', trialDays) : t('Masuk dengan email dan kata sandi akun toko Anda.')}</p>
             {view === 'signup' ? <SignUpForm emailCode={signupCode} trialDays={trialDays} /> : <SignInForm email={email} setEmail={setEmail} onForgot={() => setView('forgot')} />}
           </>
         )}

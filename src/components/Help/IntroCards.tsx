@@ -15,8 +15,8 @@ export function IntroCards() {
               <Icon aria-hidden size={20} />
             </span>
             <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-ink">{cardText.title}</p>
-              <p className="mt-0.5 text-[14px] text-ink-soft">{cardText.body}</p>
+              <p className="text-body font-semibold text-ink">{cardText.title}</p>
+              <p className="mt-0.5 text-body-sm text-ink-soft">{cardText.body}</p>
             </div>
           </li>
         );

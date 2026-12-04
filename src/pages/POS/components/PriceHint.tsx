@@ -23,7 +23,7 @@ export function PriceHint({ id, before, after, error, idle }: PriceHintProps) {
   if (error) {
     return (
       <p id={id} className={`${helperText} flex items-start gap-1.5 text-danger-700!`}>
-        <AlertCircle aria-hidden size={15} strokeWidth={1.75} className="mt-px shrink-0" />
+        <AlertCircle aria-hidden size={14} strokeWidth={1.75} className="mt-px shrink-0" />
         {error}
       </p>
     );
@@ -39,7 +39,7 @@ export function PriceHint({ id, before, after, error, idle }: PriceHintProps) {
       <span className="num">{t('Sebelumnya {0}', formatRupiah(before))}</span>
       <span aria-hidden>·</span>
       <span className="num inline-flex items-center gap-0.5 font-semibold text-ink">
-        <Icon aria-hidden size={15} strokeWidth={1.75} />
+        <Icon aria-hidden size={14} strokeWidth={1.75} />
         {isUp ? t('naik {0}', `${amount}${percent}`) : t('turun {0}', `${amount}${percent}`)}
       </span>
     </p>

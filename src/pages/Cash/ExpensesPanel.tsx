@@ -42,24 +42,24 @@ export function ExpensesPanel({ dateRange, today, expenses, memberNames, onAdd, 
         <>
           <div className={`${card} flex items-end justify-between gap-4 px-4 py-3.5`}>
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-ink-soft">{t('Total pengeluaran')}</p>
-              <p className="num text-[13px] text-muted">{expenses.length} {t('catatan · dari laci')} {formatRupiah(fromDrawer)}</p>
+              <p className="text-meta font-semibold text-ink-soft">{t('Total pengeluaran')}</p>
+              <p className="num text-meta text-muted">{expenses.length} {t('catatan · dari laci')} {formatRupiah(fromDrawer)}</p>
             </div>
-            <p className="num text-[24px] font-semibold leading-none tracking-[-0.02em]">{formatRupiah(total)}</p>
+            <p className="num text-amount-lg font-semibold leading-none tracking-[-0.02em]">{formatRupiah(total)}</p>
           </div>
           <ul className={`${card} divide-y divide-line overflow-hidden`}>
             {expenses.map((expense) => (
               <li key={expense.id} className="flex items-center gap-3 py-2 pl-4 pr-1.5">
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2">
-                    <span className="truncate text-[15px] font-semibold">{EXPENSE_CATEGORY_LABEL[expense.category]}</span>
+                    <span className="truncate text-body font-semibold">{EXPENSE_CATEGORY_LABEL[expense.category]}</span>
                     {!expense.isFromDrawer && <span className={`${badgeNeutral} shrink-0`}>{t('Bukan dari laci')}</span>}
                   </p>
-                  <p className="truncate text-[13px] text-muted">
+                  <p className="truncate text-meta text-muted">
                     {[isMultiDay ? formatBusinessDate(expense.businessDate) : null, expense.note || null, memberNames.get(expense.actorId) ?? null].filter(Boolean).join(' · ')}
                   </p>
                 </div>
-                <span className="num text-[15px] font-semibold">{formatRupiah(expense.amount)}</span>
+                <span className="num text-body font-semibold">{formatRupiah(expense.amount)}</span>
                 <button type="button" aria-label={t('Hapus pengeluaran {0} {1}', EXPENSE_CATEGORY_LABEL[expense.category], formatRupiah(expense.amount))} onClick={() => onDelete(expense)} className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-danger-50 hover:text-danger-700">
                   <Trash2 aria-hidden size={18} />
                 </button>

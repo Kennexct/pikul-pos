@@ -40,11 +40,11 @@ export function SalesModeSettings({ storeId, modes }: { storeId: Id; modes: Sale
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <p className="min-w-0 flex-1 text-[14px] text-muted">
+        <p className="min-w-0 flex-1 text-body-sm text-muted">
           {isFull ? t('Sudah {0} mode (batas maksimal).', MAX_SALES_MODES) : t('Urutan di sini sama dengan urutan di kasir.')}
         </p>
-        <button type="button" disabled={isFull} onClick={() => setIsAdding(true)} className={`${btnSecondary} h-11 shrink-0 text-[14px]`}>
-          <Plus aria-hidden size={17} /> {t('Tambah mode')}
+        <button type="button" disabled={isFull} onClick={() => setIsAdding(true)} className={`${btnSecondary} h-11 shrink-0 text-body-sm`}>
+          <Plus aria-hidden size={18} /> {t('Tambah mode')}
         </button>
       </div>
       {modes.map((mode) => (
@@ -62,8 +62,8 @@ export function SalesModeSettings({ storeId, modes }: { storeId: Id; modes: Sale
             {mode.isDefault ? (
               <span className={badgeBrand}>{t('Default')}</span>
             ) : (
-              <button type="button" aria-label={t('Jadikan {0} default', mode.name)} onClick={() => void setDefault(mode)} className={`${btnGhost} text-[13px]`}>
-                <Star aria-hidden size={15} /> <span className="hidden sm:inline">{t('Jadikan default')}</span>
+              <button type="button" aria-label={t('Jadikan {0} default', mode.name)} onClick={() => void setDefault(mode)} className={`${btnGhost} text-meta`}>
+                <Star aria-hidden size={16} /> <span className="hidden sm:inline">{t('Jadikan default')}</span>
               </button>
             )}
             <button type="button" aria-label={t('Kelola {0}', mode.name)} onClick={() => setManagingId(mode.id)} className={`${btnIcon} border-transparent! bg-transparent!`}>

@@ -9,15 +9,15 @@ import { cachedDevices, refreshDevices, syncTick, type SyncDevice } from '../../
 import { useSessionStore, type SyncStatus } from '../../store/useSessionStore';
 import { DeviceList } from './DeviceList';
 import { SettingsSection } from './SettingsSection';
-import { DATE_LOCALE, t } from '../../i18n';
+import { t } from '../../i18n';
+import { fmtDateTime } from '../../lib/dates';
 
-const dateTime = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 function statusLine(status: SyncStatus, pending: number, lastAt: string | null): string {
   if (status === 'offline') return pending > 0 ? t('Offline. {0} perubahan menunggu internet.', pending) : t('Offline. Data aman di perangkat.');
   if (status === 'error' || status === 'signedOut') return t('Sinkronisasi tertunda. Data aman di perangkat.');
   if (pending > 0) return t('{0} perubahan menunggu dikirim.', pending);
-  return lastAt ? t('Tersinkron {0}.', dateTime.format(new Date(lastAt))) : t('Belum pernah tersinkron.');
+  return lastAt ? t('Tersinkron {0}.', fmtDateTime(lastAt)) : t('Belum pernah tersinkron.');
 }
 
 /** Settings → Sinkronisasi (ADR-025): status, "Sinkronkan sekarang", and the devices on this account. */
@@ -48,12 +48,12 @@ export function SyncSettings() {
   return (
     <>
       <SettingsSection title={t('Sinkronisasi')} description={t('Data toko dikirim ke server Pikul dan diambil oleh perangkat lain yang masuk dengan akun ini. Penjualan tetap jalan tanpa internet.')}>
-        <p role="status" className="text-[15px] font-semibold">
+        <p role="status" className="text-body font-semibold">
           {statusLine(status, info.pending, info.lastAt)}
         </p>
         {info.rejected > 0 && <p className={helperText}>{t('{0} data ditolak server dan tidak dikirim. Hubungi Pikul bila ini terus muncul.', info.rejected)}</p>}
         <button type="button" disabled={busy} onClick={() => void syncNow()} className={`${btnPrimary} mt-3`}>
-          <RefreshCw aria-hidden size={17} className={busy ? 'animate-spin' : ''} /> {t('Sinkronkan sekarang')}
+          <RefreshCw aria-hidden size={18} className={busy ? 'animate-spin' : ''} /> {t('Sinkronkan sekarang')}
         </button>
       </SettingsSection>
 

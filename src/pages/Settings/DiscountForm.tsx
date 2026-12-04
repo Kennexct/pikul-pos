@@ -92,7 +92,7 @@ export function DiscountForm({ storeId, discount, onClose }: DiscountFormProps) 
           )}
         </div>
         <Switch checked={draft.isActive} onChange={(isActive) => update({ isActive })} label={t('Aktif')} description={t('Matikan untuk menyembunyikan dari kasir.')} />
-        {error && draft.name !== '' && <p role="alert" className="text-[13px] text-danger-700">{error}</p>}
+        {error && draft.name !== '' && <p role="alert" className="text-meta text-danger-700">{error}</p>}
       </div>
     </Sheet>
   );

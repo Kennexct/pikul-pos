@@ -1019,6 +1019,8 @@ export const EN = {
   'Halaman depan': 'Landing page',
   'Hanya terlihat di konsol.': 'Only visible in the console.',
   'Hapus kampanye "{0}"? Pop-up langsung berhenti tampil.': 'Delete campaign "{0}"? The pop-up stops showing right away.',
+  'Hapus kampanye?': 'Delete campaign?',
+  'Hapus kampanye': 'Delete campaign',
   'Harga minimal Rp1.000 dan bilangan bulat.': 'The price must be a whole number of at least Rp1.000.',
   'Harga promo (opsional)': 'Promo price (optional)',
   'Harga promo harus di bawah harga normal paket dan minimal Rp1.000.': 'The promo price must be below the plan\'s normal price and at least Rp1.000.',

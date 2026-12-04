@@ -170,12 +170,12 @@ export function CoachMark() {
         className="pointer-events-auto absolute w-[min(340px,calc(100vw-32px))] rounded-xl bg-surface p-4 text-ink shadow-pop"
         style={{ top: position.top, left: position.left }}
       >
-        <div className="flex items-center gap-2 text-[13px]">
+        <div className="flex items-center gap-2 text-meta">
           <span className="min-w-0 flex-1 truncate font-semibold text-brand-700">{TOURS[tour.id].name}</span>
           <span className="num shrink-0 text-muted">{t('{0} dari {1}', tour.step + 1, steps.length)}</span>
         </div>
-        <p className="mt-1.5 text-[16px] font-semibold">{step.title}</p>
-        <p className="mt-1 text-[14px] leading-snug text-ink-soft">{step.body}</p>
+        <p className="mt-1.5 text-heading font-semibold">{step.title}</p>
+        <p className="mt-1 text-body-sm leading-snug text-ink-soft">{step.body}</p>
         {(
           <div className="mt-3.5 flex items-center gap-1">
             <div aria-hidden className="flex flex-1 gap-1">
@@ -183,8 +183,8 @@ export function CoachMark() {
                 <span key={i} className={`h-1.5 rounded-full ${i === tour.step ? 'w-4 bg-brand-600' : i < tour.step ? 'w-1.5 bg-brand-600' : 'w-1.5 bg-line'}`} />
               ))}
             </div>
-            <button type="button" onClick={endTour} className={`${btnGhost} h-10 px-2.5 text-[14px]`}>{t('Lewati')}</button>
-            <button type="button" onClick={nextStep} className={`${btnPrimary} h-10 px-4 text-[14px]`}>{isLast ? t('Selesai') : t('Lanjut')}</button>
+            <button type="button" onClick={endTour} className={`${btnGhost} px-2.5 text-body-sm!`}>{t('Lewati')}</button>
+            <button type="button" onClick={nextStep} className={`${btnPrimary} h-11! px-4 text-body-sm!`}>{isLast ? t('Selesai') : t('Lanjut')}</button>
           </div>
         )}
       </div>

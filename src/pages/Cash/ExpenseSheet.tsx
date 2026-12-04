@@ -58,7 +58,7 @@ export function ExpenseSheet({ storeId, actorId, businessDate, onClose }: Expens
           <p className={labelBase}>{t('Kategori')}</p>
           <div role="radiogroup" aria-label={t('Kategori pengeluaran')} className="grid grid-cols-2 gap-2">
             {EXPENSE_CATEGORIES.map((value) => (
-              <button key={value} type="button" role="radio" aria-checked={category === value} onClick={() => setCategory(value)} className={`${option(category === value)} h-11 justify-start! px-3 text-left text-[14px]`}>
+              <button key={value} type="button" role="radio" aria-checked={category === value} onClick={() => setCategory(value)} className={`${option(category === value)} h-11 justify-start! px-3 text-left text-body-sm`}>
                 {EXPENSE_CATEGORY_LABEL[value]}
               </button>
             ))}

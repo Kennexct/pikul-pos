@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { errorCode, errorReport } from '../../lib/errorCode';
-import { DATE_LOCALE, t } from '../../i18n';
+import { t } from '../../i18n';
 import { btnPrimary, btnSecondary } from '../ui/styles';
 import { SystemScreen, slipTime } from '../ui/SystemScreen';
 
@@ -35,7 +35,7 @@ export function CrashScreen({ error, title, description, onRetry, inShell = fals
       description={description ?? t('Halaman ini berhenti karena kesalahan di aplikasi. Muat ulang biasanya membereskannya.')}
       rows={[
         { label: t('Halaman'), value: path },
-        { label: t('Waktu'), value: slipTime(DATE_LOCALE, when) },
+        { label: t('Waktu'), value: slipTime(when) },
       ]}
       total={{ label: t('Kode galat'), value: errorCode(error) }}
       actions={

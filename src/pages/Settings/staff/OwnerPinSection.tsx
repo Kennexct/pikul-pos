@@ -70,7 +70,7 @@ export function OwnerPinSection({ storeId }: { storeId: Id }) {
             <div>
               <label htmlFor="owner-pin-confirm" className={labelBase}>{t('Ulangi PIN')}</label>
               <PinInput id="owner-pin-confirm" value={confirmPin} onChange={setConfirmPin} />
-              {isMismatch && <p role="alert" className="mt-1.5 text-[13px] text-danger-700">{t('PIN tidak sama.')}</p>}
+              {isMismatch && <p role="alert" className="mt-1.5 text-meta text-danger-700">{t('PIN tidak sama.')}</p>}
             </div>
           </div>
           <p className={helperText}>

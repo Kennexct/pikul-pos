@@ -86,21 +86,21 @@ export function OpenOrdersPage() {
               <li key={order.id} className={`${card} flex flex-col shadow-xs`}>
                 <div className="flex items-start gap-3 px-4 pt-4">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[17px] font-semibold tracking-[-0.01em]">{order.label}</p>
-                    <p className="num truncate text-[13px] text-muted">
+                    <p className="truncate text-title font-semibold tracking-[-0.01em]">{order.label}</p>
+                    <p className="num truncate text-meta text-muted">
                       {order.receiptNo} · {order.salesModeNameSnapshot}
                       {order.customerNameSnapshot ? ` · ${order.customerNameSnapshot}` : ''}
                     </p>
                   </div>
-                  <span className={`num inline-flex h-6 items-center gap-1 rounded-md px-2 text-[12px] font-semibold ${isStale ? 'bg-warn-50 text-warn-700' : 'bg-subtle text-ink-soft'}`}>
-                    <Clock aria-hidden size={13} /> {ageLabel(minutes)}
+                  <span className={`num inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption font-semibold ${isStale ? 'bg-warn-50 text-warn-700' : 'bg-subtle text-ink-soft'}`}>
+                    <Clock aria-hidden size={14} /> {ageLabel(minutes)}
                   </span>
                 </div>
-                <p className="line-clamp-2 px-4 pt-2 text-[13px] text-ink-soft">
+                <p className="line-clamp-2 px-4 pt-2 text-meta text-ink-soft">
                   {order.items.map((i) => `${formatLineQty(i)} ${i.nameSnapshot}`).join(', ')}
                 </p>
                 <div className="mt-auto flex items-center gap-2 px-4 pb-4 pt-3">
-                  <p className="num flex-1 text-[20px] font-semibold tracking-[-0.02em]">{formatRupiah(order.totals.grandTotal)}</p>
+                  <p className="num flex-1 text-amount font-semibold tracking-[-0.02em]">{formatRupiah(order.totals.grandTotal)}</p>
                   <button type="button" onClick={() => setCancelTarget(order)} className={`${btnDanger} h-11`}>{t('Batalkan')}</button>
                   <button type="button" onClick={() => resume(order)} className={`${btnPrimary} h-11`}>{t('Buka')}</button>
                 </div>
@@ -123,7 +123,7 @@ export function OpenOrdersPage() {
             </div>
           }
         >
-          <p className="text-[14px] text-ink-soft">{t('Keranjang di kasir masih berisi item. Item tersebut akan dihapus jika Anda membuka pesanan ini.')}</p>
+          <p className="text-body-sm text-ink-soft">{t('Keranjang di kasir masih berisi item. Item tersebut akan dihapus jika Anda membuka pesanan ini.')}</p>
         </Sheet>
       )}
 
@@ -149,7 +149,7 @@ export function OpenOrdersPage() {
             ))}
           </div>
           <input aria-label={t('Alasan lain')} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('Atau tulis alasan lain')} className={inputBase} />
-          <p className="mt-2 text-[13px] text-muted">{t('Pembatalan dicatat beserta nama kasir dan alasannya.')}</p>
+          <p className="mt-2 text-meta text-muted">{t('Pembatalan dicatat beserta nama kasir dan alasannya.')}</p>
         </Sheet>
       )}
     </section>

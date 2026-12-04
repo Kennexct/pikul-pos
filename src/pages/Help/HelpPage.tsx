@@ -30,7 +30,7 @@ export function HelpPage() {
         isNarrow
         description={t('Cara memakai Pikul. Bisa dibuka tanpa internet.')}
         actions={
-          <button type="button" onClick={() => setIsIntroOpen(true)} className={`${btnSecondary} h-11 text-[14px]`}>
+          <button type="button" onClick={() => setIsIntroOpen(true)} className={`${btnSecondary} h-11 text-body-sm`}>
             <PlayCircle aria-hidden size={18} /> <span className="hidden sm:inline">{t('Lihat lagi pengenalan')}</span>
             <span className="sm:hidden">{t('Pengenalan')}</span>
           </button>
@@ -50,7 +50,7 @@ export function HelpPage() {
                   <li key={topic.id}>
                     <h2>
                       <button type="button" aria-expanded={isOpen} aria-controls={`help-${topic.id}`} onClick={() => setOpenId(isOpen ? null : topic.id)} className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left hover:bg-subtle">
-                        <span className="min-w-0 flex-1 text-[15px] font-semibold">{topic.title}</span>
+                        <span className="min-w-0 flex-1 text-body font-semibold">{topic.title}</span>
                         <ChevronDown aria-hidden size={18} className={`shrink-0 text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                       </button>
                     </h2>

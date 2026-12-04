@@ -1,7 +1,7 @@
 import { Minus, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Sheet } from '../../components/ui/Sheet';
-import { btnIcon, btnPrimary, btnSecondary, sectionTitle } from '../../components/ui/styles';
+import { btnIcon, btnLink, btnPrimary, btnSecondary, sectionTitle } from '../../components/ui/styles';
 import { formatRupiah } from '../../lib/money';
 import { buildRefundItems, remainingQtyByItem } from '../../lib/refunds';
 import type { ReasonInput } from '../../services/refunds';
@@ -60,7 +60,7 @@ export function RefundSheet({ order, refunds, isSubmitting, onConfirm, onClose }
     >
       <div className="mb-2.5 flex items-center justify-between">
         <h3 className={sectionTitle}>{t('Item dikembalikan')}</h3>
-        <button type="button" onClick={selectAll} className="h-9 rounded-md px-2 text-[14px] font-semibold text-brand-700 hover:bg-brand-50">
+        <button type="button" onClick={selectAll} className={btnLink}>
           {t('Pilih semua')}
         </button>
       </div>
@@ -73,24 +73,24 @@ export function RefundSheet({ order, refunds, isSubmitting, onConfirm, onClose }
           return (
             <li key={item.id} className={`flex items-center gap-3 px-3.5 py-2.5 ${left === 0 ? 'opacity-50' : ''}`}>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold">{item.nameSnapshot}</p>
-                <p className="num text-[13px] text-muted">
+                <p className="truncate text-body font-semibold">{item.nameSnapshot}</p>
+                <p className="num text-meta text-muted">
                   {formatRupiah(item.unitPrice)}{perUnit(item.unit)} · {left === 0 ? t('sudah direfund') : t('sisa {0} dari {1}', formatQuantity(left, item.unit), formatQuantity(item.qty, item.unit))}
                 </p>
               </div>
               <button type="button" aria-label={t('Kurangi refund {0}', item.nameSnapshot)} disabled={selected === 0} onClick={() => change(item.id, -step)} className={btnIcon}>
-                <Minus aria-hidden size={17} />
+                <Minus aria-hidden size={18} />
               </button>
-              <span className="num min-w-7 text-center text-[15px] font-semibold">{formatQuantity(selected, item.unit)}</span>
+              <span className="num min-w-7 text-center text-body font-semibold">{formatQuantity(selected, item.unit)}</span>
               <button type="button" aria-label={t('Tambah refund {0}', item.nameSnapshot)} disabled={selected >= left} onClick={() => change(item.id, step)} className={btnIcon}>
-                <Plus aria-hidden size={17} />
+                <Plus aria-hidden size={18} />
               </button>
             </li>
           );
         })}
       </ul>
       {order.orderDiscount || order.totals.serviceTotal > 0 || order.totals.taxTotal > 0 ? (
-        <p className="-mt-3 mb-5 text-[13px] text-muted">{t('Diskon, service dan pajak ikut dikembalikan secara proporsional.')}</p>
+        <p className="-mt-3 mb-5 text-meta text-muted">{t('Diskon, service dan pajak ikut dikembalikan secara proporsional.')}</p>
       ) : null}
       <ReasonPicker value={reason} onChange={setReason} />
     </Sheet>

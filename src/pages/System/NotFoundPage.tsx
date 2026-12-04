@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { btnPrimary, btnSecondary } from '../../components/ui/styles';
 import { SystemScreen, slipTime } from '../../components/ui/SystemScreen';
 import { APP_BASE, ROUTES } from '../../constants';
-import { DATE_LOCALE, t } from '../../i18n';
+import { t } from '../../i18n';
 
 /** An address inside /app/ that has no page (old link, typo). The menu stays, so the seller is one tap from Kasir. */
 export function NotFoundPage() {
@@ -19,7 +19,7 @@ export function NotFoundPage() {
       description={t('Alamatnya mungkin salah ketik atau halamannya sudah dipindah. Data toko Anda tidak terpengaruh.')}
       rows={[
         { label: t('Alamat'), value: `${APP_BASE}${pathname}` },
-        { label: t('Waktu'), value: slipTime(DATE_LOCALE, when) },
+        { label: t('Waktu'), value: slipTime(when) },
       ]}
       total={{ label: t('Kode'), value: '404' }}
       actions={

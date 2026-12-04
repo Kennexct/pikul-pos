@@ -14,7 +14,7 @@ const linkClass = 'font-semibold text-brand-700 underline-offset-2 hover:underli
 export function ProfitCard({ profit }: { profit: Profit }) {
   if (profit.mode === 'none') {
     return (
-      <section aria-label={t('Laba')} className={`${card} px-4 py-3.5 text-[14px] text-ink-soft`}>
+      <section aria-label={t('Laba')} className={`${card} px-4 py-3.5 text-body-sm text-ink-soft`}>
         <span className="font-semibold text-ink">{t('Ingin tahu untungnya?')} </span>
         {t('Isi harga modal di')} <Link to={ROUTES.products} className={linkClass}>{t('Produk')}</Link>{t(', atau catat pengeluaran di')}{' '}
         <Link to={ROUTES.cash} className={linkClass}>{t('Kas')}</Link>.
@@ -27,14 +27,14 @@ export function ProfitCard({ profit }: { profit: Profit }) {
     <section aria-label={t('Laba')} className={`${card} grid gap-x-8 gap-y-4 p-4 md:grid-cols-[minmax(0,400px)_1fr] md:p-5`}>
       <div>
         <div className="mb-3 flex items-center gap-2">
-          <h2 className="text-[15px] font-semibold">{isCost ? t('Laba') : t('Penjualan dan pengeluaran')}</h2>
+          <h2 className="text-body font-semibold">{isCost ? t('Laba') : t('Penjualan dan pengeluaran')}</h2>
           {isCost && profit.marginPct !== null && <span className={badgeBrand}>{t('Margin kotor')} {marginText(profit.marginPct)}</span>}
         </div>
         <dl className="flex flex-col gap-2">
           {profitLines(profit).map((line) => (
             <div key={line.label} className={`flex items-baseline justify-between gap-3 ${line.kind === 'plain' ? '' : 'border-t border-line pt-2'}`}>
-              <dt className={line.kind === 'plain' ? 'text-[14px] text-ink-soft' : 'text-[14px] font-semibold text-ink'}>{line.label}</dt>
-              <dd className={`num ${line.kind === 'total' ? 'text-[22px] font-semibold tracking-[-0.02em]' : line.kind === 'subtotal' ? 'text-[15px] font-semibold' : 'text-[15px] font-semibold'} ${line.kind !== 'plain' && line.amount < 0 ? 'text-danger-700' : ''}`}>
+              <dt className={line.kind === 'plain' ? 'text-body-sm text-ink-soft' : 'text-body-sm font-semibold text-ink'}>{line.label}</dt>
+              <dd className={`num ${line.kind === 'total' ? 'text-page font-semibold tracking-[-0.02em]' : line.kind === 'subtotal' ? 'text-body font-semibold' : 'text-body font-semibold'} ${line.kind !== 'plain' && line.amount < 0 ? 'text-danger-700' : ''}`}>
                 {signed(line.amount)}
               </dd>
             </div>
@@ -42,7 +42,7 @@ export function ProfitCard({ profit }: { profit: Profit }) {
         </dl>
       </div>
 
-      <div className="flex flex-col gap-2.5 text-[13px] text-muted md:border-l md:border-line md:pl-8">
+      <div className="flex flex-col gap-2.5 text-meta text-muted md:border-l md:border-line md:pl-8">
         {isCost ? (
           <>
             <p>{t('Harga modal dihitung dari modal setiap menu saat terjual. Refund tidak mengurangi modal karena makanannya sudah dibuat.')}</p>

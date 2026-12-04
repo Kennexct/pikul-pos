@@ -1,6 +1,7 @@
 import { SearchInput } from '../../components/ui/SearchInput';
 import { DateRangeControl } from '../../components/ui/DateRangeControl';
 import { Select } from '../../components/ui/Select';
+import { btnLink } from '../../components/ui/styles';
 import { ORDER_STATUS_LABEL } from '../../constants';
 import type { DateRangeState } from '../../hooks/useDateRange';
 import type { Id, OrderStatus, PaymentMethod, SalesMode } from '../../types';
@@ -66,7 +67,7 @@ export function HistoryFilters(props: HistoryFiltersProps) {
             options={[{ value: 'all', label: t('Semua mode') }, ...salesModes.map((m) => ({ value: m.id, label: m.name }))]}
           />
           {hasFilters && (
-            <button type="button" onClick={() => onFilterChange(EMPTY_FILTER)} className="h-11 shrink-0 rounded-lg px-3 text-[14px] font-semibold text-brand-700 hover:bg-brand-50">
+            <button type="button" onClick={() => onFilterChange(EMPTY_FILTER)} className={`${btnLink} shrink-0`}>
               {t('Reset')}
             </button>
           )}

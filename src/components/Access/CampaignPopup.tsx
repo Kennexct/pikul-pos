@@ -149,7 +149,7 @@ export function CampaignSheet({ popup, surface, onClose }: { popup: Popup; surfa
         ) : undefined
       }
     >
-      {popup.body && <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink-soft">{popup.body}</p>}
+      {popup.body && <p className="whitespace-pre-line text-body leading-relaxed text-ink-soft">{popup.body}</p>}
     </Sheet>
   );
 }

@@ -69,7 +69,7 @@ export function ConfigItemSheet({ table, noun, item, index, count, deleteBlocked
           </div>
         }
       >
-        <p className="text-[14px] text-ink-soft">
+        <p className="text-body-sm text-ink-soft">
           {item.name} {t('tidak lagi muncul di kasir. Penjualan yang sudah tercatat tetap memakai nama ini di riwayat, struk, dan laporan.')}
         </p>
       </Sheet>
@@ -96,8 +96,8 @@ export function ConfigItemSheet({ table, noun, item, index, count, deleteBlocked
 
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-medium text-ink">{t('Urutan di kasir')}</p>
-            <p className="num text-[13px] text-muted">{t('Posisi')} {index + 1} {t('dari')} {count}</p>
+            <p className="text-body font-medium text-ink">{t('Urutan di kasir')}</p>
+            <p className="num text-meta text-muted">{t('Posisi')} {index + 1} {t('dari')} {count}</p>
           </div>
           <button type="button" aria-label={t('Naikkan urutan')} disabled={index === 0} onClick={() => void run(() => moveConfig(table, item.id, -1))} className={btnIcon}>
             <ArrowUp aria-hidden size={18} />

@@ -14,20 +14,48 @@ Components must use semantic tokens only — no raw `slate-*`, `orange-*` or hex
 
 ## Typography
 
-| Role | Spec |
-| --- | --- |
-| Family | Plus Jakarta Sans Variable (Tokotype, Jakarta), self-hosted via `@fontsource-variable` — works offline |
-| Page title | 22px / 600 / -0.02em |
-| Sheet title | 17px / 600 / -0.01em |
-| Body / inputs | 15px / 400–500 |
-| Secondary | 13–14px, `muted` |
-| Section label | 13px / 600, sentence case, no letter spacing, `muted` (also table headers and sub-menu titles) |
-| Big money | 20–36px / 600 / -0.02 to -0.03em, `num` |
-| Receipt | system monospace 12.5px (thermal-printer feel) |
+Family: Plus Jakarta Sans Variable (Tokotype, Jakarta), self-hosted via `@fontsource-variable` — works offline.
+
+**Type scale.** Sizes are tokens in `src/index.css` (`--text-*`); write `text-body`, never `text-[15px]`. `ds-map --check` fails on any other size. Nothing below 12px.
+
+| Token | Size | Use |
+| --- | --- | --- |
+| `text-caption` | 12px | Badges, nav labels, tile captions — the floor |
+| `text-meta` | 13px | Labels, helper text, section labels, table headers (600, sentence case, `muted`) |
+| `text-body-sm` | 14px | Secondary text, list rows, options, text actions (`btnLink`) |
+| `text-body` | 15px | Body, inputs, buttons |
+| `text-heading` | 16px | Card and settings-section titles |
+| `text-title` | 17px / 600 / -0.01em | Sheet titles |
+| `text-lead` | 18px | An emphasised amount in a row |
+| `text-amount` | 20px / 600 / -0.02em | Totals in a card, a name in a detail header |
+| `text-page` | 22px / 600 / -0.02em | Every page `h1` (also gates, onboarding, system screens) |
+| `text-amount-lg` | 24px | Big money in a panel, PIN digits |
+| `text-display` | 30px | Amount to pay, weight entry |
+| `text-display-lg` | 36px | QRIS amount |
+| `text-receipt` | 12.5px | On-screen receipt (system monospace, thermal-printer feel) |
+
+Big money always adds `num` and -0.02 to -0.03em tracking. A size override on a shared class needs `!` (`text-body-sm!`), because two size utilities in one class list do not win by order.
 
 Weights stop at 600: hierarchy comes from size and color. The only heavier type is the logo wordmark. No uppercase labels with wide tracking anywhere (app, admin, landing).
 
+## Dates and times
+
+Every date a person reads comes from `src/lib/dates.ts`; pages never build an `Intl.DateTimeFormat` (`ds-map --check` flags it). All follow the app language.
+
+| Helper | Example | Use |
+| --- | --- | --- |
+| `fmtDate(at, tz?)` | 3 Des 2026 | Lists, visits, sync, admin |
+| `fmtDateLong(at, tz?)` | 3 Desember 2026 | Deadlines: trial, subscription, promo end |
+| `fmtDateTime(at, tz?)` | 3 Des 2026, 14.05 | Receipts, order detail, backups, generated reports |
+| `fmtTime(at, tz?)` | 14.05 | History rows, shift times |
+| `fmtDay(day)` / `fmtDayLong` / `fmtDayFull` | 3 Des / Kamis, 3 Desember / Kamis, 3 Desember 2026 | Business dates (`YYYY-MM-DD`), chart labels, closing summary |
+| `fmtMonth(month)` | Desember 2026 | `YYYY-MM` |
+
+Machine formats (CSV hour columns, business-date keys) keep their own fixed-locale formatters in `lib/export/columns.ts`, `lib/reports.ts`, `lib/businessDate.ts`.
+
 ## Color tokens
+
+Canvas, PDF, chart and toaster code that cannot take a class imports `COLOR` / `rgbOf` from `src/lib/tokens.ts`, generated from `index.css` by `node scripts/ds-map.mjs`. Never type a hex value in `src/`.
 
 | Token | Hex | Use | Contrast on white |
 | --- | --- | --- | --- |
@@ -48,7 +76,7 @@ Weights stop at 600: hierarchy comes from size and color. The only heavier type 
 
 ## Shape & spacing
 
-- Radius: 6 (`sm`, badges), 8 (`md`, segments), 10 (`lg`, buttons/inputs/cards), 14 (`xl`, sheets). No pill buttons — `rounded-full` only for avatars, count badges, switches.
+- Radius: 6 (`sm`, badges), 8 (`md`, segments), 10 (`lg`, buttons/inputs/cards), 14 (`xl`, sheets). No pill buttons — `rounded-full` only for avatars, count badges, switches, progress bars and the landing price-card badge (copied in the admin preview).
 - Spacing: 4px grid. Page padding 16px phone / 32px tablet. Card padding 16–20px.
 
 ## Components (use these, don't re-invent)
@@ -64,6 +92,8 @@ Weights stop at 600: hierarchy comes from size and color. The only heavier type 
 | Sub-menu column (tablet) | `SidePanel` + `sideItem`; folds to an icon strip, choice kept per device |
 | Turning something off for sale (Habis) | `Switch tone="danger"`; sold-out controls and badges use danger-600/50 |
 | Modal / bottom sheet | `Sheet` (grabber on phone, centered on tablet, title + subtitle) |
+| Are you sure? (delete, void, deactivate) | `ConfirmSheet` — never `window.confirm`. Footer: Batal left, action right and `flex-1` (every sheet footer follows this order) |
+| Text action (Ubah, Pilih semua, Lupa kata sandi) | `btnLink` — brand text, 44px tall. A link inside a sentence uses `textLink` |
 | Nothing to show | `EmptyState` (icon in bordered square + title + one line) |
 | System page (404, crash, boot failure) | `SystemScreen`: heading + a receipt slip whose "total" is the code under the dashed `receiptRule`; `inShell` inside AppShell. Static twins `404.html`, `maintenance.html` and the server's missing-receipt page copy its classes/look |
 | Search | `SearchInput` |
@@ -73,7 +103,7 @@ Weights stop at 600: hierarchy comes from size and color. The only heavier type 
 ## Icons
 
 - lucide-react only, one stroke weight (1.75, set globally on `.lucide`).
-- Sizes: 20 nav, 18–20 buttons, 15–16 inline with text.
+- Sizes (only these; `ds-map --check` fails on others): 14 inside a badge or tag, 16 inline with text, 18 in buttons and rows, 20 nav, 22 empty states and gates, 28 hero (success, QR placeholder). Logos size separately.
 - Decorative icons get `aria-hidden`; icon-only buttons need `aria-label`.
 - No emoji anywhere in the UI.
 
@@ -99,7 +129,7 @@ Motion confirms what just happened; nothing loops. Tokens and keyframes live in 
 
 ## Layout
 
-- **Main menu** (`navItems.ts`): Kasir · Transaksi (Pesanan, Riwayat, Kas) · Kelola (Produk, Pelanggan) · Laporan · Pengaturan. A group with several pages shows its sub-menu as a list column (`SubNavList`, 208px) left of the page on tablet and as underline tabs (`SubNavTabs`) on a phone; tapping a group reopens its last visited page. Nav icons are 20px.
+- **Main menu** (`navItems.ts`): Kasir · Transaksi (Riwayat, Kas, Pesanan) · Kelola (Produk, Pelanggan) · Laporan · Pengaturan. A group with several pages shows its sub-menu as a list column (`SubNavList`, 208px) left of the page on tablet and as underline tabs (`SubNavTabs`) on a phone; tapping a group reopens its last visited page. Nav icons are 20px.
 - List pages switch to their table layout by the space they get, not the screen: the page pane is `@container/page` and tables use `@4xl/page:` (not `lg:`).
 - **Phone (< 768px):** bottom tab bar (Kasir, Transaksi, Kelola, Laporan + Akun: seller, sync, lock, Pengaturan, Bantuan), floating dark "Lihat pesanan" bar above it, 3-column product grid.
 - **Tablet (≥ 768px):** 84px side rail (logomark, groups with 3px active indicator, Bantuan "?" at the foot, sync status, cashier avatar); POS = product grid + 340–420px cart column.

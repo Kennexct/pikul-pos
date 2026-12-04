@@ -57,8 +57,8 @@ export function MerchantSheet({ id, onClose, onChanged, onError }: Props) {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[12px] font-medium text-muted">{label}</dt>
-      <dd className="truncate text-[15px] font-semibold text-ink">{value}</dd>
+      <dt className="text-caption font-medium text-muted">{label}</dt>
+      <dd className="truncate text-body font-semibold text-ink">{value}</dd>
     </div>
   );
 }
@@ -78,7 +78,7 @@ function Detail({ data, onPay, onGrant, onContact, onChanged, onError }: DetailP
     <div className="space-y-5">
       <div className="flex items-center gap-2">
         <StatusChip status={m.status} />
-        <span className="text-[14px] text-ink-soft">{m.status === 'expired' ? t('Habis {0}', fmtDate(m.until)) : until(m.until, data.now)}</span>
+        <span className="text-body-sm text-ink-soft">{m.status === 'expired' ? t('Habis {0}', fmtDate(m.until)) : until(m.until, data.now)}</span>
       </div>
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Fact label={t('Paket')} value={m.planName ?? (m.status === 'trial' ? t('Masa coba') : '–')} />
@@ -99,9 +99,9 @@ function Detail({ data, onPay, onGrant, onContact, onChanged, onError }: DetailP
       <MerchantProfile m={m} onEditContact={onContact} onError={onError} />
       <MerchantSummary id={m.id} onError={onError} />
       <section aria-label={t('Riwayat pembayaran')}>
-        <h3 className="mb-2 text-[15px] font-semibold text-ink">{t('Riwayat pembayaran')}</h3>
+        <h3 className="mb-2 text-body font-semibold text-ink">{t('Riwayat pembayaran')}</h3>
         {data.payments.length === 0 ? (
-          <p className="text-[14px] text-muted">{t('Belum ada pembayaran.')}</p>
+          <p className="text-body-sm text-muted">{t('Belum ada pembayaran.')}</p>
         ) : (
           <ul className={`${card} divide-y divide-line`}>
             {data.payments.map((p) => (
@@ -112,12 +112,12 @@ function Detail({ data, onPay, onGrant, onContact, onChanged, onError }: DetailP
       </section>
       {data.grants.length > 0 && (
         <section aria-label={t('Perubahan masa coba')}>
-          <h3 className="mb-2 text-[15px] font-semibold text-ink">{t('Perubahan masa coba')}</h3>
+          <h3 className="mb-2 text-body font-semibold text-ink">{t('Perubahan masa coba')}</h3>
           <ul className={`${card} divide-y divide-line`}>
             {data.grants.map((g) => (
-              <li key={g.id} className="px-4 py-3 text-[14px]">
+              <li key={g.id} className="px-4 py-3 text-body-sm">
                 <span className="font-semibold text-ink">{g.days >= 0 ? t('+{0} hari', g.days) : t('−{0} hari', -g.days)}</span> <span className="text-ink-soft">· {g.reason}</span>
-                <span className="block text-[13px] text-muted">{t('{0} · sampai {1}', fmtDateTime(g.at), fmtDate(g.newTrialEndsAt))}</span>
+                <span className="block text-meta text-muted">{t('{0} · sampai {1}', fmtDateTime(g.at), fmtDate(g.newTrialEndsAt))}</span>
               </li>
             ))}
           </ul>
@@ -150,21 +150,21 @@ function PaymentItem({ p, onChanged, onError }: { p: Payment; onChanged: () => v
     <li className="px-4 py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={`num text-[15px] font-semibold ${isCancelled ? 'text-muted line-through' : 'text-ink'}`}>
+          <p className={`num text-body font-semibold ${isCancelled ? 'text-muted line-through' : 'text-ink'}`}>
             {rp(p.amount)} · {t('{0} hari', p.days)}
           </p>
-          <p className="text-[13px] text-muted">
+          <p className="text-meta text-muted">
             {fmtDate(Date.parse(`${p.paidOn}T00:00:00+07:00`))} · {METHOD_LABEL[p.method]}
             {p.reference ? ` · ${p.reference}` : ''}
           </p>
           {isCancelled ? (
-            <p className="text-[13px] text-danger-700">{t('Dibatalkan: {0}', p.cancelReason ?? '')}</p>
+            <p className="text-meta text-danger-700">{t('Dibatalkan: {0}', p.cancelReason ?? '')}</p>
           ) : (
-            <p className="text-[13px] text-ink-soft">{t('Aktif {0} – {1}', fmtDate(p.startsAt), fmtDate(p.endsAt))}</p>
+            <p className="text-meta text-ink-soft">{t('Aktif {0} – {1}', fmtDate(p.startsAt), fmtDate(p.endsAt))}</p>
           )}
         </div>
         {!isCancelled && !asking && (
-          <button type="button" className="h-11 shrink-0 rounded-lg px-3 text-[14px] font-semibold text-danger-700 hover:bg-danger-50" onClick={() => setAsking(true)}>
+          <button type="button" className="h-11 shrink-0 rounded-lg px-3 text-body-sm font-semibold text-danger-700 hover:bg-danger-50" onClick={() => setAsking(true)}>
             {t('Batalkan')}
           </button>
         )}

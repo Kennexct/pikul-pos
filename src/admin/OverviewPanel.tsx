@@ -49,20 +49,20 @@ export function OverviewPanel({ onOpenMerchant, onError }: Props) {
         <StatTile label={t('Transaksi 7 hari')} value={num(sales.week.transactions)} hint={t('{0} merchant aktif · {1}', num(sales.week.merchants), rp(sales.week.net))} />
       </div>
       {sales.stopped > 0 && (
-        <p className={`${card} px-4 py-3 text-[14px] text-ink-soft`}>
+        <p className={`${card} px-4 py-3 text-body-sm text-ink-soft`}>
           {t('{0} merchant aktif tidak mencatat penjualan dalam 7 hari terakhir. Lihat filter "Tidak aktif" di tab Merchant.', num(sales.stopped))}
         </p>
       )}
       <Section title={t('Perlu dihubungi')} hint={t('Masa coba habis ≤ 3 hari, langganan habis ≤ 7 hari, atau baru kedaluwarsa.')}>
         {data.followUps.length === 0 ? (
-          <p className="text-[14px] text-muted">{t('Tidak ada yang perlu dihubungi hari ini.')}</p>
+          <p className="text-body-sm text-muted">{t('Tidak ada yang perlu dihubungi hari ini.')}</p>
         ) : (
           <ul className="divide-y divide-line">
             {data.followUps.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
                 <button type="button" onClick={() => onOpenMerchant(f.id)} className="min-w-0 flex-1 text-left">
-                  <span className="block truncate text-[15px] font-semibold text-ink underline-offset-2 hover:underline">{f.email}</span>
-                  <span className="text-[13px] text-muted">
+                  <span className="block truncate text-body font-semibold text-ink underline-offset-2 hover:underline">{f.email}</span>
+                  <span className="text-meta text-muted">
                     {REASON[f.reason]} · {until(f.until, data.now)}
                   </span>
                 </button>

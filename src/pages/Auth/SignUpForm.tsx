@@ -93,7 +93,7 @@ export function SignUpForm({ emailCode, trialDays }: { emailCode: boolean; trial
   return (
     <div>
       <div className="mb-5">
-        <p className="num text-[13px] font-semibold text-muted">
+        <p className="num text-meta font-semibold text-muted">
           {t('Langkah {0} dari {1}', index + 1, steps.length)} · {TITLES[step]}
         </p>
         <div aria-hidden className="mt-2 flex gap-1.5">

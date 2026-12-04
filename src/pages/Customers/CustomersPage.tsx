@@ -102,7 +102,7 @@ export function CustomersPage() {
             {view === 'all' && (
             <>
             <div className={`${card} overflow-hidden`}>
-              <div className={`hidden items-center gap-4 border-b border-line bg-subtle px-4 py-2.5 text-[12px] font-semibold text-muted @4xl/page:grid ${COLUMNS}`}>
+              <div className={`hidden items-center gap-4 border-b border-line bg-subtle px-4 py-2.5 text-caption font-semibold text-muted @4xl/page:grid ${COLUMNS}`}>
                 <span>{t('Nama')}</span>
                 <span>{t('No. HP')}</span>
                 <span className="text-right">{t('Kunjungan')}</span>
@@ -118,18 +118,18 @@ export function CustomersPage() {
                       <button type="button" onClick={() => setDialog({ kind: 'detail', customerId: customer.id })} className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-3 px-4 py-3 text-left hover:bg-subtle @4xl/page:gap-4 ${COLUMNS}`}>
                         <span className="min-w-0">
                           <span className="flex items-center gap-2">
-                            <span className="truncate text-[15px] font-semibold">{customer.name}</span>
+                            <span className="truncate text-body font-semibold">{customer.name}</span>
                             {s.openOrders > 0 && <span className={`${badgeWarn} shrink-0`}>{t('Belum bayar')}</span>}
                           </span>
-                          <span className="num block truncate text-[13px] text-muted @4xl/page:hidden">
+                          <span className="num block truncate text-meta text-muted @4xl/page:hidden">
                             {customer.phone ? formatPhone(customer.phone) : t('Tanpa nomor HP')} · {t('{0} kunjungan', s.visits)}
                           </span>
-                          {customer.note && <span className="hidden truncate text-[13px] text-muted @4xl/page:block">{customer.note}</span>}
+                          {customer.note && <span className="hidden truncate text-meta text-muted @4xl/page:block">{customer.note}</span>}
                         </span>
-                        <span className="num hidden text-[14px] text-ink-soft @4xl/page:block">{customer.phone ? formatPhone(customer.phone) : '—'}</span>
-                        <span className="num hidden text-right text-[14px] text-ink-soft @4xl/page:block">{s.visits}</span>
-                        <span className="num text-right text-[15px] font-semibold">{formatRupiah(s.totalSpend)}</span>
-                        <span className="hidden text-[14px] text-ink-soft @4xl/page:block">{formatVisit(s.lastVisitAt)}</span>
+                        <span className="num hidden text-body-sm text-ink-soft @4xl/page:block">{customer.phone ? formatPhone(customer.phone) : '—'}</span>
+                        <span className="num hidden text-right text-body-sm text-ink-soft @4xl/page:block">{s.visits}</span>
+                        <span className="num text-right text-body font-semibold">{formatRupiah(s.totalSpend)}</span>
+                        <span className="hidden text-body-sm text-ink-soft @4xl/page:block">{formatVisit(s.lastVisitAt)}</span>
                         <ChevronRight aria-hidden size={18} className="hidden text-faint @4xl/page:block" />
                       </button>
                     </li>
@@ -139,7 +139,7 @@ export function CustomersPage() {
               {matches.length === 0 && <EmptyState icon={UserRoundSearch} title={t('Tidak ditemukan')} description={t('Coba nama atau nomor lain.')} />}
             </div>
             {matches.length > MAX_ROWS && (
-              <p className="mt-3 text-center text-[13px] text-muted">
+              <p className="mt-3 text-center text-meta text-muted">
                 {t('Menampilkan')} {MAX_ROWS} {t('dari')} {matches.length} {t('pelanggan. Persempit pencarian untuk melihat yang lain.')}
               </p>
             )}
@@ -173,7 +173,7 @@ export function CustomersPage() {
             </div>
           }
         >
-          <p className="text-[14px] text-ink-soft">
+          <p className="text-body-sm text-ink-soft">
             {t('Nomor HP dan catatan pelanggan ini dihapus dari aplikasi. Namanya tetap tercetak di struk transaksi yang sudah ada.')}
           </p>
         </Sheet>

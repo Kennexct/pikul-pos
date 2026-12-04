@@ -16,8 +16,8 @@ export function SettingsSection({ title, description, children, footer, action }
     <section className={`${card} mb-4 overflow-hidden`}>
       <header className="flex items-start gap-3 border-b border-line px-5 py-4">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[16px] font-semibold tracking-[-0.01em]">{title}</h2>
-          {description && <p className="mt-0.5 text-[13px] text-muted">{description}</p>}
+          <h2 className="text-heading font-semibold tracking-[-0.01em]">{title}</h2>
+          {description && <p className="mt-0.5 text-meta text-muted">{description}</p>}
         </div>
         {action}
       </header>

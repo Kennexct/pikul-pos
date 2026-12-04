@@ -73,7 +73,7 @@ function Business({ r }: { r: ExecutiveReport }) {
   const b = r.business;
   return (
     <section aria-label={t('Bisnis Pikul')} className="space-y-3">
-      <h3 className="text-[15px] font-semibold text-ink">{t('Bisnis Pikul')}</h3>
+      <h3 className="text-body font-semibold text-ink">{t('Bisnis Pikul')}</h3>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
         <StatTile isPrimary className="col-span-2! md:col-span-1!" label={t('Pendapatan langganan')} value={rp(b.revenue)} hint={t('{0} pembayaran', num(b.paymentsCount))} />
         <StatTile label={t('Pendaftar baru')} value={num(b.signups)} />
@@ -93,7 +93,7 @@ function Business({ r }: { r: ExecutiveReport }) {
           summary={t('Pendaftar baru per minggu')}
         />
       </div>
-      <p className="text-[12px] text-muted">{t('Konversi dihitung dari pendaftar yang sudah lewat 14 hari masa coba.')}</p>
+      <p className="text-caption text-muted">{t('Konversi dihitung dari pendaftar yang sudah lewat 14 hari masa coba.')}</p>
     </section>
   );
 }
@@ -104,7 +104,7 @@ function Merchants({ r, onOpenMerchant }: { r: ExecutiveReport; onOpenMerchant: 
   const maxWeek = Math.max(1, ...m.weekdays.map((w) => (w.days ? w.net / w.days : 0)));
   return (
     <section aria-label={t('Semua merchant')} className="space-y-3">
-      <h3 className="text-[15px] font-semibold text-ink">{t('Semua merchant')}</h3>
+      <h3 className="text-body font-semibold text-ink">{t('Semua merchant')}</h3>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
         <StatTile isPrimary className="col-span-2! md:col-span-1!" label={t('Penjualan bersih')} value={rp(m.totals.net)} hint={t('Kotor {0}', rp(m.totals.gross))} />
         <StatTile label={t('Transaksi')} value={num(m.totals.transactions)} />
@@ -131,7 +131,7 @@ function Merchants({ r, onOpenMerchant }: { r: ExecutiveReport; onOpenMerchant: 
               const w = m.weekdays[i];
               const avg = w && w.days ? Math.round(w.net / w.days) : 0;
               return (
-                <li key={i} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2 text-[13px]">
+                <li key={i} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2 text-meta">
                   <span className="text-ink-soft">{WEEKDAYS[i]}</span>
                   <span className="h-2 rounded-full bg-subtle">
                     <span className="block h-2 rounded-full bg-brand-500" style={{ width: `${Math.max(0, (avg / maxWeek) * 100)}%` }} />
@@ -154,25 +154,25 @@ function Merchants({ r, onOpenMerchant }: { r: ExecutiveReport; onOpenMerchant: 
       />
       <Section title={t('10 merchant teratas')} hint={t('Menurut penjualan bersih')}>
         {m.top.length === 0 ? (
-          <p className="text-[14px] text-muted">{t('Belum ada penjualan yang terkirim untuk rentang ini.')}</p>
+          <p className="text-body-sm text-muted">{t('Belum ada penjualan yang terkirim untuk rentang ini.')}</p>
         ) : (
           <ol className={`${card} -mx-1 divide-y divide-line`}>
             {m.top.map((x, i) => (
               <li key={x.accountId}>
                 <button type="button" onClick={() => onOpenMerchant(x.accountId)} className="grid w-full grid-cols-[1.5rem_1fr_auto] items-center gap-2 px-3 py-2.5 text-left hover:bg-subtle">
-                  <span className="num text-[13px] text-muted">{i + 1}</span>
+                  <span className="num text-meta text-muted">{i + 1}</span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[14px] font-semibold text-ink">{x.email}</span>
-                    <span className="text-[12px] text-muted">{t('{0} transaksi · {1} dari total', num(x.transactions), pct(x.net, m.totals.net))}</span>
+                    <span className="block truncate text-body-sm font-semibold text-ink">{x.email}</span>
+                    <span className="text-caption text-muted">{t('{0} transaksi · {1} dari total', num(x.transactions), pct(x.net, m.totals.net))}</span>
                   </span>
-                  <span className="num text-[14px] font-semibold text-ink">{rp(x.net)}</span>
+                  <span className="num text-body-sm font-semibold text-ink">{rp(x.net)}</span>
                 </button>
               </li>
             ))}
           </ol>
         )}
       </Section>
-      <p className="text-[12px] text-muted">{t('Angka penjualan dari ringkasan harian yang dikirim aplikasi merchant saat online. Merchant yang belum online beberapa hari bisa tertinggal.')}</p>
+      <p className="text-caption text-muted">{t('Angka penjualan dari ringkasan harian yang dikirim aplikasi merchant saat online. Merchant yang belum online beberapa hari bisa tertinggal.')}</p>
     </section>
   );
 }

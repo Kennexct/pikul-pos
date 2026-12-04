@@ -23,11 +23,10 @@ import { ExportSheet } from './ExportSheet';
 import { ProfitCard } from './ProfitCard';
 import { TopProducts } from './TopProducts';
 import { PromoCard } from './PromoCard';
-import { DATE_LOCALE, t } from '../../i18n';
+import { t } from '../../i18n';
+import { fmtDay, fmtDayLong } from '../../lib/dates';
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const dayLabel = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const dayDetail = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 const MIN_HOUR_WINDOW = 8;
 const LAST_HOUR = 23;
@@ -55,8 +54,7 @@ function hourData(rows: HourRow[]): BarDatum[] {
 
 function dayData(rows: DayRow[]): BarDatum[] {
   return rows.map((r) => {
-    const date = new Date(`${r.date}T00:00:00Z`);
-    return { label: dayLabel.format(date), detail: dayDetail.format(date), value: r.net, count: r.transactions };
+    return { label: fmtDay(r.date), detail: fmtDayLong(r.date), value: r.net, count: r.transactions };
   });
 }
 
