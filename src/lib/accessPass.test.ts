@@ -5,7 +5,7 @@ import { accessState, DAY_MS, monotonicNow, verifyPass } from './accessPass';
 const T = Date.UTC(2026, 10, 19);
 
 describe('accessState', () => {
-  const base = { sub: 'a', email: 'x@y.id', plan: 'trial' as const, until: T + 14 * DAY_MS, iat: T };
+  const base = { sub: 'a', email: 'x@y.id', plan: 'trial' as const, until: T + 14 * DAY_MS, iat: T, features: null };
   it('active, with a warning in the last 3 days', () => {
     expect(accessState(base, T)).toMatchObject({ kind: 'active', warn: false });
     expect(accessState(base, T + 12 * DAY_MS)).toMatchObject({ kind: 'active', warn: true });
@@ -28,7 +28,9 @@ describe('verifyPass', () => {
     const sign = (key: CryptoKey | Uint8Array, claims: Record<string, unknown> = { email: 'x@y.id', plan: 'paid', until: T }) =>
       new SignJWT(claims).setProtectedHeader({ alg: 'ES256' }).setSubject('acc').setIssuer('pikul').setIssuedAt().setExpirationTime('30d').sign(key);
     const good = await sign(kp.privateKey);
-    expect(await verifyPass(good, pub)).toMatchObject({ sub: 'acc', plan: 'paid', until: T });
+    expect(await verifyPass(good, pub)).toMatchObject({ sub: 'acc', plan: 'paid', until: T, features: null });
+    const withFeatures = await sign(kp.privateKey, { email: 'x@y.id', plan: 'paid', until: T, features: ['stock', 'unknown'] });
+    expect((await verifyPass(withFeatures, pub))?.features).toEqual(['stock']);
     expect(await verifyPass(await sign(other.privateKey), pub)).toBeNull();
     const [h, , s] = good.split('.');
     const forged = `${h}.${btoa(JSON.stringify({ sub: 'acc', iss: 'pikul', email: 'x', plan: 'paid', until: T * 2, iat: 1 })).replace(/=+$/, '')}.${s}`;

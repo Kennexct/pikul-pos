@@ -1,3 +1,4 @@
+import { featuresFor } from './features';
 import { mayCheckCode, mayIssueCode } from './codeLimits';
 import { randomCode, randomToken, safeEqual, sha256 } from './crypto';
 import { DAY_MS, type Account, type CodePurpose, type ApiResponse, type Deps, type RefreshToken, type RequestCtx } from './types';
@@ -27,8 +28,9 @@ export async function session(deps: Deps, a: Account): Promise<ApiResponse> {
   await deps.repo.putRefreshToken({ tokenHash: await sha256(refreshToken), accountId: a.id, expiresAt: now + REFRESH_TTL_MS });
   const until = entitledUntil(a);
   const plan = planOf(a);
-  const pass = await deps.signer.sign({ sub: a.id, email: a.email, plan, until });
-  return { status: 200, body: { pass, refreshToken, account: { email: a.email, plan, until, trialEndsAt: a.trialEndsAt, paidUntil: a.paidUntil } } };
+  const features = await featuresFor(deps, a); // ADR-040
+  const pass = await deps.signer.sign({ sub: a.id, email: a.email, plan, until, features });
+  return { status: 200, body: { pass, refreshToken, account: { email: a.email, plan, until, trialEndsAt: a.trialEndsAt, paidUntil: a.paidUntil, features } } };
 }
 
 /** Sends a 6-digit code for "forgot password" (ADR-023). Same reply whether or not the account exists. */

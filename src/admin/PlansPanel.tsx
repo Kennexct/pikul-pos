@@ -8,6 +8,7 @@ import { savePlan, type PlanDef } from './api';
 import { blankPlanDraft, byOrder, moveSort, planPayload, toPlanDraft, type PlanDraft } from './editing';
 import { errorText, isAuthError } from './errors';
 import { PlanCard } from './PlanCard';
+import { PlanFeatures } from './PlanFeatures';
 import { PlanSheet } from './PlanSheet';
 import { TrialSetting } from './TrialSetting';
 import { PanelHead } from './ui';
@@ -86,7 +87,8 @@ export function PlansPanel({ plans, onChanged, onError }: Props) {
           ))}
         </div>
       )}
-      <p className={`${helperText} mt-4`}>{t('Paket tidak dihapus agar kodenya tetap. Matikan "Dijual" untuk menyembunyikannya. Semua paket membuka semua fitur; baris fitur hanya untuk tampilan.')}</p>
+      <p className={`${helperText} mt-4`}>{t('Paket tidak dihapus agar kodenya tetap. Matikan "Dijual" untuk menyembunyikannya. Baris fitur di kartu hanya untuk tampilan; fitur aplikasi diatur di bawah.')}</p>
+      <PlanFeatures plans={plans} onError={onError} />
       {open && (
         <PlanSheet
           key={open.n}

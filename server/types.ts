@@ -158,7 +158,7 @@ export interface Mailer {
 }
 
 export interface PassSigner {
-  sign(claims: { sub: string; email: string; plan: 'trial' | 'paid'; until: number }): Promise<string>;
+  sign(claims: { sub: string; email: string; plan: 'trial' | 'paid'; until: number; features?: string[] }): Promise<string>;
 }
 
 export interface GoogleVerifier {
