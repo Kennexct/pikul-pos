@@ -1,3 +1,7 @@
+# Handoff — restaurant and inventory roadmap (2026-12-18)
+
+**Latest:** planning only, no code, on `claude/project-thread-0kwgy3`. Read `.10x/specs/2026-12-18-restaurant-and-inventory-roadmap.md`. Key constraints: stock must be an append-only `stockMoves` ledger (ADR-025 last-write-wins would lose concurrent decrements); orders have one payment today (`services/orders.ts completeSale`); sync pulls every 15 s; no printer support; QR ordering is the first public write surface (reuse `takeRate`). Waiting on Kenny to choose the first sub-project. Next ADR: 040.
+
 # Handoff — security rate limits (2026-12-04)
 
 **Latest:** v0.31.1 on `claude/project-thread-drvt83` (ADR-039), PR open. Use `repo.takeRate(key, since, max, at)` for any new limit (never `countRate` then `addRate`). Codes: `server/codeLimits.ts` (`mayIssueCode`, `mayCheckCode`), `repo.claimCodeAttempt`. New client error `too_many_codes`. e2e: v18 needs the API without `DEV_EMAIL_CODES`, v28 with it. Next ADR: 040.
