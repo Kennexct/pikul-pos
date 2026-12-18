@@ -20,13 +20,15 @@ interface ProductGridProps {
   qtyByProduct: ReadonlyMap<Id, number>;
   /** Search hits on variant names, per product: shown under the name so the seller sees why it matched. */
   matchedVariants?: ReadonlyMap<Id, readonly string[]>;
+  /** "Stok habis" / "Sisa 3" from stock (ADR-041). */
+  stockNotes?: ReadonlyMap<Id, string>;
   /** Called for sold-out products too; the page decides what a tap on one does. */
   onSelect: (product: Product) => void;
   /** The store has no sellable product at all (a new store starts with an empty menu, ADR-018). */
   isMenuEmpty?: boolean;
 }
 
-export function ProductGrid({ products, salesMode, today, qtyByProduct, matchedVariants, onSelect, isMenuEmpty = false }: ProductGridProps) {
+export function ProductGrid({ products, salesMode, today, qtyByProduct, matchedVariants, stockNotes, onSelect, isMenuEmpty = false }: ProductGridProps) {
   if (isMenuEmpty) {
     return (
       <EmptyState
@@ -51,6 +53,7 @@ export function ProductGrid({ products, salesMode, today, qtyByProduct, matchedV
         const variantHits = matchedVariants?.get(product.id) ?? [];
         const price = fromSalePrice(product, salesMode, today);
         const isPromo = price.promoFrom !== undefined && !isSoldOut;
+        const stockNote = isSoldOut ? undefined : stockNotes?.get(product.id);
         return (
           <li key={product.id}>
             <button
@@ -65,6 +68,7 @@ export function ProductGrid({ products, salesMode, today, qtyByProduct, matchedV
               <ProductThumb name={product.name} photoUrl={product.photoUrl} className={`aspect-[3/2] w-full border-b border-line md:aspect-[4/3] ${isSoldOut ? 'opacity-40 grayscale' : ''}`} />
               <span className="flex flex-1 flex-col gap-1 p-2.5 md:p-3">
                 <span className={`line-clamp-2 text-meta font-semibold leading-snug md:text-body-sm ${isSoldOut ? 'text-muted' : 'text-ink'}`}>{product.name}</span>
+                {stockNote && <span className="text-caption font-semibold text-warn-700 md:text-meta">{stockNote}</span>}
                 {variantHits.length > 0 && (
                   <span className="line-clamp-2 text-caption font-medium leading-snug text-brand-700 md:text-meta">{t('Varian: {0}', variantHits.join(', '))}</span>
                 )}

@@ -14,6 +14,7 @@ import { useBootstrap } from './hooks/useBootstrap';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { CashPage } from './pages/Cash/CashPage';
 import { CustomersPage } from './pages/Customers/CustomersPage';
+import { StockPage } from './pages/Stock/StockPage';
 import { HelpPage } from './pages/Help/HelpPage';
 import { HistoryPage } from './pages/History/HistoryPage';
 import { MorePage } from './pages/More/MorePage';
@@ -126,6 +127,7 @@ export default function App() {
           />
           <Route path={ROUTES.products} element={<OwnerGate><ProductsPage /></OwnerGate>} />
           <Route path={ROUTES.settings} element={<OwnerGate><SettingsPage /></OwnerGate>} />
+          <Route path={ROUTES.stock} element={<StockPage />} />
           <Route path={ROUTES.customers} element={<CustomersPage />} />
           <Route path={ROUTES.cash} element={<CashPage />} />
           <Route path={ROUTES.help} element={<HelpPage />} />

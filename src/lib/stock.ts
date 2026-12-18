@@ -1,3 +1,4 @@
+import { DATE_LOCALE } from '../i18n';
 import type { Id, OrderItem, Product, RecipeLine, SaleUnit, StockDisplayUnit, StockItem, StockLevel, StockMove, StockUnit, VariantGroup } from '../types';
 
 /**
@@ -133,3 +134,16 @@ export function saleNeeds(items: readonly OrderItem[], products: ReadonlyMap<Id,
 
 /** Value of a move in whole Rupiah. */
 export const moveValue = (qty: number, cost: number) => Math.round(qty * cost);
+
+const UNIT_SYMBOL: Record<StockDisplayUnit, string> = { g: 'g', kg: 'kg', ml: 'ml', l: 'L', pcs: 'pcs' };
+export const unitSymbol = (u: StockDisplayUnit) => UNIT_SYMBOL[u];
+const qtyFormat = new Intl.NumberFormat(DATE_LOCALE, { maximumFractionDigits: 3 });
+/** "18,5 kg", "−2 pcs": a base quantity shown in the item's display unit. */
+export const formatStockQty = (base: number, unit: StockDisplayUnit) => `${qtyFormat.format(fromBase(base, unit)).replace('-', '−')} ${UNIT_SYMBOL[unit]}`;
+/** Reads "1,5" / "1.5"; null when not a number ≥ 0. */
+export function parseStockQty(text: string): number | null {
+  const cleaned = text.trim().replace(',', '.');
+  if (cleaned === '' || !/^\d*\.?\d*$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) && n >= 0 && n < 1e9 ? n : null;
+}

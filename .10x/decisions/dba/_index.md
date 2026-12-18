@@ -20,3 +20,4 @@ Two schemas: `db/migrations/` (Neon, live target for accounts + billing) and `su
 
 - vercel-neon-launch (v0.18) — ADR-022, ADR-023 → `vercel-neon-launch.md`
 - device-sync (v0.19) — ADR-025, ADR-026 → `device-sync.md`
+- stock-foundation (v0.33.0) — ADR-041 stock moves ledger → `stock-foundation.md`

@@ -13,6 +13,11 @@ import { ProductBasics, ProductPhotoInput, ProductPreview } from './ProductBasic
 import { ProductMoreOptions } from './ProductMoreOptions';
 import { ProductPricing, type PriceKind } from './ProductPricing';
 import { newVariant } from './ProductVariantsEditor';
+import { ProductStock, stockModeOf, type StockMode } from './ProductStock';
+import { applyStockMode } from './productStockSave';
+import { useFeature } from '../../hooks/useFeature';
+import { useStock } from '../../hooks/useStock';
+import { saveStockItems } from '../../services/stockItems';
 
 interface ProductFormProps {
   product: Product | null;
@@ -54,6 +59,12 @@ export function ProductForm({ product, catalog, storeId, onClose, isWeightSaleEn
   const stashedVariants = useRef<ProductVariant[]>([]);
 
   const update = (patch: Partial<Product>) => setDraft((prev) => ({ ...prev, ...patch }));
+  // ADR-041: "Stok & resep" (only when the plan has Stok; otherwise recipes are left as they are).
+  const isStockOn = useFeature('stock');
+  const stock = useStock(storeId);
+  const stockItems = new Map((stock?.items ?? []).map((i) => [i.id, i]));
+  const [modeChoice, setModeChoice] = useState<StockMode | null>(null);
+  const stockMode = modeChoice ?? stockModeOf(draft, stockItems);
 
   const changePriceKind = (kind: PriceKind) => {
     if (kind === priceKind) return;
@@ -92,13 +103,19 @@ export function ProductForm({ product, catalog, storeId, onClose, isWeightSaleEn
       const categoryId = await resolvePendingCategory();
       const variants = priceKind === 'variants' ? (draft.variants ?? []).filter((v) => !isBlankVariant(v)) : [];
       if (priceKind === 'variants' && variants.length === 0) throw new Error(t('Isi nama dan harga minimal satu varian.'));
-      const toSave: Product = { ...draft, variants, ...(categoryId === undefined ? {} : { categoryId }) };
+      let toSave: Product = { ...draft, variants, ...(categoryId === undefined ? {} : { categoryId }) };
+      if (isStockOn && stock) {
+        const applied = await applyStockMode(toSave, stockMode, stockItems);
+        await saveStockItems(applied.newItems);
+        toSave = applied.product;
+      }
       await saveProduct(toSave);
       toast.success(t('{0} disimpan', toSave.name.trim()));
       if (isAddingAnother) {
         setAdded((n) => n + 1);
         setDraft(newProduct(storeId, catalog.products.length + added + 1, toSave.categoryId));
         setPriceKind('single');
+        setModeChoice(null);
         stashedVariants.current = [];
         setRound((r) => r + 1);
       } else {
@@ -165,6 +182,9 @@ export function ProductForm({ product, catalog, storeId, onClose, isWeightSaleEn
             onNameEnter={focusPrice}
           />
           <ProductPricing draft={draft} update={update} priceKind={priceKind} onPriceKind={changePriceKind} salesModes={catalog.salesModes} showsUnit={showsUnit} />
+          {isStockOn && stock && (
+            <ProductStock draft={draft} update={update} mode={stockMode} onMode={setModeChoice} items={stock.items} levels={stock.levels} hasVariants={priceKind === 'variants'} />
+          )}
           <ProductMoreOptions draft={draft} update={update} variantGroups={catalog.variantGroups} />
         </div>
       </div>

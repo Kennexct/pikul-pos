@@ -30,6 +30,7 @@ import { SaveOrderSheet } from './components/SaveOrderSheet';
 import { StockPriceSheet } from './components/StockPriceSheet';
 import { useDiscountSheets, type DiscountTarget } from './useDiscountSheets';
 import { OptionSheet } from './components/OptionSheet';
+import { useStockOnMenu } from '../../hooks/useStockOnMenu';
 import { t } from '../../i18n';
 import { searchProducts } from '../../lib/productSearch';
 
@@ -76,7 +77,10 @@ export function POSPage() {
   const mode: SalesMode | undefined =
     activeModes.find((m) => m.id === cart.salesModeId) ?? activeModes.find((m) => m.isDefault) ?? activeModes[0];
 
-  const productsById = useMemo(() => new Map(catalog?.products.map((p) => [p.id, p]) ?? []), [catalog]);
+  // ADR-041: Habis by stock (as sold out when the store does not sell out-of-stock items) and "Sisa N" labels.
+  const stockView = useStockOnMenu(store, catalog?.products, catalog?.variantGroups);
+  const menu = stockView.products;
+  const productsById = useMemo(() => new Map(menu.map((p) => [p.id, p])), [menu]);
 
   /** Business date for promo prices (ADR-035); read on each render, so a promo starts or ends with the day. */
   const today = store ? getBusinessDate(new Date(), store) : '';
@@ -104,10 +108,10 @@ export function POSPage() {
   }, [mode, salesModeId, setSalesMode, repriceItems, openOrderId, productsById]);
 
   /** Search matches product and variant names; the map holds the variants that matched (shown on the tile). */
-  const matches = useMemo(() => searchProducts(catalog?.products ?? [], search), [catalog, search]);
+  const matches = useMemo(() => searchProducts(menu, search), [menu, search]);
   const visibleProducts = useMemo(
-    () => (catalog?.products ?? []).filter((p) => p.isActive && (categoryId === ALL_CATEGORIES || p.categoryId === categoryId) && matches.has(p.id)),
-    [catalog, categoryId, matches],
+    () => menu.filter((p) => p.isActive && (categoryId === ALL_CATEGORIES || p.categoryId === categoryId) && matches.has(p.id)),
+    [menu, categoryId, matches],
   );
   const sellableProducts = useMemo(() => catalog?.products.filter((p) => p.isActive) ?? [], [catalog]);
   const soldOutCount = sellableProducts.filter(isProductSoldOut).length;
@@ -141,6 +145,11 @@ export function POSPage() {
   const handleSelectProduct = (product: Product) => (cart.items.length === 0 ? gate.guard(() => selectProduct(product)) : selectProduct(product));
   const selectProduct = (product: Product) => {
     if (isProductSoldOut(product)) {
+      const raw = catalog.products.find((p) => p.id === product.id);
+      if (raw && !isProductSoldOut(raw)) {
+        toast.error(t('{0} habis di stok. Tambah stok di Kelola → Stok.', product.name)); // ADR-041: store does not sell out-of-stock items
+        return;
+      }
       setPanel('soldOut');
       return;
     }
@@ -154,6 +163,7 @@ export function POSPage() {
 
   /** Measured and flexible-price products go through the entry sheet; everything else is added at once (ADR-011). */
   const addOrAsk = (product: Product, variant: ProductVariant | undefined, options: SelectedOption[], normalPrice: number, promoFrom?: number) => {
+    stockView.warn(product, variant);
     const line = {
       productId: product.id,
       name: lineName(product, variant),
@@ -287,7 +297,7 @@ export function POSPage() {
           />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-24 md:p-5">
-          <ProductGrid products={visibleProducts} salesMode={mode} today={today} qtyByProduct={qtyByProduct} matchedVariants={matches} onSelect={handleSelectProduct} isMenuEmpty={sellableProducts.length === 0} />
+          <ProductGrid products={visibleProducts} salesMode={mode} today={today} qtyByProduct={qtyByProduct} matchedVariants={matches} stockNotes={stockView.notes} onSelect={handleSelectProduct} isMenuEmpty={sellableProducts.length === 0} />
         </div>
       </section>
 

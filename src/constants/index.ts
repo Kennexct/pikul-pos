@@ -91,6 +91,7 @@ export const ROUTES = {
   reports: '/laporan',
   products: '/produk',
   customers: '/pelanggan',
+  stock: '/stok',
   cash: '/kas',
   help: '/bantuan',
   settings: '/pengaturan',

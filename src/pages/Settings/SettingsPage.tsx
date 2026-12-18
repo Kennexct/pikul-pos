@@ -17,6 +17,7 @@ import { StaffSettings } from './StaffSettings';
 import { SettingsSection } from './SettingsSection';
 import { StoreSettings } from './StoreSettings';
 import { SyncSettings } from './SyncSettings';
+import { StockSaleSetting } from './StockSaleSetting';
 import { WeightSaleSetting } from './WeightSaleSetting';
 import { t } from '../../i18n';
 
@@ -92,6 +93,7 @@ export function SettingsPage() {
               <SalesModeSettings storeId={store.id} modes={catalog.salesModes} />
               <div className="mt-6">
                 <WeightSaleSetting store={store} />
+                <StockSaleSetting store={store} />
               </div>
             </>
           )}

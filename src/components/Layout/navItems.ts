@@ -1,4 +1,4 @@
-import { BarChart3, CircleHelp, ClipboardList, LayoutGrid, Package, ReceiptText, Settings, Store, Users, Wallet } from 'lucide-react';
+import { BarChart3, Boxes, CircleHelp, ClipboardList, LayoutGrid, Package, ReceiptText, Settings, Store, Users, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { ROUTES } from '../../constants';
 import { t } from '../../i18n';
@@ -27,6 +27,7 @@ export const NAV_ITEMS = {
   openOrders: { to: ROUTES.openOrders, label: t('Pesanan'), icon: ClipboardList },
   reports: { to: ROUTES.reports, label: t('Laporan'), icon: BarChart3, isOwnerOnly: true },
   products: { to: ROUTES.products, label: t('Produk'), icon: Package, isOwnerOnly: true },
+  stock: { to: ROUTES.stock, label: t('Stok'), icon: Boxes },
   customers: { to: ROUTES.customers, label: t('Pelanggan'), icon: Users },
   settings: { to: ROUTES.settings, label: t('Pengaturan'), icon: Settings, isOwnerOnly: true },
   help: { to: ROUTES.help, label: t('Bantuan'), icon: CircleHelp },
@@ -36,7 +37,7 @@ export const NAV_ITEMS = {
 export const NAV_GROUPS: readonly NavGroup[] = [
   { id: 'pos', label: t('Kasir'), icon: Store, items: [NAV_ITEMS.pos] },
   { id: 'sales', label: t('Transaksi::menu'), icon: ReceiptText, items: [NAV_ITEMS.history, NAV_ITEMS.cash, NAV_ITEMS.openOrders] },
-  { id: 'manage', label: t('Kelola'), icon: LayoutGrid, items: [NAV_ITEMS.products, NAV_ITEMS.customers] },
+  { id: 'manage', label: t('Kelola'), icon: LayoutGrid, items: [NAV_ITEMS.products, NAV_ITEMS.stock, NAV_ITEMS.customers] },
   { id: 'reports', label: t('Laporan'), icon: BarChart3, items: [NAV_ITEMS.reports] },
   { id: 'settings', label: t('Pengaturan'), icon: Settings, items: [NAV_ITEMS.settings] },
 ];

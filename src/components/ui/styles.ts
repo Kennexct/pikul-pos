@@ -52,6 +52,7 @@ export const chip = option;
 export const badgeNeutral = 'inline-flex h-6 items-center rounded-md bg-subtle px-2 text-caption font-semibold text-ink-soft';
 export const badgeWarn = 'inline-flex h-6 items-center rounded-md bg-warn-50 px-2 text-caption font-semibold text-warn-700';
 export const badgeBrand = 'inline-flex h-6 items-center rounded-md bg-brand-50 px-2 text-caption font-semibold text-brand-700';
+export const badgeDanger = 'inline-flex h-6 items-center rounded-md bg-danger-50 px-2 text-caption font-semibold text-danger-700';
 
 /** Pikul's signature: the dashed thermal-receipt rule, drawn only above (or under) a money total. Add a side, e.g. `border-t`. */
 export const receiptRule = 'border-dashed border-line-strong';

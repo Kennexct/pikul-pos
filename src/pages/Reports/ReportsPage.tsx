@@ -23,6 +23,7 @@ import { ExportSheet } from './ExportSheet';
 import { ProfitCard } from './ProfitCard';
 import { TopProducts } from './TopProducts';
 import { PromoCard } from './PromoCard';
+import { StockCard } from './StockCard';
 import { t } from '../../i18n';
 import { fmtDay, fmtDayLong } from '../../lib/dates';
 
@@ -144,6 +145,7 @@ export default function ReportsPage() {
               <BreakdownTable title={t('Per metode pembayaran')} description={t('Cocokkan QRIS & transfer dengan mutasi bank')} rows={report.byPaymentMethod} />
               <TopProducts products={report.products} />
               {(s.discounts > 0 || report.promos.length > 0) && <PromoCard summary={s} promos={report.promos} />}
+              {storeId && <StockCard storeId={storeId} from={dateRange.range.from} to={dateRange.range.to} />}
               <BreakdownTable title={t('Per mode penjualan')} rows={report.bySalesMode} />
               <BreakdownTable title={t('Per kasir')} rows={report.byCashier} />
             </div>

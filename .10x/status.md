@@ -9,8 +9,9 @@ Branch `claude/project-thread-0kwgy3` from `main` `7be2382`. Kenny: "research an
 - [x] Design spec `.10x/specs/2026-12-18-stock-foundation-design.md` (v0.32.0 Fitur per paket ADR-040, v0.33.0 Stok & HPP ADR-041) + mockups in project files `restaurant-inventory-roadmap/`
 - [x] Kenny: "ok continue" → Phases 1–3 written: ADR-040 (features per plan), ADR-041 (stock ledger). Next ADR: 042
 - [x] v0.32.0 Fitur per paket: features in the pass, admin switches under Paket harga, `FeatureLock`; 412 tests, e2e v35 phone + tablet; no migration
-- [ ] Kenny: review and merge the v0.32.0 PR
-- [ ] v0.33.0 Stok & HPP (tasks 6–13)
+- [x] v0.33.0 Stok & HPP: stock moves ledger, recipes + HPP, Kelola → Stok, Kasir Habis/Sisa, "Saat stok habis" setting, PIN rule, refund restock, Laporan card; 424 tests, e2e v36 phone + tablet; no migration
+- [ ] Kenny: review and merge PR #38 (v0.32.0 + v0.33.0)
+- Later: add-on option recipe editor, help articles for Stok
 
 ## Security fixes: atomic rate limits (v0.31.1) — Merged (PR #37, 2026-12-04)
 Branch `claude/project-thread-drvt83` from `main` `f43fe03`. Kenny ran a security audit (project files `security-audit/`), then chose findings #1, #2, #4, #5. ADR-039. Next ADR: 040. No migration.

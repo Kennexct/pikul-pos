@@ -75,6 +75,15 @@ export function RulesSection({ store }: { store: Store }) {
               onChange={(c) => update({ priceChangePermission: toLevel(c) })}
             />
           </div>
+          <div>
+            <p className={labelBase}>{t('Stok masuk dan opname')}</p>
+            <SegmentedControl
+              label={t('Aturan ubah stok')}
+              options={RULE_OPTIONS}
+              value={toChoice(rules.stockPermission ?? 'owner_only')}
+              onChange={(c) => update({ stockPermission: toLevel(c) })}
+            />
+          </div>
           <div className={fieldGrid}>
             <div>
               <label htmlFor="rule-discount" className={labelBase}>{t('Batas diskon kasir (%)')}</label>
