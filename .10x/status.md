@@ -8,7 +8,8 @@ Branch `claude/project-thread-0kwgy3` from `main` `7be2382`. Kenny: "research an
 - [x] Kenny picked sub-project 1, Stock foundation, and asked for features switchable per plan from admin
 - [x] Design spec `.10x/specs/2026-12-18-stock-foundation-design.md` (v0.32.0 Fitur per paket ADR-040, v0.33.0 Stok & HPP ADR-041) + mockups in project files `restaurant-inventory-roadmap/`
 - [x] Kenny: "ok continue" → Phases 1–3 written: ADR-040 (features per plan), ADR-041 (stock ledger). Next ADR: 042
-- [ ] v0.32.0 Fitur per paket (tasks 1–5)
+- [x] v0.32.0 Fitur per paket: features in the pass, admin switches under Paket harga, `FeatureLock`; 412 tests, e2e v35 phone + tablet; no migration
+- [ ] Kenny: review and merge the v0.32.0 PR
 - [ ] v0.33.0 Stok & HPP (tasks 6–13)
 
 ## Security fixes: atomic rate limits (v0.31.1) — Merged (PR #37, 2026-12-04)
