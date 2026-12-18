@@ -7,7 +7,7 @@ import { t } from '../i18n';
 /** Legacy identifier, frozen (ADR-016). */
 const CART_STORAGE_KEY = 'kasirku-cart';
 /** Everything except the sync queue (ADR-008) and the campaign event queue (ADR-037): both only make sense on this device. */
-const backupTables = () => localDb.tables.filter((table) => table.name !== 'outbox' && table.name !== 'campaignEvents');
+const backupTables = () => localDb.tables.filter((table) => table.name !== 'outbox' && table.name !== 'campaignEvents' && table.name !== 'stockLevels'); // levels are rebuilt from the moves (ADR-041)
 const tableNames = () => backupTables().map((table) => table.name);
 
 export interface BackupResult {

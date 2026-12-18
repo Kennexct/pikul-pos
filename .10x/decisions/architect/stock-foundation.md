@@ -1,0 +1,4 @@
+# Architect — stock foundation (2026-12-18). ADR-040, ADR-041.
+- Part A: `lib/features.ts` ↔ `server/features.ts`; `server/planFeatures.ts` (read/save map, plan of an account, `featuresFor(deps, account)`); `session()` signs `features`; `lib/accessPass.ts` parses optional `features`; `hooks/useFeature.ts`; `components/Access/FeatureLock.tsx`; admin `PlanFeatures.tsx` on Paket harga.
+- Part B: `types` (`StockItem`, `StockMove`, `RecipeLine`), Dexie v8 (`stockItems: id, storeId`, `stockMoves: id, storeId, stockItemId, [storeId+businessDate], refId`, `stockLevels: stockItemId`), `lib/stock.ts` (pure: replay, recipe cost, habis), `services/stock.ts` (moves for sale/void/refund, stock in, opname, rebuild), Stok page under Kelola, recipe section in ProductForm, Kasir habis, Laporan cards.
+- Failure modes: missing feature claim → on; stockLevels stale → rebuild on pull/restore/start; ingredient deleted → archive only.

@@ -122,8 +122,8 @@ export function HistoryPage() {
   };
 
   const handleVoid = (reason: ReasonInput) => order && void run(() => voidOrder(order.id, reason, actionCtx), t('{0} di-void', order.receiptNo));
-  const handleRefund = (selections: Array<{ orderItemId: Id; qty: number }>, reason: ReasonInput) =>
-    order && void run(() => refundOrder(order.id, selections, reason, actionCtx), t('Refund berhasil dicatat'));
+  const handleRefund = (selections: Array<{ orderItemId: Id; qty: number }>, reason: ReasonInput, restock: boolean) =>
+    order && void run(() => refundOrder(order.id, selections, reason, actionCtx, restock), t('Refund berhasil dicatat'));
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">

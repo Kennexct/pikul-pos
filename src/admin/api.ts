@@ -191,8 +191,14 @@ export interface ConsoleSettings {
   defaultTrialDays: number;
   min: number;
   max: number;
+  /** ADR-040. Absent on older servers. */
+  features?: string[];
+  planFeatures?: PlanFeatures;
 }
+/** Plan key (`trial` or a plan id) → feature id → on. Missing = on (ADR-040). */
+export type PlanFeatures = Record<string, Record<string, boolean>>;
 export const loadSettings = () => call<ConsoleSettings>('GET', '/api/admin/settings');
+export const savePlanFeatures = (planFeatures: PlanFeatures) => call<{ planFeatures: PlanFeatures }>('POST', '/api/admin/settings', { planFeatures });
 export const saveTrialDays = (trialDays: number) => call<{ trialDays: number }>('POST', '/api/admin/settings', { trialDays });
 export const loadPayments = (month: string) => call<PaymentMonth>('GET', `/api/admin/payments${qs({ month })}`);
 export const loadMerchantSummary = (id: string, from: string, to: string) => call<MerchantSummary>('GET', `/api/admin/merchants/${id}/summary${qs({ from, to })}`);

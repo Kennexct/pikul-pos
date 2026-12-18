@@ -84,6 +84,10 @@ export interface StoreRules {
   isWeightSaleEnabled?: boolean;
   /** Who may change menu prices from the cashier's "Stok & harga" sheet (ADR-036). Absent = owner PIN. */
   priceChangePermission?: PermissionLevel;
+  /** Habis by stock can still be sold (ADR-041). Absent = on. */
+  sellWhenOutOfStock?: boolean;
+  /** Who may record stock in and opname (ADR-041). Absent = owner PIN. */
+  stockPermission?: PermissionLevel;
 }
 
 /** What one unit of quantity means. `pcs` = pieces (whole numbers); the rest are measured (decimals). */
@@ -128,6 +132,14 @@ export interface Product extends SyncMeta {
   variants?: ProductVariant[];
   /** "Harga promo" (ADR-035): a lower price for a period. Absent = no promo. */
   promo?: ProductPromo;
+  /** Stock used by one unit sold (ADR-041). A product that counts itself = its own stock item × 1. Absent = not tracked. */
+  recipe?: RecipeLine[];
+}
+
+/** One stock item used per unit sold, in the item's base unit (g, ml or pcs) (ADR-041). */
+export interface RecipeLine {
+  stockItemId: Id;
+  qty: number;
 }
 
 /** A promo price on a product (ADR-035). Dates are business dates in the store's time zone, both inclusive. */
@@ -149,6 +161,8 @@ export interface ProductVariant {
   costPrice?: Rupiah;
   isSoldOut?: boolean;
   sortOrder: number;
+  /** Replaces the product's recipe for this variant (ADR-041). */
+  recipe?: RecipeLine[];
 }
 
 /** Option of an add-on group (ADR-012: the type keeps its historical name). */
@@ -157,6 +171,8 @@ export interface VariantOption {
   name: string;
   priceDelta: Rupiah;
   sortOrder: number;
+  /** Added to the item's recipe when this add-on is chosen (ADR-041). */
+  recipe?: RecipeLine[];
 }
 
 /** An add-on group: Es, Gula, Ukuran… (ADR-012: the type keeps its historical name). */
@@ -353,34 +369,9 @@ export interface DayClosing extends SyncMeta {
   closedAt: IsoDateTime;
 }
 
-/** Local outbox row waiting to be pushed to the server. */
-export interface OutboxEntry {
-  seq?: number;
-  table: SyncTable;
-  recordId: Id;
-  op: 'upsert';
-  queuedAt: IsoDateTime;
-  attempts: number;
-  lastError?: string;
-}
+export * from './stock';
 
-export const SYNC_TABLES = [
-  'categories',
-  'products',
-  'variantGroups',
-  'salesModes',
-  'paymentMethods',
-  'discounts',
-  'customers',
-  'orders',
-  'refunds',
-  'auditEvents',
-  'storeMembers',
-  'expenses',
-  'dayClosings',
-  'stores',
-] as const;
-export type SyncTable = (typeof SYNC_TABLES)[number];
+export * from './syncTables';
 
 export type { ReceiptEmailRow, ReceiptShareRow } from './receiptRows';
 

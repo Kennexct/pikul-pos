@@ -16,3 +16,4 @@
 
 - device-sync (v0.19) — ADR-025, ADR-026 → `device-sync.md`
 - `admin-click-to-edit` — read-only-first landing + plan editors (ADR-024) → `admin-click-to-edit.md`
+- [stock-foundation](stock-foundation.md) — stock and HPP, features per plan (2026-12-18)

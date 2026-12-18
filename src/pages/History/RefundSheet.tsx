@@ -1,6 +1,10 @@
 import { Minus, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Sheet } from '../../components/ui/Sheet';
+import { Switch } from '../../components/ui/Switch';
+import { localDb } from '../../db/localDb';
+import { defaultRestock } from '../../services/stock';
 import { btnIcon, btnLink, btnPrimary, btnSecondary, sectionTitle } from '../../components/ui/styles';
 import { formatRupiah } from '../../lib/money';
 import { buildRefundItems, remainingQtyByItem } from '../../lib/refunds';
@@ -14,7 +18,7 @@ interface RefundSheetProps {
   order: Order;
   refunds: Refund[];
   isSubmitting: boolean;
-  onConfirm: (selections: Array<{ orderItemId: Id; qty: number }>, reason: ReasonInput) => void;
+  onConfirm: (selections: Array<{ orderItemId: Id; qty: number }>, reason: ReasonInput, restock: boolean) => void;
   onClose: () => void;
 }
 
@@ -23,6 +27,11 @@ export function RefundSheet({ order, refunds, isSubmitting, onConfirm, onClose }
   const remaining = useMemo(() => remainingQtyByItem(order, refunds), [order, refunds]);
   const [qty, setQty] = useState<Record<Id, number>>({});
   const [reason, setReason] = useState<ReasonInput>({ code: 'customer_cancel', note: '' });
+  // ADR-041: put the refunded items back in stock (default on only when every item is a product that counts itself).
+  const tracksStock = useLiveQuery(async () => (await localDb.stockMoves.where('refId').equals(order.id).count()) > 0, [order.id]);
+  const restockDefault = useLiveQuery(() => defaultRestock(order), [order.id]);
+  const [restockChoice, setRestock] = useState<boolean | null>(null);
+  const restock = restockChoice ?? restockDefault ?? false;
 
   const selections = useMemo(
     () => Object.entries(qty).map(([orderItemId, q]) => ({ orderItemId, qty: q })).filter((s) => s.qty > 0),
@@ -51,7 +60,7 @@ export function RefundSheet({ order, refunds, isSubmitting, onConfirm, onClose }
       footer={
         <div className="flex gap-2">
           <button type="button" onClick={onClose} className={btnSecondary}>{t('Kembali')}</button>
-          <button type="button" disabled={!preview || isSubmitting} onClick={() => onConfirm(selections, reason)} className={`${btnPrimary} flex-1 justify-between!`}>
+          <button type="button" disabled={!preview || isSubmitting} onClick={() => onConfirm(selections, reason, tracksStock === true && restock)} className={`${btnPrimary} flex-1 justify-between!`}>
             <span>{isSubmitting ? t('Memproses…') : t('Refund via {0}', method)}</span>
             <span className="num">{preview ? formatRupiah(preview.amount) : t('Rp0')}</span>
           </button>
@@ -93,6 +102,11 @@ export function RefundSheet({ order, refunds, isSubmitting, onConfirm, onClose }
         <p className="-mt-3 mb-5 text-meta text-muted">{t('Diskon, service dan pajak ikut dikembalikan secara proporsional.')}</p>
       ) : null}
       <ReasonPicker value={reason} onChange={setReason} />
+      {tracksStock && (
+        <div className="mt-4">
+          <Switch checked={restock} onChange={setRestock} label={t('Kembalikan ke stok')} description={t('Nyalakan bila barangnya kembali utuh (minuman botol). Makanan yang sudah dimasak biasanya tidak.')} />
+        </div>
+      )}
     </Sheet>
   );
 }

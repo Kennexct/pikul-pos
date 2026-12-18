@@ -1,3 +1,4 @@
+import { ensureLevels } from './stockLevels';
 import { localDb } from '../db/localDb';
 import type { Store, StoreMember, SyncTable } from '../types';
 import { nowIso } from '../lib/id';
@@ -18,6 +19,7 @@ let inFlight: Promise<BootstrapResult> | null = null;
 export async function findLocalStore(): Promise<BootstrapResult | null> {
   const store = await localDb.stores.toCollection().first();
   if (!store) return null;
+  await ensureLevels().catch(() => undefined); // ADR-041: rebuild the stock cache after a restore or a new device; never blocks the boot
   const owner = await localDb.storeMembers
     .where('storeId')
     .equals(store.id)

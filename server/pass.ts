@@ -7,8 +7,8 @@ export const PASS_TTL_S = 30 * 24 * 3600; // re-checked long before this; the de
 export async function passSigner(privateJwk: JWK): Promise<PassSigner> {
   const key = await importJWK(privateJwk, 'ES256');
   return {
-    sign: ({ sub, email, plan, until }) =>
-      new SignJWT({ email, plan, until })
+    sign: ({ sub, email, plan, until, features }) =>
+      new SignJWT(features ? { email, plan, until, features } : { email, plan, until })
         .setProtectedHeader({ alg: 'ES256', kid: privateJwk.kid })
         .setSubject(sub)
         .setIssuer(PASS_ISSUER)

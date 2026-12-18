@@ -1,10 +1,11 @@
+import { enabledFeatures, FEATURE_IDS, loadPlanFeatures, type FeatureId, type PlanFeatures } from './features';
 import { buildPayment, jakartaDate } from './ledger';
 import { accountFromBearer, entitledUntil, planOf } from './auth';
 import { offers, priceNow } from './catalog';
 import type { Checkout } from './checkoutTypes';
 import { randomToken, sha256 } from './crypto';
 import { isFailedStatus, isPaidStatus, paymentKind, validSignature } from './midtrans';
-import type { ApiResponse, Deps } from './types';
+import type { ApiResponse, Deps, PlanDef } from './types';
 
 /** Subscription billing (ADR-015 plans, ADR-031 Midtrans Snap). Price and days always come from the server. */
 
@@ -23,16 +24,28 @@ export async function paymentIdFor(orderId: string): Promise<string> {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-8${h.slice(13, 16)}-${((parseInt(h[16] ?? '0', 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
+/** ADR-040: for each feature, the names of the plans on sale that include it (the app's locked page lists them). */
+function featurePlans(plans: readonly PlanDef[], map: PlanFeatures): Record<FeatureId, string[]> {
+  const sold = [...plans].filter((p) => p.active).sort((x, y) => x.sort - y.sort);
+  return Object.fromEntries(FEATURE_IDS.map((f) => [f, sold.filter((p) => enabledFeatures(map, p.id).includes(f)).map((p) => p.name)])) as Record<FeatureId, string[]>;
+}
+
 export async function overview(deps: Deps, auth: string | null): Promise<ApiResponse> {
   const a = await accountFromBearer(deps, auth);
   if (!a) return bad('signed_out', 401);
-  const [plans, campaigns, payments] = await Promise.all([deps.repo.listPlans(), deps.repo.listCampaigns(), deps.repo.listPayments({ accountId: a.id, limit: 10 })]);
+  const [plans, campaigns, payments, planFeatures] = await Promise.all([
+    deps.repo.listPlans(),
+    deps.repo.listCampaigns(),
+    deps.repo.listPayments({ accountId: a.id, limit: 10 }),
+    loadPlanFeatures(deps).catch(() => ({})),
+  ]);
   return {
     status: 200,
     body: {
       account: { email: a.email, plan: planOf(a), until: entitledUntil(a), trialEndsAt: a.trialEndsAt, paidUntil: a.paidUntil },
       plans: offers(plans, campaigns, deps.now()),
       onlinePayment: Boolean(deps.midtrans),
+      featurePlans: featurePlans(plans, planFeatures),
       payments: payments
         .filter((p) => p.cancelledAt === null)
         .map((p) => ({ id: p.id, paidOn: p.paidOn, amount: p.amount, days: p.days, planName: plans.find((x) => x.id === p.planId)?.name ?? '', endsAt: p.endsAt })),

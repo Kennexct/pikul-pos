@@ -1,3 +1,7 @@
+# Handoff — restaurant and inventory roadmap (2026-12-18)
+
+**Latest:** planning only, no code, on `claude/project-thread-0kwgy3`. Read `.10x/specs/2026-12-18-restaurant-and-inventory-roadmap.md`. Key constraints: stock must be an append-only `stockMoves` ledger (ADR-025 last-write-wins would lose concurrent decrements); orders have one payment today (`services/orders.ts completeSale`); sync pulls every 15 s; no printer support; QR ordering is the first public write surface (reuse `takeRate`). Kenny chose stock first and features per plan; spec `.10x/specs/2026-12-18-stock-foundation-design.md`, ADR-040/041, task list in `decisions/engineering-manager/stock-foundation.md`. v0.32.0 and v0.33.0 built on PR #38. Stock: `lib/stock.ts` rules, `services/stock.ts` writes (always via `putMoves`, which updates the `stockLevels` cache), `hooks/useStock`/`useStockOnMenu` for screens, `src/types/stock.ts`. Next sub-project is Pembelian (adds `in` moves with a supplier). Open: add-on option recipe editor. e2e `v36.py`. Next ADR: 042.
+
 # Handoff — security rate limits (2026-12-04)
 
 **Latest:** v0.31.1 on `claude/project-thread-drvt83` (ADR-039), PR open. Use `repo.takeRate(key, since, max, at)` for any new limit (never `countRate` then `addRate`). Codes: `server/codeLimits.ts` (`mayIssueCode`, `mayCheckCode`), `repo.claimCodeAttempt`. New client error `too_many_codes`. e2e: v18 needs the API without `DEV_EMAIL_CODES`, v28 with it. Next ADR: 040.

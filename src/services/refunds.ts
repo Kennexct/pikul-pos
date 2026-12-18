@@ -7,6 +7,7 @@ import { APPROVAL_EXPIRED, approverOf, OWNER_PIN_REQUIRED, requiresOwnerPin, typ
 import { buildRefundItems, isFullyRefunded, type RefundSelection } from '../lib/refunds';
 import type { Id, Order, PermissionLevel, Refund, RefundKind, RefundReason, Store } from '../types';
 import { getDeviceId } from './device';
+import { putReturnMoves, returnMoves, STOCK_TABLES } from './stock';
 import { saveAndQueue } from './sync';
 import { t } from '../i18n';
 
@@ -73,7 +74,7 @@ async function loadOrder(orderId: Id): Promise<{ order: Order; refunds: Refund[]
  * Writes the refund record, the new order status and an audit event in ONE IndexedDB
  * transaction, so a crash can never leave money returned without a matching status.
  */
-async function commit(order: Order, kind: RefundKind, built: ReturnType<typeof buildRefundItems>, reason: ReasonInput, ctx: RefundContext, nextStatus: Order['status']): Promise<Refund> {
+async function commit(order: Order, kind: RefundKind, built: ReturnType<typeof buildRefundItems>, reason: ReasonInput, ctx: RefundContext, nextStatus: Order['status'], restock = false): Promise<Refund> {
   const now = nowIso();
   const refund: Refund = {
     id: uuidv7(),
@@ -92,7 +93,10 @@ async function commit(order: Order, kind: RefundKind, built: ReturnType<typeof b
     approvedById: approverOf(ctx.access),
   };
 
-  await localDb.transaction('rw', [localDb.orders, localDb.refunds, localDb.auditEvents, localDb.outbox], async () => {
+  // ADR-041: a void puts all stock back; a refund only when the cashier ticked "Kembalikan ke stok".
+  const back = kind === 'void' || restock ? await returnMoves(order, kind, kind === 'void' ? 'all' : built.items, ctx.actorId, refund.businessDate, refund.id) : [];
+  await localDb.transaction('rw', [localDb.orders, localDb.refunds, localDb.auditEvents, ...STOCK_TABLES()], async () => {
+    await putReturnMoves(back);
     await saveAndQueue('refunds', refund);
     await saveAndQueue('orders', { ...order, status: nextStatus, updatedAt: now });
     await saveAndQueue('auditEvents', {
@@ -127,7 +131,7 @@ export async function voidOrder(orderId: Id, reason: ReasonInput, ctx: RefundCon
   return commit(order, 'void', buildRefundItems(order, all, []), reason, ctx, 'void');
 }
 
-export async function refundOrder(orderId: Id, selections: readonly RefundSelection[], reason: ReasonInput, ctx: RefundContext): Promise<Refund> {
+export async function refundOrder(orderId: Id, selections: readonly RefundSelection[], reason: ReasonInput, ctx: RefundContext, restock = false): Promise<Refund> {
   validateReason(reason, ctx.store);
   const { order, refunds } = await loadOrder(orderId);
   const eligibility = canRefund(order, ctx);
@@ -136,5 +140,5 @@ export async function refundOrder(orderId: Id, selections: readonly RefundSelect
   const built = buildRefundItems(order, selections, refunds);
   if (built.amount <= 0) throw new Error(t('Tidak ada nominal yang bisa direfund.'));
   const nextStatus = isFullyRefunded(order, [...refunds, { items: built.items }]) ? 'refunded' : 'partial_refund';
-  return commit(order, 'refund', built, reason, ctx, nextStatus);
+  return commit(order, 'refund', built, reason, ctx, nextStatus, restock);
 }

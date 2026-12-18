@@ -1,3 +1,4 @@
+import type { FeatureId } from '../lib/features';
 import type { JWK } from 'jose';
 import { accessState, monotonicNow, verifyPass, type AccessState, type PassClaims } from '../lib/accessPass';
 
@@ -160,6 +161,8 @@ export interface BillingOverview {
   /** Midtrans is set up on the server (ADR-031). */
   onlinePayment?: boolean;
   payments?: PaidPeriod[];
+  /** ADR-040: plan names on sale that include each feature. Absent on older servers. */
+  featurePlans?: Partial<Record<FeatureId, string[]>>;
 }
 /** A payment on this account's ledger (online or recorded by the admin). */
 export interface PaidPeriod {

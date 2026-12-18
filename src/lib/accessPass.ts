@@ -1,3 +1,4 @@
+import { featuresFromClaim, type FeatureId } from './features';
 import { decodeJwt, importJWK, jwtVerify, type JWK } from 'jose';
 
 export const DAY_MS = 86_400_000;
@@ -10,6 +11,8 @@ export interface PassClaims {
   plan: 'trial' | 'paid';
   until: number; // entitlement end, epoch ms
   iat: number; // issued at, epoch ms
+  /** Features on for this account's plan (ADR-040); null = older pass without the claim = everything on. */
+  features: FeatureId[] | null;
 }
 
 export type AccessState =
@@ -27,7 +30,7 @@ export async function verifyPass(token: string, publicJwk: JWK): Promise<PassCla
     const { payload } = await jwtVerify(token, key, { issuer: PASS_ISSUERS, algorithms: ['ES256'], clockTolerance: 400 * 86_400 });
     if (typeof payload.sub !== 'string' || typeof payload.email !== 'string' || typeof payload.until !== 'number' || typeof payload.iat !== 'number') return null;
     if (payload.plan !== 'trial' && payload.plan !== 'paid') return null;
-    return { sub: payload.sub, email: payload.email, plan: payload.plan, until: payload.until, iat: payload.iat * 1000 };
+    return { sub: payload.sub, email: payload.email, plan: payload.plan, until: payload.until, iat: payload.iat * 1000, features: featuresFromClaim(payload.features) };
   } catch {
     return null;
   }
