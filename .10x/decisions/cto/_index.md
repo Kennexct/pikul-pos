@@ -19,3 +19,4 @@ Backend and hosting are now Cloudflare Pages + Functions, Neon Postgres, Resend,
 - vercel-neon-launch (v0.18) — ADR-022, ADR-023 → `vercel-neon-launch.md`
 
 - device-sync (v0.19) — ADR-025, ADR-026 → `device-sync.md`
+- [stock-foundation](stock-foundation.md) — stock and HPP, features per plan (2026-12-18)
