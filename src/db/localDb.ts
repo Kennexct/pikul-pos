@@ -18,6 +18,9 @@ import type {
   SalesMode,
   Store,
   StoreMember,
+  StockItem,
+  StockLevel,
+  StockMove,
   VariantGroup,
 } from '../types';
 
@@ -45,6 +48,9 @@ export class LocalDb extends Dexie {
   receiptShares!: EntityTable<ReceiptShareRow, 'orderId'>;
   receiptEmails!: EntityTable<ReceiptEmailRow, 'seq'>;
   campaignEvents!: EntityTable<CampaignEventRow, 'id'>;
+  stockItems!: EntityTable<StockItem, 'id'>;
+  stockMoves!: EntityTable<StockMove, 'id'>;
+  stockLevels!: EntityTable<StockLevel, 'stockItemId'>;
 
   constructor() {
     // Legacy database name, frozen (ADR-016): renaming it would orphan every sale on the device.
@@ -109,6 +115,12 @@ export class LocalDb extends Dexie {
     });
     // ADR-037: campaign pop-up views, clicks and closes waiting to be sent (device-only, not backed up).
     this.version(7).stores({ campaignEvents: 'id, at' });
+    // ADR-041: stock items and append-only moves (synced), plus a device-only cache of levels rebuilt from the moves.
+    this.version(8).stores({
+      stockItems: 'id, storeId',
+      stockMoves: 'id, storeId, stockItemId, refId, [storeId+businessDate]',
+      stockLevels: 'stockItemId, storeId',
+    });
   }
 }
 

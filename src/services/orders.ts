@@ -6,6 +6,7 @@ import { nowIso, uuidv7 } from '../lib/id';
 import { calculateTotals } from '../lib/pricing';
 import type { AppliedDiscount, Id, Order, OrderItem, OrderPayment, PaymentMethod, SalesMode, Store } from '../types';
 import { getDeviceId, getReceiptCode } from './device';
+import { commitSale } from './stock';
 import { saveAndQueue } from './sync';
 import { t } from '../i18n';
 import { MAX_QUANTITY } from '../lib/quantity';
@@ -131,8 +132,8 @@ export async function completeOrder(cart: CartSnapshot, ctx: OrderContext, payme
     paidAt: nowIso(),
     businessDate: getBusinessDate(new Date(), ctx.store),
   };
-  await saveAndQueue('orders', order);
-  return order;
+  // ADR-041: the order and its stock moves (HPP from recipes) are saved in one transaction.
+  return commitSale(order);
 }
 
 /** M8: cancel an unpaid order with a reason. Kept as a record (never deleted) and audited. */

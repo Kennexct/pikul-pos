@@ -84,6 +84,10 @@ export interface StoreRules {
   isWeightSaleEnabled?: boolean;
   /** Who may change menu prices from the cashier's "Stok & harga" sheet (ADR-036). Absent = owner PIN. */
   priceChangePermission?: PermissionLevel;
+  /** Habis by stock can still be sold (ADR-041). Absent = on. */
+  sellWhenOutOfStock?: boolean;
+  /** Who may record stock in and opname (ADR-041). Absent = owner PIN. */
+  stockPermission?: PermissionLevel;
 }
 
 /** What one unit of quantity means. `pcs` = pieces (whole numbers); the rest are measured (decimals). */
@@ -128,6 +132,14 @@ export interface Product extends SyncMeta {
   variants?: ProductVariant[];
   /** "Harga promo" (ADR-035): a lower price for a period. Absent = no promo. */
   promo?: ProductPromo;
+  /** Stock used by one unit sold (ADR-041). A product that counts itself = its own stock item × 1. Absent = not tracked. */
+  recipe?: RecipeLine[];
+}
+
+/** One stock item used per unit sold, in the item's base unit (g, ml or pcs) (ADR-041). */
+export interface RecipeLine {
+  stockItemId: Id;
+  qty: number;
 }
 
 /** A promo price on a product (ADR-035). Dates are business dates in the store's time zone, both inclusive. */
@@ -149,6 +161,8 @@ export interface ProductVariant {
   costPrice?: Rupiah;
   isSoldOut?: boolean;
   sortOrder: number;
+  /** Replaces the product's recipe for this variant (ADR-041). */
+  recipe?: RecipeLine[];
 }
 
 /** Option of an add-on group (ADR-012: the type keeps its historical name). */
@@ -157,6 +171,8 @@ export interface VariantOption {
   name: string;
   priceDelta: Rupiah;
   sortOrder: number;
+  /** Added to the item's recipe when this add-on is chosen (ADR-041). */
+  recipe?: RecipeLine[];
 }
 
 /** An add-on group: Es, Gula, Ukuran… (ADR-012: the type keeps its historical name). */
@@ -353,6 +369,53 @@ export interface DayClosing extends SyncMeta {
   closedAt: IsoDateTime;
 }
 
+/** Base unit a stock item is counted in (ADR-041); the display unit may be kg or l. */
+export type StockUnit = 'g' | 'ml' | 'pcs';
+export type StockDisplayUnit = 'g' | 'kg' | 'ml' | 'l' | 'pcs';
+
+/** "Bahan" or a product that counts itself (ADR-041). Definition only: quantity and cost come from the moves. */
+export interface StockItem extends SyncMeta {
+  name: string;
+  kind: 'ingredient' | 'product';
+  unit: StockUnit;
+  displayUnit: StockDisplayUnit;
+  /** "Menipis" at or below this, in base units. 0 = no warning. */
+  minQty: number;
+  productId?: Id;
+  variantId?: Id;
+  isActive: boolean;
+}
+
+export const STOCK_MOVE_KINDS = ['initial', 'in', 'sale', 'void', 'refund', 'opname'] as const;
+export type StockMoveKind = (typeof STOCK_MOVE_KINDS)[number];
+
+/** One change of stock. Append-only, never edited (ADR-041). */
+export interface StockMove extends SyncMeta {
+  stockItemId: Id;
+  /** Base units, + in / − out. */
+  qty: number;
+  kind: StockMoveKind;
+  /** Rupiah per base unit, on moves that bring stock in at a known cost. */
+  unitCost?: number;
+  /** Whole Rupiah: qty × cost at that moment. */
+  value: Rupiah;
+  refId?: Id;
+  reason?: string;
+  note: string;
+  businessDate: BusinessDate;
+  actorId: Id;
+}
+
+/** Device-only cache of a stock item's state, rebuilt from the moves (ADR-041). */
+export interface StockLevel {
+  stockItemId: Id;
+  storeId: Id;
+  onHand: number;
+  avgCost: number;
+  /** False until a move brought stock in: such items never show Habis. */
+  isStocked: boolean;
+}
+
 /** Local outbox row waiting to be pushed to the server. */
 export interface OutboxEntry {
   seq?: number;
@@ -379,6 +442,8 @@ export const SYNC_TABLES = [
   'expenses',
   'dayClosings',
   'stores',
+  'stockItems',
+  'stockMoves',
 ] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 

@@ -16,6 +16,8 @@ export const SYNC_TABLES = [
   'expenses',
   'dayClosings',
   'stores',
+  'stockItems',
+  'stockMoves',
 ] as const;
 export type SyncTableName = (typeof SYNC_TABLES)[number];
 

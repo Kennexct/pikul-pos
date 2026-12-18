@@ -7,6 +7,7 @@ import { SYNC_TABLES } from '../types';
 import { ApiError, accountApi } from './account';
 import { deviceHello } from './deviceHello';
 import { flushReceipts } from './receiptShare';
+import { rebuildLevels } from './stockLevels';
 import { t } from '../i18n';
 
 /**
@@ -149,6 +150,8 @@ export async function applyRemote(rows: ReadonlyArray<{ table: string; id: Id; d
       if (newer.length > 0) await table.bulkPut(newer);
       applied += newer.length;
     });
+    // ADR-041: levels are derived from the moves; another device's moves change them.
+    if (name === 'stockMoves') await rebuildLevels(incoming.map((d) => String(d.stockItemId)));
   }
   return applied;
 }

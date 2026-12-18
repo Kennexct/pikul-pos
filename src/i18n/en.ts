@@ -1827,4 +1827,7 @@ export const EN = {
   'Tidak dijual': 'Not for sale',
   'Uji coba': 'Trial',
   '{0} tidak ada di paket Anda': '{0} is not in your plan',
+  'Jumlah harus lebih dari 0.': 'Quantity must be more than 0.',
+  'Harga tidak valid.': 'Invalid price.',
+  'Jumlah hitungan tidak valid.': 'Invalid counted quantity.',
 } as const;
